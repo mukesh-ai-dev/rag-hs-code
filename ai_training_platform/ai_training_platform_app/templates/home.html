@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-  <title>Warehouse</title>
+  <title>Ai training platform</title>
   <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
   <!-- General CSS Files -->
   <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
@@ -210,7 +210,8 @@ function nextPrev(n) {
                    const data = await connectionResponse.json(); // Wait for JSON parsing
                    if (connectionResponse.status === 200) {
                        window.location.href = '/main';
-                   } else {
+              
+                    } else {
                        connectButton.disabled = false;
                        Swal.fire({
                            text: data.message || 'An error occurred.',

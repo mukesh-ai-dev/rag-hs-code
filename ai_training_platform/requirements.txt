@@ -1,0 +1,9 @@
+django-cors-headers
+Django
+djangorestframework
+djangorestframework-simplejwt
+python-dotenv
+psycopg2
+requests
+graphene-django
+django-graphql-jwt
