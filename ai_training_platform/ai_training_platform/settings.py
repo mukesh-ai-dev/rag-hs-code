@@ -2,18 +2,39 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 
+# Load environment variables from .env file
 load_dotenv()
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent  # Use Path for consistency
 
+# Secret key for production (keep it secret!)
 SECRET_KEY = 'django-insecure-sq&cr&4ay18k@ukfv^30jh$m5!mu^o9vx-y7a_76kog3qeda%c'
 
+# Debug mode should be False in production for security
 DEBUG = True
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+# Replace with the actual URL of your walletmanager.js hosted on the CDN
+CDN_URL = os.getenv('CDN_URL') # Correct CDN URL
+EXTENSTION_URL = os.getenv('EXTENSTION_URL')
+EXTENSION_ID = os.getenv('EXTENSION_ID')
+IAM_URL = os.getenv('IAM_URL')
 
-ALLOWED_HOSTS = ['*']  # Change this in production
+# Static files settings
+STATIC_URL = "/static/"
+
+STATICFILES_DIRS = [
+    BASE_DIR / "ai_training_platform" / "static",  # Corrected Path usage
+]
+
+# Static root for collected static files
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Media files configuration
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
+# Allow all hosts (adjust in production)
+ALLOWED_HOSTS = ['*']  # For production, change this to a list of allowed domains.
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -40,6 +61,7 @@ MIDDLEWARE = [
 ROOT_URLCONF = 'ai_training_platform.urls'
 ASGI_APPLICATION = 'ai_training_platform.asgi.application'
 
+# Channel layers configuration (ensure Redis is running)
 CHANNEL_LAYERS = {
     'default': {
         'BACKEND': 'channels_redis.core.RedisChannelLayer',
@@ -49,17 +71,18 @@ CHANNEL_LAYERS = {
     },
 }
 
+# REST framework configuration
 REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],
 }
 
-
+# **Fixed Templates Configuration**
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [BASE_DIR / 'templates'],  # This is now correct
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -67,13 +90,17 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'ai_training_platform_app.context_processors.get_extension_id',
+
             ],
         },
     },
 ]
 
+# WSGI application configuration
 WSGI_APPLICATION = 'ai_training_platform.wsgi.application'
 
+# Database configuration using environment variables (make sure .env has these values)
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
@@ -85,6 +112,7 @@ DATABASES = {
     }
 }
 
+# Password validation configuration
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
@@ -92,16 +120,11 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
+# Localization settings
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-# Static and Media Files
-STATIC_URL = '/static/'
-STATIC_ROOT = BASE_DIR / 'staticfiles'
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-
+# Default auto field for new models
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
