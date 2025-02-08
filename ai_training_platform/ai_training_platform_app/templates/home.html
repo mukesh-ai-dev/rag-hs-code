@@ -5,7 +5,7 @@
 <head>
   <meta charset="UTF-8">
   <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-  <title>Ai training platform</title>
+  <title>Ai_training_platform</title>
   <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
   <!-- General CSS Files -->
   <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
@@ -88,7 +88,7 @@
                 </div>
                 <div class="row g-3">
                     <div class="col-lg-12 col-12">
-                        <a href="https://log-iam.finloge.com/" target="_blank"><button class="btn btn-link btn-back me-lg-3 pt-100 ms-auto d-block sign-up-btn">
+                        <a href="{{iam_url}}/register/" target="_blank"><button class="btn btn-link btn-back me-lg-3 pt-100 ms-auto d-block sign-up-btn">
                                 Sign up
                         </button></a>
                     </div>
@@ -97,7 +97,7 @@
              
              <div class="col-lg-7 col-12 p-lg-5 p-4">
                 <div class="d-flex justify-content-end">
-                    <a href="https://chromewebstore.google.com/detail/dubai-customs-wallet-exte/{{extension_id}}" class="btn btn-theme btn btn-light d-block me-3 border" target="_blank">Download Extension</a>
+                    <a href="https://chromewebstore.google.com/detail/internal-dubai-customs-wa/{{extension_id}}" class="btn btn-theme btn btn-light d-block me-3 border" target="_blank">Download Extension</a>
                       <button id="connect_wallet" class="btn btn-theme btn navbar-card-button d-block" id="connect_wallet">Connect Wallet</button>
                 </div>
                   <h2 class="pt-100 text-center text-decoration-underline pb-4">Warehouse onboarding</h2>
@@ -184,78 +184,99 @@ function nextPrev(n) {
   </script>
 
 <script type="module">
-    import { WalletManager } from "{% static 'assets/js/walletmanager.js' %}";
-    const extensionId = "{{ extension_id }}";
-    const walletManager = new WalletManager(extensionId);
-    const connectButton = document.getElementById('connect_wallet');
-        connectButton.addEventListener('click', async () => {
-       connectButton.disabled = true;
-       connectButton.innerText = 'Connecting...'
-       const isDetected = await walletManager.detectExtension();
-       if (isDetected) {
-           connectButton.innerText = 'Connecting...'
-           const authToken = await walletManager.connectWallet();
-           console.log(authToken, "authToken");
-           if (authToken) {
-               try {
-                   const connectionResponse = await fetch('/fetch/user/', {
-                       method: 'POST',
-                       headers: {
-                           'Content-Type': 'application/json',
-                       },
-                       body: JSON.stringify({ token: authToken })
-                   });
-
-
-                   const data = await connectionResponse.json(); // Wait for JSON parsing
-                   if (connectionResponse.status === 200) {
-                       window.location.href = '/main';
-              
-                    } else {
-                       connectButton.disabled = false;
-                       Swal.fire({
-                           text: data.message || 'An error occurred.',
-                           showCancelButton: false,
-                           position: "center",
-                           icon: "warning",
-                           confirmButtonColor: "#3085d6",
-                           confirmButtonText: 'OK',
-                           customClass: {
-                               confirmButton: 'confirmbtn sweetdanger',
-                           }
-                       });
-                   }
-               } catch (error) {
-                   connectButton.disabled = false;
-                   console.error('Error during fetch:', error);
-                   Swal.fire({
-                       text: 'An error occurred while processing your request.',
-                       showCancelButton: false,
-                       position: "center",
-                       icon: "warning",
-                       confirmButtonColor: "#3085d6",
-                       confirmButtonText: 'OK',
-                       customClass: {
-                           confirmButton: 'confirmbtn sweetdanger',
-                       }
-                   });
-               }
-           }
-       } else {
-           connectButton.disabled = false;
-           connectButton.innerText = 'Connect';
-           Swal.fire({
-               text: "Extension not found, download to proceed.",
-               icon: "warning",
-               confirmButtonText: 'OK'
-           }).then(() => {
-               window.location.href = 'https://chromewebstore.google.com/detail/dubai-customs-wallet-exte/' + extensionId ;
+    const extension_id = "{{ extension_id }}";
+    import { WalletManager } from "/proxy/walletmanager.js";
+    const walletManager = new WalletManager(extension_id);
+    const connectButton = document.getElementById("connect_wallet");
+    connectButton.addEventListener("click", async () => {
+     connectButton.disabled = true;
+     connectButton.innerText = "Connecting...";
+     const isDetected = await walletManager.detectExtension();
+     if (isDetected) {
+       connectButton.innerText = "Connecting...";
+       const authToken = await walletManager.connectWallet();
+       console.log(authToken, "authToken");
+       if (authToken) {
+         try {
+           const connectionResponse = await fetch("/fetch/user/", {
+             method: "POST",
+             headers: {
+               "Content-Type": "application/json",
+             },
+             body: JSON.stringify({ token: authToken }),
            });
+    
+    
+           const data = await connectionResponse.json();
+           if (connectionResponse.status === 200) {
+             window.location.href = "uploaddocument/";
+           } else {
+             connectButton.disabled = false;
+             Swal.fire({
+               text: data.message || "An error occurred.",
+               showCancelButton: false,
+               position: "center",
+               icon: "warning",
+               confirmButtonColor: "#3085d6",
+               confirmButtonText: "OK",
+               customClass: {
+                 confirmButton: "confirmbtn sweetdanger",
+               },
+             });
+           }
+         } catch (error) {
+           connectButton.disabled = false;
+           console.error("Error during fetch:", error);
+           Swal.fire({
+             text: "An error occurred while processing your request.",
+             showCancelButton: false,
+             position: "center",
+             icon: "warning",
+             confirmButtonColor: "#3085d6",
+             confirmButtonText: "OK",
+             customClass: {
+               confirmButton: "confirmbtn sweetdanger",
+             },
+           });
+         }
        }
-      
-   });
-   connectButton.disabled = false;
-</script>
+     } else {
+       connectButton.disabled = false;
+       connectButton.innerText = "Connect";
+       Swal.fire({
+         text: "Extension not found, download to proceed.",
+         icon: "warning",
+         confirmButtonText: "OK",
+       }).then(() => {
+         window.location.href = "{{ extension_url }}";
+       });
+     }
+    });
+    connectButton.disabled = false;
+    
+    
+    </script>
+    <script>
+    let current_window = window.location.href;
+    
+    
+    window.addEventListener("beforeunload", () => {
+     const action = "tab_refreshed";
+     const data = { tabId: window.tabId };
+     // chrome.runtime.sendMessage({ action: "tab_refreshed", tabId: window.tabId });
+     if (current_window.includes("index") || current_window.includes("connect")) {
+       window.postMessage(
+         {
+           type: "TO_EXTENSION",
+           action,
+           payload: data,
+         },
+         "*"
+       );
+     }
+    });
+    </script>
+    
 
 </body>
 </html>
