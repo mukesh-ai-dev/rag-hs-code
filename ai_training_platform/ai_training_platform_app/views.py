@@ -13,54 +13,96 @@ import requests
 from django.conf import settings
 from django.http import HttpResponse
 import json
+import shutil
 from django.views.decorators.csrf import csrf_exempt
+import socketio
+from django.http import JsonResponse
 
 
 
 
-BASE_URL = "http://54.196.72.97:5000"
+
 
 def home(request):
     return render(request, 'home.html')
 
+socket_io_client = socketio.Client()
+try:
+    socket_io_client.connect('https://websocket.finloge.com')
+except Exception as e:
+    pass
+
+
+#  Listening for incoming messages from the WebSocket server
+
+@socket_io_client.on('global_model_training')
+def handle_received_message(data):
+    print(" Received data from WebSocket:", data)
+
 class UploadDocumentsView(APIView):
     def post(self, request):
-        directory_path = request.data.get("upload_document")
-        user_id = request.data.get("user_id")
-        print('directory_path--->>',directory_path,user_id)
+        directory_path = request.FILES.get("upload_document")
+        user_id = request.session.get("user_id")
+        
         if not directory_path or not user_id:
             return Response({"error": "Both 'directory_path' and 'user_id' are required"}, status=status.HTTP_400_BAD_REQUEST)
         
-        # Implement document upload and training logic here
+        
+        document = Document.objects.create(
+            user_id=user_id,
+            document=directory_path,
+            status="pending"
+        )
+        
+        socket_io_client.emit('global_model_training', {
+            'user_id': user_id,
+            'directory_path': document.document.url
+        })
         
         return Response({
             "message": "Documents uploaded and trained successfully!",
-            "user_id": user_id
+            "user_id": user_id,
+            "document_id": str(document.id)
         }, status=status.HTTP_200_OK)
+
 
 
 class GlobalModelTrainingView(APIView):
     def post(self, request):
-        directory_path = request.data.get("directory_path")
+        directory_path = request.FILES.get("directory_path")
         user_id = request.data.get("user_id")
         
         if not directory_path or not user_id:
             return Response({"error": "Both 'directory_path' and 'user_id' are required"}, status=status.HTTP_400_BAD_REQUEST)
         
-        # Implement global model training logic here
+        # user = request.session.get("user_id")
+        # document = Document.objects.create(
+        #     user_id=user_id,
+        #     document=directory_path,
+        #     status="pending"
+        # )
+        
+        socket_io_client.emit('global_model_training', {
+            'user_id': user_id,
+            'directory_path': directory_path      # Sending document path
+        })
         
         return Response({
             "message": "Documents uploaded and trained successfully!",
             "user_id": user_id
         }, status=status.HTTP_200_OK)
+
         
 
 def upload_documents_view(request):
     if request.method == 'POST':
         form = DocumentUploadForm(request.POST, request.FILES)
         if form.is_valid():
+    
             user_id = form.cleaned_data['user_id']
             upload_document = form.cleaned_data['upload_document']
+            print("data",user_id,upload_document)
+            
             # Process the uploaded document here
             # For example, save it to the database or perform other operations
             response = {"message": "Document uploaded successfully!", "user_id": user_id}
@@ -68,6 +110,10 @@ def upload_documents_view(request):
     else:
         form = DocumentUploadForm()
     return render(request, 'upload_document.html', {'form': form})
+
+
+
+
 
 
 #wallet manager function
@@ -163,5 +209,27 @@ def delete_cookie(request):
         return response
     except Exception as e:
         return JsonResponse({"message": f"Failed to delete cookies: {str(e)}"}, status=500)
+    
+   
+# Create a Socket.IO client
+
+
+# # Send a message to the server (this could be any data, e.g., a query)
+# sio.emit('query', {'user_id': '12345', 'query_text': 'What is the trade agreement with Cambodia?'})
+
+# # Listen for a response
+# @sio.event
+# def query_response(data):
+#     print(f"Received response: {data['response']}")
+#     # Handle the response in your Django backend (e.g., save to database, etc.)
+#     # You can also send a response back to the frontend via JsonResponse
+
+# def handle_query(request):
+#     # Example view that sends data to the WebSocket server
+#     sio.emit('query', {'user_id': '12345', 'query_text': 'What is the trade agreement with Cambodia?'})
+    
+#     # Optionally, return a response to the client
+#     return JsonResponse({"message": "Query sent successfully"})
+
 
 
