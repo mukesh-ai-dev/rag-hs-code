@@ -2,6 +2,7 @@
 
 # Name of the virtual environment directory
 ENV_DIR="venv"
+cd /var/lib/jenkins/workspace/ai-training/ai_training_platform
 # Function to create and activate the virtual environment
 install_dependencies() {    
 source $ENV_DIR/bin/activate
