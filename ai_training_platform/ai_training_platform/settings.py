@@ -19,20 +19,15 @@ EXTENSTION_URL = os.getenv('EXTENSTION_URL')
 EXTENSION_ID = os.getenv('EXTENSION_ID')
 IAM_URL = os.getenv('IAM_URL')
 
-# Static files settings
-STATIC_URL = "/static/"
-
+STATIC_URL = '/static/'
 STATICFILES_DIRS = [
-    BASE_DIR / "ai_training_platform" / "static",  # Corrected Path usage
+    os.path.join(BASE_DIR, "ai_training_platform_app/static/"),
 ]
-
-# Static root for collected static files
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
 
 # Media files configuration
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media/')
+MEDIA_ROOT = os.path.join(BASE_DIR, 'ai_training_platform_app/static/assets/media')
 
 # Allow all hosts (adjust in production)
 ALLOWED_HOSTS = ['*']  # For production, change this to a list of allowed domains.
