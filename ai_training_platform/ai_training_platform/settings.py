@@ -32,6 +32,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 # Media files configuration
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media/')
 
 # Allow all hosts (adjust in production)
 ALLOWED_HOSTS = ['*']  # For production, change this to a list of allowed domains.
@@ -44,8 +45,8 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'ai_training_platform_app',
-    'channels',
     'rest_framework',
+    'corsheaders',
 ]
 
 MIDDLEWARE = [
@@ -62,14 +63,14 @@ ROOT_URLCONF = 'ai_training_platform.urls'
 ASGI_APPLICATION = 'ai_training_platform.asgi.application'
 
 # Channel layers configuration (ensure Redis is running)
-CHANNEL_LAYERS = {
-    'default': {
-        'BACKEND': 'channels_redis.core.RedisChannelLayer',
-        'CONFIG': {
-            "hosts": [('127.0.0.1', 6379)],
-        },
-    },
-}
+# CHANNEL_LAYERS = {
+#     'default': {
+#         'BACKEND': 'channels_redis.core.RedisChannelLayer',
+#         'CONFIG': {
+#             "hosts": [('127.0.0.1', 6379)],
+#         },
+#     },
+# }
 
 # REST framework configuration
 REST_FRAMEWORK = {
