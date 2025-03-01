@@ -1,98 +1,251 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Upload Documents</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
-    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <head>
+        <meta charset="UTF-8">
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+        <title>Upload Document</title>
+        <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+        <!-- General CSS Files -->
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        
+        <!-- Template CSS -->
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+        <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
 </head>
 <body>
-    <div class="container mx-auto p-4">
-        <h1 class="text-2xl font-semibold mb-4">Upload Documents</h1>
-        <form class="needs-validation" id="ai-training-form" action="{% url 'upload_documents' %}" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="grid gap-4">
-                <div class="card p-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {% comment %} <div class="flex flex-col">
-                        <label for="user_id" class="form-label">User ID <span class="text-danger pl-2">*</span></label>
-                            <input class="input" name="user_id" placeholder="Enter User ID" type="text" id="user_id" required />
-                        </div> {% endcomment %}
-                        <div class="flex flex-col">
-                            <label for="upload_document" class="form-label">Upload Document <span class="text-danger pl-2">*</span></label>
-                            <input class="file-input" name="upload_document" type="file" id="upload_document" required />
+    <div class="d-flex main-wrapper">
+        <div class="sidebar">
+            <div class="sidebar-header d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
+                </div>
+                <div class="d-flex gap-3">
+                    <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
+                    <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid">
+                </div>
+            </div>
+            <div class="sidebar-hero-content">
+                <div class="d-flex gap-2 align-items-center mb-3">
+                    <a href="#" class="text-decoration-none">
+                        <img src="{% static 'assets/media/images/train-icon.svg' %}" alt="">
+                    </a>
+                    <span><strong>Train New Model</strong></span>
+                </div>
+                <div class="d-flex gap-2 align-items-center mb-3">
+                    <a href="#" class="text-decoration-none">
+                        <img src="{% static 'assets/media/images/global-icon.svg' %}" alt="">
+                    </a>
+                    <span><strong>Global Model</strong></span>
+                </div>
+            </div>
+            <div class="sidebar-main-content py-2">
+                <div>
+                    <h5>Recent</h5>
+                    <p>Lorem Ipsum</p>
+                    <p>Lorem Ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                </div>
+                <div>
+                    <h5>Yesterday</h5>
+                    <p>Lorem Ipsum dolor sit</p>
+                </div>
+                <div>
+                    <h5>Last Week</h5>
+                    <p>Lorem Ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                </div>
+            </div>    
+        </div>
+        <div class="main-content-wrapper d-none">
+            <div class="main-header d-flex justify-content-between align-items-center mb-3">
+                <div class="header-title">AI Model</div>
+                <div class="user-name">D</div>
+            </div>
+            <div class="main-content px-2 default">
+                <div class="assist-text">
+                    <span>Hi Devid,</span><br>
+                    <span>How may I assist you today?</span>
+                </div>
+                <div class="loader-wrapper flex-column d-none">
+                    <span class="loader"></span>
+                    <p class="mt-2">Your document has been submitted successfully. Please wait while the model is being trained.</p>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-outgoing">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>What is your name?</p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-incoming">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
+                                    Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
+                                    when an unknown printer took a galley of type and scrambled it to make a type specimen book
+                                </p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-outgoing">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-incoming">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>
+                                    Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
+                                    when an unknown printer took a galley of type and scrambled it to make a type specimen book
+                                </p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-outgoing">
+                        <div class="chat-content">
+                            <div class="chat-details">
+                                <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
                         </div>
                     </div>
                 </div>
-                <div class="flex justify-end">
-                    <button id="submit-btn" class="btn btn-primary" type="submit">
-                        <span id="submit-text">Submit</span>
-                        <span id="loading-spinner" class="hidden ml-2">
-                            <em class="fa fa-spinner fa-spin"></em>
-                        </span>
-                    </button>
+                <!-- Typing container -->
+                <div class="typing-container">
+                    <div class="typing-content">
+                        <div class="typing-textarea">
+                            <textarea id="chat-input" spellcheck="false" placeholder="Enter a prompt here" required></textarea>
+                            <span id="send-btn" class="material-symbols-rounded">send</span>
+                            <span id="send-btn">
+                                <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
+                            </span>
+                        </div>
+                    <!-- <div class="typing-controls">
+                        <span id="theme-btn" class="material-symbols-rounded">light_mode</span>
+                        <span id="delete-btn" class="material-symbols-rounded">delete</span>
+                    </div> -->
+                        <div class="file d-flex align-items-center">
+                            <span id="upload-btn">
+                                <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
+                            </span>
+                            <input id="input-file" type="file">
+                        </div>
+                    </div>
                 </div>
             </div>
-        </form>
-    </div>
+        </div>
+        <div class="main-wrappper default">
+            <header class="stickyHeader">
+                <div class="main-header d-flex justify-content-between align-items-center p-3">
+                    <div class="header-title">AI Model</div>
+                    <div class="user-name">D</div>
+                </div>
+            </header>
+              
+              <main class="stickyContent">
+                <div class="assist-text">
+                    <span>Hi Devid,</span><br>
+                    <span>How may I assist you today?</span>
+                </div>
+                <div class="loader-wrapper flex-column d-none">
+                    <span class="loader"></span>
+                    <p class="mt-2">Your document has been submitted successfully. Please wait while the model is being trained.</p>
+                </div>
+                <div class="chat-container">
+                    <div class="chat-outgoing">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>What is your name?</p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-incoming">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
+                                    Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
+                                    when an unknown printer took a galley of type and scrambled it to make a type specimen book
+                                </p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-outgoing">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-incoming">
+                        <div class="chat-content gap-2">
+                            <div class="chat-details">
+                                <p>
+                                    Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
+                                    when an unknown printer took a galley of type and scrambled it to make a type specimen book
+                                </p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                    <div class="chat-outgoing">
+                        <div class="chat-content">
+                            <div class="chat-details">
+                                <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
+                            </div>
+                            <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                        </div>
+                    </div>
+                </div>
+              </main>
+              
+              <footer class="stickyFooter">
+                <div class="typing-container">
+                    <div class="typing-content">
+                        <div class="typing-textarea">
+                            <textarea id="chat-input-text" spellcheck="false" placeholder="Enter a prompt here" required></textarea>
+                            <span id="send-btn" class="material-symbols-rounded">send</span>
+                            <span id="send-btn">
+                                <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
+                            </span>
+                        </div>
+                        <div class="file d-flex align-items-center">
+                            <span id="upload-btn">
+                                <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
+                            </span>
+                            <input id="input-file" type="file">
+                        </div>
+                    </div>
+                </div>
+              </footer>
+        </div>
 
-    {% comment %} <script>
-        document.getElementById('ai-training-form').addEventListener('submit', async function(event) {
-            event.preventDefault();
-            const form = event.target;
-            const formData = new FormData(form);
-
-            const userId = document.getElementById("user_id").value;
-            const fileInput = document.getElementById("upload_document");
-
-            if (!userId || fileInput.files.length === 0) {
-                alert("Please enter User ID and upload a document.");
-                return;
-            }
-
-            // First, Upload Document
-            try {
-                const response = await fetch("{% url 'upload_documents' %}", {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: formData
+        <script>
+            $(function() {
+                $("#upload-btn").click(function(){
+                $('input[type="file"]').trigger("click");
+            }); 
+            });
+                const chatInput = document.querySelector("#chat-input-text");
+                const initialInputHeight = chatInput.scrollHeight;
+                chatInput.addEventListener("input", () => {   
+                    // Adjust the height of the input field dynamically based on its content
+                    chatInput.style.height =  `${initialInputHeight}px`;
+                    chatInput.style.height = `${chatInput.scrollHeight}px`;
                 });
-
-                const data = await response.json();
-                alert(data.message);
-
-                // Now, Start WebSocket Query After Upload
-
-
-                const socket = io("http://websocket.finloge.com"); // Replace with your actual server IP
-
-                socket.on("connect", function() {
-                    console.log("Connected to WebSocket server");
-
-                    const queryData = {
-                        user_id: userId,
-                        query_text: "What is the trade agreement with Cambodia?"
-                    };
-
-                    socket.emit("query", queryData);
-                });
-
-                socket.on("query_response", function(response) {
-                    alert(`AI Response: ${response.response}`);
-                });
-
-                socket.on("disconnect", function() {
-                    console.log("Disconnected from WebSocket server");
-                });
-
-            } catch (error) {
-                console.error("Error:", error);
-                alert("Failed to upload document.");
-            }
-        });
-    </script> {% endcomment %}
-
+        </script>
 </body>
 </html>
