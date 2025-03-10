@@ -12,5 +12,6 @@ urlpatterns = [
     path('fetch/user/', views.fetch_user_info, name="fetch_user_info"),
     path("delete_session/", views.delete_session, name="delete_session"),
     path("delete_cookie/", views.delete_cookie, name="delete_cookie"),
+    path("signin/", views.signin, name="signin"),
    
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
