@@ -234,7 +234,7 @@ body {
 .typing-textarea textarea::placeholder {
     color: #6c6c6c;
 }
-.typing-content span {
+.typing-content span,  .typing-content label{
     width: 55px;
     height: 55px;
     display: flex;
@@ -243,6 +243,9 @@ body {
     align-items: center;
     justify-content: center;
     color: #a9a9bc;
+}
+.typing-content input{
+  cursor: pointer;
 }
 .typing-textarea span {
     position: absolute;
@@ -375,4 +378,42 @@ textarea::-webkit-scrollbar-thumb {
   }
   .main-wrappper.default .stickyFooter{
     margin-bottom: 100px;
+  }
+  .user-name .profile_btn button{
+    border-radius: 25px;
+  }
+  .user-name .profile_btn .dropdown-toggle::after{
+   display: none;
+  }
+  .signin, .signup{
+    font-size: 16px;
+    letter-spacing: 1px;
+    border: 1px solid #1b31ad;
+    border-radius: 25px;
+  }
+  .signin{
+   background-color: #1b31ad;
+   color: #fff;
+  }
+  .signin:hover{
+    background-color: #fff;
+    color: #1b31ad;
+   }
+   .signup{
+    background: #fff;
+    color: #1b31ad;
+   }
+  .signup:hover{
+    background-color: #1b31ad;
+  }
+  .main_wrapper{
+    height: 100vh;
+  }
+  .main_wrapper .auth_wrapper {
+    border-radius: 25px;
+    /* background: #fff; */
+  }
+  .main_wrapper .talisman-btn{
+    background: #1b31ad;
+    padding: 10px 30px;
   }

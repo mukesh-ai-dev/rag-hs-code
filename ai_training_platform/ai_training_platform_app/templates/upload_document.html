@@ -12,7 +12,7 @@
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         
         <!-- Template CSS -->
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
         <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
         <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
         <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
@@ -29,7 +29,7 @@
                     <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid">
                 </div>
             </div>
-            <div class="sidebar-hero-content">
+            <!-- <div class="sidebar-hero-content">
                 <div class="d-flex gap-2 align-items-center mb-3">
                     <a href="#" class="text-decoration-none">
                         <img src="{% static 'assets/media/images/train-icon.svg' %}" alt="">
@@ -42,8 +42,8 @@
                     </a>
                     <span><strong>Global Model</strong></span>
                 </div>
-            </div>
-            <div class="sidebar-main-content py-2">
+            </div> -->
+            <div class="sidebar-main-content py-2 mt-5">
                 <div>
                     <h5>Recent</h5>
                     <p>Lorem Ipsum</p>
@@ -149,7 +149,24 @@
             <header class="stickyHeader">
                 <div class="main-header d-flex justify-content-between align-items-center p-3">
                     <div class="header-title">AI Model</div>
-                    <div class="user-name">D</div>
+                    <!-- <div class="user-name">
+                        <div class="btn-group profile_btn">
+                            <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                                <em class="fa fa-user-o"></em>
+                            </button>
+                            <ul class="dropdown-menu shadow rounded">
+                              <li><a class="dropdown-item" href="#">Profile</a></li>
+                              <li><hr class="dropdown-divider"></li>
+                              <li><a class="dropdown-item" href="#">Sign Out</a></li>
+                            </ul>
+                        </div>
+                    </div>  -->
+                    <div class="auth_btn">
+                        <a  class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3" href="{% url 'signin' %}" role="button">Sign In</a>
+                        <!-- <a class="btn btn-primary signup shadow-sm hover-shadow px-3" href="#" role="button">Sign Up</a> -->
+                    </div>
+                    
+
                 </div>
             </header>
               
@@ -223,9 +240,9 @@
                             </span>
                         </div>
                         <div class="file d-flex align-items-center">
-                            <span id="upload-btn">
+                            <label id="upload-btn" for="input-file">
                                 <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
-                            </span>
+                            </label>
                             <input id="input-file" type="file">
                         </div>
                     </div>
@@ -233,19 +250,27 @@
               </footer>
         </div>
 
-        <script>
-            $(function() {
-                $("#upload-btn").click(function(){
-                $('input[type="file"]').trigger("click");
-            }); 
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
+    <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
+
+    <script>
+        $(function() {
+            $("#upload-btn").click(function() {
+                $("#input-file").trigger("click"); // Ensure it triggers only the intended file input
             });
-                const chatInput = document.querySelector("#chat-input-text");
-                const initialInputHeight = chatInput.scrollHeight;
-                chatInput.addEventListener("input", () => {   
-                    // Adjust the height of the input field dynamically based on its content
-                    chatInput.style.height =  `${initialInputHeight}px`;
-                    chatInput.style.height = `${chatInput.scrollHeight}px`;
-                });
-        </script>
+        });
+
+   
+        const chatInput = document.querySelector("#chat-input-text");
+        const initialInputHeight = chatInput.scrollHeight;
+    
+        chatInput.addEventListener("input", () => {   
+            // Adjust the height of the input field dynamically based on its content
+            chatInput.style.height = `${initialInputHeight}px`;
+            chatInput.style.height = `${chatInput.scrollHeight}px`;
+        });
+    </script>
 </body>
 </html>
