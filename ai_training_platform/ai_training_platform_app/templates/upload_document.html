@@ -22,11 +22,17 @@
         <div class="sidebar">
             <div class="sidebar-header d-flex justify-content-between align-items-center mb-4">
                 <div>
-                    <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
+                    <button class="closebtn border-0 bg-transparent ps-0" onclick="toggleNav()">
+                        <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
+                    </button>
                 </div>
                 <div class="d-flex gap-3">
-                    <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
-                    <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid">
+                    <button class="border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#searchModal">
+                        <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
+                    </button>
+                    <button class="border-0 bg-transparent">
+                        <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid">
+                    </button>
                 </div>
             </div>
             <!-- <div class="sidebar-hero-content">
@@ -145,7 +151,7 @@
                 </div>
             </div>
         </div>
-        <div class="main-wrappper default">
+        <div class="main-wrappper default wrap-main-page">
             <header class="stickyHeader">
                 <div class="main-header d-flex justify-content-between align-items-center p-3">
                     <div class="header-title">AI Model</div>
@@ -163,7 +169,6 @@
                     </div>  -->
                     <div class="auth_btn">
                         <a  class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3" href="{% url 'signin' %}" role="button">Sign In</a>
-                        <!-- <a class="btn btn-primary signup shadow-sm hover-shadow px-3" href="#" role="button">Sign Up</a> -->
                     </div>
                     
 
@@ -249,6 +254,24 @@
                 </div>
               </footer>
         </div>
+    </div>
+    <!-- Search Modal -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                
+                <div class="modal-body p-0">
+                    <button type="button" class="btn-close searchclose" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <input type="text" id="searchInput" class="form-control border-0" placeholder="Search Chat...">
+                    <div class="suggestion-box" id="suggestionBox">
+                       <div class="ps-2">No search found</div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Search Modal -->
+
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
@@ -272,5 +295,44 @@
             chatInput.style.height = `${chatInput.scrollHeight}px`;
         });
     </script>
+
+    <script>
+        function toggleNav() {
+        const sidebar = document.querySelector(".sidebar");
+        const mainWrapper = document.querySelector(".wrap-main-page");
+
+        sidebar.classList.toggle("closed");
+        mainWrapper.classList.toggle("full-width");
+        }
+    </script>
+
+    <!-- search bar -->
+    <script>
+        const suggestions = ["Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grapes", "Honeydew"];
+        
+        $(document).ready(function() {
+            $('#searchModal').on('shown.bs.modal', function () {
+                $('#searchInput').focus();
+            });
+            
+            $('#searchInput').on('input', function() {
+                let query = $(this).val().toLowerCase();
+                let filteredSuggestions = suggestions.filter(item => item.toLowerCase().includes(query));
+                let suggestionBox = $('#suggestionBox');
+                
+                if (query && filteredSuggestions.length) {
+                    suggestionBox.html(filteredSuggestions.map(item => `<div>${item}</div>`).join('')).show();
+                } else {
+                    suggestionBox.hide();
+                }
+            });
+            
+            $('#suggestionBox').on('click', 'div', function() {
+                $('#searchInput').val($(this).text());
+                $('#suggestionBox').hide();
+            });
+        });
+    </script>
+    <!-- search bar -->
 </body>
 </html>
