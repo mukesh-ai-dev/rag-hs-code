@@ -1,0 +1,52 @@
+{% block content %}
+{% load static %}
+
+<!-- Sidebar -->
+<div class="sidebar">
+    <div class="sidebar-header d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <button class="closebtn border-0 bg-transparent ps-0" onclick="toggleNav()">
+                <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
+            </button>
+        </div>
+        <div class="d-flex gap-3">
+            <button class="border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#searchModal">
+                <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
+            </button>
+            <button class="border-0 bg-transparent">
+                <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid">
+            </button>
+        </div>
+    </div>
+    <!-- <div class="sidebar-hero-content">
+        <div class="d-flex gap-2 align-items-center mb-3">
+            <a href="#" class="text-decoration-none">
+                <img src="{% static 'assets/media/images/train-icon.svg' %}" alt="">
+            </a>
+            <span><strong>Train New Model</strong></span>
+        </div>
+        <div class="d-flex gap-2 align-items-center mb-3">
+            <a href="#" class="text-decoration-none">
+                <img src="{% static 'assets/media/images/global-icon.svg' %}" alt="">
+            </a>
+            <span><strong>Global Model</strong></span>
+        </div>
+    </div> -->
+    <div class="sidebar-main-content py-2 mt-5">
+        <div>
+            <h5>Recent</h5>
+            <p>Lorem Ipsum</p>
+            <p>Lorem Ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
+        <div>
+            <h5>Yesterday</h5>
+            <p>Lorem Ipsum dolor sit</p>
+        </div>
+        <div>
+            <h5>Last Week</h5>
+            <p>Lorem Ipsum dolor sit amet, consectetur adipiscing elit.</p>
+        </div>
+    </div>    
+</div>
+   <!-- End of Sidebar -->
+{% endblock content %}
