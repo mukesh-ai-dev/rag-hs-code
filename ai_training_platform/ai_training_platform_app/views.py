@@ -109,7 +109,8 @@ def upload_documents_view(request):
             return JsonResponse(response)
     else:
         form = DocumentUploadForm()
-    return render(request, 'upload_document.html', {'form': form})
+        user_id = request.session.get('user_id')
+    return render(request, 'upload_document.html', {'form': form, 'user_id': user_id})
 
 
 

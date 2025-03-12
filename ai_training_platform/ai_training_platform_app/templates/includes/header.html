@@ -4,7 +4,8 @@
 <header class="stickyHeader">
     <div class="main-header d-flex justify-content-between align-items-center p-3">
         <div class="header-title">AI Model</div>
-        <!-- <div class="user-name">
+        {% if user_id %}
+        <div class="user-name">
             <div class="btn-group profile_btn">
                 <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                     <em class="fa fa-user-o"></em>
@@ -15,11 +16,13 @@
                   <li><a class="dropdown-item" href="#">Sign Out</a></li>
                 </ul>
             </div>
-        </div>  -->
+        </div>
+        {% else %}
         <div class="auth_btn">
             <a  class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3" href="{% url 'signin' %}" role="button">Sign In</a>
             <!-- <a class="btn btn-primary signup shadow-sm hover-shadow px-3" href="#" role="button">Sign Up</a> -->
         </div>
+        {% endif %}
         
 
     </div>

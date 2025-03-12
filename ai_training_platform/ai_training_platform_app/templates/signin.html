@@ -65,6 +65,74 @@
     <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
 
+    <script type="module">
+        const extension_id = "{{ extension_id }}";
+        import { WalletManager } from "/proxy/walletmanager.js";
+        const walletManager = new WalletManager(extension_id);
+        const connectButton = document.getElementById("connect_wallet");
+        connectButton.addEventListener("click", async () => {
+            connectButton.disabled = true;
+            connectButton.innerText = "Connecting...";
+            const isDetected = await walletManager.detectExtension();
+            if (isDetected) {
+                connectButton.innerText = "Connecting...";
+                const authToken = await walletManager.connectWallet();
+                if (authToken) {
+                    try {
+                        const connectionResponse = await fetch("/fetch/user/", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+                            body: JSON.stringify({ token: authToken }),
+                        });
+                        const data = await connectionResponse.json();
+                        if (connectionResponse.status === 200) {
+                            window.location.href = "http://localhost:8000/uploaddocument";
+                        } else {
+                            connectButton.disabled = false;
+                            Swal.fire({
+                                text: data.message || "An error occurred.",
+                                showCancelButton: false,
+                                position: "center",
+                                icon: "warning",
+                                confirmButtonColor: "#3085d6",
+                                confirmButtonText: "OK",
+                                customClass: {
+                                    confirmButton: "confirmbtn sweetdanger",
+                                },
+                            });
+                        }
+                    } catch (error) {
+                        connectButton.disabled = false;
+                        console.error("Error during fetch:", error);
+                        Swal.fire({
+                            text: "An error occurred while processing your request.",
+                            showCancelButton: false,
+                            position: "center",
+                            icon: "warning",
+                            confirmButtonColor: "#3085d6",
+                            confirmButtonText: "OK",
+                            customClass: {
+                            confirmButton: "confirmbtn sweetdanger",
+                            },
+                        });
+                    }
+                }
+            } else {
+                connectButton.disabled = false;
+                connectButton.innerText = "Connect";
+                Swal.fire({
+                    text: "Extension not found, download to proceed.",
+                    icon: "warning",
+                    confirmButtonText: "OK",
+                }).then(() => {
+                    window.location.href = "{{ extension_url }}";
+                });
+            }
+        });
+        connectButton.disabled = false;
+    </script>
 
 </body>
 </html>
