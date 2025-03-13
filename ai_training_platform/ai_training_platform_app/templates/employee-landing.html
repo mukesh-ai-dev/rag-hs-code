@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+
+<style>
+      .upload-container {
+            padding: 20px;
+            text-align: center;
+            border: 2px dashed #DADADA;
+            background: #F5F5F5;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .upload-container.dragover {
+            border-color: #00aaff;
+            background-color: #e0f7ff;
+        }
+        .file-input {
+            width: 23%;
+            margin-top: 10px;
+        }
+        #fileList{
+            list-style: none;
+        }
+        .custom-file-label{
+            cursor: pointer; 
+        }
+</style>
+
+<div class="pt-0 p-3 heading-section">
+        <h3 class="sub-heading mb-3">Fine-tuning</h3>
+        <div class="d-flex justify-content-between ">
+            
+        
+            <ul class="nav nav-pills employee-tabs" id="myTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">All</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Successful</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">Failed</button>
+                </li>
+            </ul>
+
+            <div>
+                <button class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                    <i class="fa fa-plus" aria-hidden="true"></i> Create
+                </button>
+            </div>
+                
+        </div>
+</div>
+<div class="py-0 p-3">
+    <!-- Tabs Content -->
+    <div class="tab-content" id="myTabContent">
+        <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+            <div class="d-flex flex-wrap">
+                <div class="col col-md-6 leftsidetext">
+                    <div class="d-flex flex-column align-items-center wrapper_notfound">
+                        <h4>No fine-tuning jobs found</h4>
+                        <p>Create a fine-tuning job below or using the OpenAI API.</p>
+                        <div>
+                            <button  class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> <i class="fa fa-plus" aria-hidden="true"></i> Create</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col col-md-6">
+                    <div class="d-flex flex-column align-items-center wrapper_notfound">
+                        <h4>Select a job to view details.</h4>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
+            <p class="mt-5">This is the Successful tab content.</p>
+        </div>
+        <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+            <p class="mt-5">Here you can find the failed tab content.</p>
+        </div>
+    </div>
+</div>
+
+
+<!-- Modal -->
+<div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h1 class="modal-title fs-5" id="staticBackdropLabel">Create a new Fine-tuned</h1>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+            <form>
+                <div class="mb-3">
+                  <label for="" class="form-label">Title</label>
+                  <input type="text" class="form-control" id="" aria-describedby="emailHelp">
+                </div>
+                <div class="mb-3">
+                  <label for="" class="form-label">Select Model</label>
+                  <select class="form-select" aria-label="Default select example">
+                    <option selected>Select Model</option>
+                    <option value="1">One</option>
+                    <option value="2">Two</option>
+                    <option value="3">Three</option>
+                  </select>
+                </div>
+                <div class="mb-3 d-flex flex-column">
+                    <label for="" class="form-label">Upload</label>
+                    
+                    <div class="upload-container" id="drop-area">
+                        <img src="{% static 'assets/uploads/upload-doc.png' %}" alt="img" class="mt-3 mb-2">
+                        <p class="mb-2">Drag & Drop file here</u><br> (.pdf)</p>
+                        <label for="fileInput" class="custom-file-label"><u>Choose files</u></label>
+                        <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple>
+                        <ul id="fileList" class=""></ul>
+                    </div>
+
+                </div>
+                <div class="mb-3">
+                    <label for="" class="form-label">Prompt</label>
+                    <textarea  class="form-control" name="" id=""></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end py-3">
+                <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" style="background-color: #EAEAEA;color: #333;border: 1px solid #EAEAEA;">Cancel</button>
+                <button type="submit" class="btn btn-primary theme_btn">Create Finetune</button>
+               </div>
+            </form>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dropArea = document.getElementById('drop-area');
+    const fileInput = document.getElementById('fileInput');
+    const fileList = document.getElementById('fileList');
+
+    dropArea.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        dropArea.classList.add('dragover');
+    });
+
+    dropArea.addEventListener('dragleave', () => {
+        dropArea.classList.remove('dragover');
+    });
+
+    dropArea.addEventListener('drop', (event) => {
+        event.preventDefault();
+        dropArea.classList.remove('dragover');
+        handleFiles(event.dataTransfer.files);
+    });
+
+    fileInput.addEventListener('change', (event) => {
+        handleFiles(event.target.files);
+    });
+
+    function handleFiles(files) {
+        fileList.innerHTML = '';
+        for (let file of files) {
+            let listItem = document.createElement('li');
+            listItem.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+            fileList.appendChild(listItem);
+        }
+    }
+</script>
+
+
+  
+{% endblock content %}
