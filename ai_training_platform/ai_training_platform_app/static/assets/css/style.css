@@ -484,3 +484,52 @@ textarea::-webkit-scrollbar-thumb {
 #searchModal .modal-content{
   border-radius: 25px;
 }
+
+/* employee landing page */
+.sub-heading{
+  font-size: 18px;
+  color: #333333;
+}
+.employee-tabs .nav-link{
+  font-size: 14px;
+  color: #333333;
+}
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link{
+  background-color: #4485B7;
+}
+.heading-section{
+  border-bottom: 1px solid #B9B9B9;
+}
+.theme_btn{
+  background-color: #4485b7;
+  color: #fff;
+  border: 1px solid #4485b7;
+  padding: 6px 15px;
+  border-radius: 8px;
+}
+.theme_btn:hover{
+  background-color: #fff;
+  color: #4485b7;
+  border: 1px solid #4485b7;
+}
+.theme_btn .fa{
+  font-size: 12px;
+  font-weight: 400;
+  padding-right: 6px;
+}
+.leftsidetext{
+  border-right: 1px solid #B9B9B9;
+}
+.wrapper_notfound{
+  height: 44vh;
+  margin-top: 10rem;
+}
+.wrapper_notfound h4{
+  font-size: 18px;
+  color: #333;
+}
+.wrapper_notfound p{
+  font-size: 14px;
+  color: #333;
+}
+/* /employe landing page */
