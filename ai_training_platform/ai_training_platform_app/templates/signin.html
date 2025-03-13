@@ -65,19 +65,83 @@
     <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
 
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Trigger the popup logic
+            {% if request.session.popup_flag %}
+                {% if not request.session.name and '' not in request.session.services %}
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Configuration Required',
+                        text: 'Please configure your wallet and ensure you have permissions to access this service',
+                        confirmButtonText: 'Proceed'
+                    }).then(function() {
+                        // Send an AJAX request to reset popup_flag
+                        fetch("{% url 'reset_popup_flag' %}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token }}'  // Include CSRF token for safety
+                            },
+                            body: JSON.stringify({ reset: true })
+                        });
+                    });
+                {% elif not request.session.name %}
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Wallet Configuration Needed',
+                        text: 'Please configure your wallet',
+                        confirmButtonText: 'Proceed'
+                    }).then(function() {
+                        // Send an AJAX request to reset popup_flag
+                        fetch("{% url 'reset_popup_flag' %}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token }}'  // Include CSRF token for safety
+                            },
+                            body: JSON.stringify({ reset: true })
+                        });
+                    });
+                {% elif '' not in request.session.services %}
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Permission Denied',
+                        text: 'You don\'t have permissions to access this service, contact our management',
+                        confirmButtonText: 'Proceed'
+                    }).then(function() {
+                        // Send an AJAX request to reset popup_flag
+                        fetch("{% url 'reset_popup_flag' %}", {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token }}'  // Include CSRF token for safety
+                            },
+                            body: JSON.stringify({ reset: true })
+                        });
+                    });
+                {% endif %}
+            {% endif %}
+        });
+    </script>
+      
     <script type="module">
-        const extension_id = "{{ extension_id }}";
         import { WalletManager } from "/proxy/walletmanager.js";
-        const walletManager = new WalletManager(extension_id);
+        const extensionId = "{{ extension_id }}";
+        const walletManager = new WalletManager(extensionId);
         const connectButton = document.getElementById("connect_wallet");
         connectButton.addEventListener("click", async () => {
-            connectButton.disabled = true;
+            connectButton.disabled = false;
             connectButton.innerText = "Connecting...";
             const isDetected = await walletManager.detectExtension();
             if (isDetected) {
                 connectButton.innerText = "Connecting...";
                 const authToken = await walletManager.connectWallet();
+                connectButton.disabled = false;
+                connectButton.innerText = "Connect Wallet";
                 if (authToken) {
+                    connectButton.disabled = true;
+                    connectButton.innerText = "Connecting...";
                     try {
                         const connectionResponse = await fetch("/fetch/user/", {
                             method: "POST",
@@ -88,19 +152,19 @@
                         });
                         const data = await connectionResponse.json();
                         if (connectionResponse.status === 200) {
-                            window.location.href = "http://localhost:8000/uploaddocument";
+                            window.location.href = '/main_dashboard';
                         } else {
                             connectButton.disabled = false;
                             Swal.fire({
-                                text: data.message || "An error occurred.",
-                                showCancelButton: false,
-                                position: "center",
-                                icon: "warning",
-                                confirmButtonColor: "#3085d6",
-                                confirmButtonText: "OK",
-                                customClass: {
-                                    confirmButton: "confirmbtn sweetdanger",
-                                },
+                            text: data.message || "An error occurred.",
+                            showCancelButton: false,
+                            position: "center",
+                            icon: "warning",
+                            confirmButtonColor: "#3085d6",
+                            confirmButtonText: "OK",
+                            customClass: {
+                                confirmButton: "confirmbtn sweetdanger",
+                            },
                             });
                         }
                     } catch (error) {
@@ -132,6 +196,24 @@
             }
         });
         connectButton.disabled = false;
+    </script>
+    <script>
+        let current_window = window.location.href;
+        window.addEventListener("beforeunload", () => {
+            const action = "tab_refreshed";
+            const data = { tabId: window.tabId };
+            // chrome.runtime.sendMessage({ action: "tab_refreshed", tabId: window.tabId });
+            if (current_window.includes("index") || current_window.includes("connect")) {
+                window.postMessage(
+                    {
+                    type: "TO_EXTENSION",
+                    action,
+                    payload: data,
+                    },
+                    "*"
+                );
+            }
+        });
     </script>
 
 </body>
