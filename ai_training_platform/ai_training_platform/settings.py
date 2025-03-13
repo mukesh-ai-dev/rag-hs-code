@@ -18,6 +18,7 @@ CDN_URL = os.getenv('CDN_URL') # Correct CDN URL
 EXTENSTION_URL = os.getenv('EXTENSTION_URL')
 EXTENSION_ID = os.getenv('EXTENSION_ID')
 IAM_URL = os.getenv('IAM_URL')
+SOCKET_IO_SERVER = os.getenv('SOCKET_IO_SERVER')
 
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [

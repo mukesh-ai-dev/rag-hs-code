@@ -15,5 +15,6 @@ except Exception as e:
 def get_extension_id(request):
     extension_id = settings.EXTENSION_ID
     iam_url = settings.IAM_URL
+    socket_io_server = settings.SOCKET_IO_SERVER
     
-    return {'extension_id': extension_id, 'iam_url' : iam_url}
+    return {'extension_id': extension_id, 'iam_url' : iam_url, 'socket_io_server': socket_io_server}
