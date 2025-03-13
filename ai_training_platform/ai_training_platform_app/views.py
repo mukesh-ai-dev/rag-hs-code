@@ -18,35 +18,29 @@ from django.views.decorators.csrf import csrf_exempt
 import socketio
 from django.http import JsonResponse
 
-
-
-
-
-
-def home(request):
-    return render(request, 'home.html')
-
 socket_io_client = socketio.Client()
 try:
     socket_io_client.connect('https://websocket.finloge.com')
 except Exception as e:
     pass
 
-
 #  Listening for incoming messages from the WebSocket server
-
 @socket_io_client.on('global_model_training')
 def handle_received_message(data):
     print(" Received data from WebSocket:", data)
 
-class UploadDocumentsView(APIView):
-    def post(self, request):
+def upload_documents(request):
+
+    if request.method == 'GET':
+        user_id = request.session.get('user_id')
+        return render(request, 'upload_document.html', {'user_id': user_id})
+    
+    if request.method == 'POST':
         directory_path = request.FILES.get("upload_document")
         user_id = request.session.get("user_id")
         
         if not directory_path or not user_id:
             return Response({"error": "Both 'directory_path' and 'user_id' are required"}, status=status.HTTP_400_BAD_REQUEST)
-        
         
         document = Document.objects.create(
             user_id=user_id,
@@ -65,10 +59,8 @@ class UploadDocumentsView(APIView):
             "document_id": str(document.id)
         }, status=status.HTTP_200_OK)
 
-
-
-class GlobalModelTrainingView(APIView):
-    def post(self, request):
+def global_model_training(request):
+    if request.method == 'POST':
         directory_path = request.FILES.get("directory_path")
         user_id = request.data.get("user_id")
         
@@ -92,36 +84,7 @@ class GlobalModelTrainingView(APIView):
             "user_id": user_id
         }, status=status.HTTP_200_OK)
 
-        
-
-def upload_documents_view(request):
-    if request.method == 'POST':
-        form = DocumentUploadForm(request.POST, request.FILES)
-        if form.is_valid():
-    
-            user_id = form.cleaned_data['user_id']
-            upload_document = form.cleaned_data['upload_document']
-            print("data",user_id,upload_document)
-            
-            # Process the uploaded document here
-            # For example, save it to the database or perform other operations
-            response = {"message": "Document uploaded successfully!", "user_id": user_id}
-            return JsonResponse(response)
-    else:
-        form = DocumentUploadForm()
-        user_id = request.session.get('user_id')
-    return render(request, 'upload_document.html', {'form': form, 'user_id': user_id})
-
-
-
-
-
-
 #wallet manager function
-
-
-
-
 @csrf_exempt
 def fetch_user_info(request):
     if request.method == 'POST':
@@ -167,7 +130,6 @@ def proxy_walletmanager(request):
    url = settings.CDN_URL
    response = requests.get(url)
    return HttpResponse(response.content, content_type="application/javascript")
-   
 
 def delete_session(request):
     """
@@ -236,3 +198,6 @@ def delete_cookie(request):
 
 def signin(request):
     return render(request, 'signin.html')
+
+def main_dashboard(request):
+    return render(request, 'main_dashboard.html')
