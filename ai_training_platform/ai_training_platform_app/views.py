@@ -202,6 +202,9 @@ def signin(request):
 def main_dashboard(request):
     return render(request, 'main_dashboard.html')
 
+def employee_landing(request):
+    return render(request, 'employee-landing.html')
+
 @csrf_exempt
 def query(request):
     if request.method != 'POST':
