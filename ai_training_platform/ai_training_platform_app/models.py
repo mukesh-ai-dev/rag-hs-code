@@ -12,7 +12,25 @@ class Document(models.Model):
         ("approved", "Approved"),
     ]
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    deleted_at = models.DateTimeField(null=True, blank=True)
+    is_deleted = models.BooleanField(default=False)
+
+
     def __str__(self):
         return f"Document {self.id} - {self.status}"
     class Meta:
         db_table = 'upload_documents'
+
+class ChatData(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user_id = models.UUIDField(default=uuid.uuid4, editable=False)
+    chats = models.JSONField(default=list)
+    timestamp = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_deleted = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = 'chat_data'

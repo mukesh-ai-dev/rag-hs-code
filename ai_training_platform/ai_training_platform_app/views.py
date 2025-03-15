@@ -48,7 +48,7 @@ def upload_documents(request):
         
         document = Document.objects.create(
             user_id=user_id,
-            document=directory_path,
+            document=directory_path.name,
             status="pending"
         )
 
@@ -56,8 +56,7 @@ def upload_documents(request):
             'user_id': user_id,
             'directory_path': document.document.url
         })
-        
-        return render(request, 'upload_document.html', {'message': 'Documents uploaded and trained successfully!', 'user_id': user_id, 'document_id': document.id})
+        return redirect('employee_landing')
 
 def global_model_training(request):
     if request.method == 'POST':
@@ -202,7 +201,8 @@ def signin(request):
 
 def employee_landing(request):
     user_id = request.session.get('user_id')
-    return render(request, 'employee-landing.html', {'user_id': user_id})
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('document', 'status')
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents})
 
 @csrf_exempt
 def query(request):
