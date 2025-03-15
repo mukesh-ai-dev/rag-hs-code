@@ -204,3 +204,25 @@ def main_dashboard(request):
 
 def employee_landing(request):
     return render(request, 'employee-landing.html')
+
+@csrf_exempt
+def query(request):
+    if request.method != 'POST':
+        return JsonResponse({"error": "Only POST method is allowed"}, status=405)
+
+    try:
+        data = json.loads(request.body)
+        query_text = data.get('query_text')
+        user_id = data.get('user_id') # need to be replace with model id abc
+
+        model_type = data.get("model_type") #user
+        model_id = data.get("model_id") #model
+
+        if not query_text or not user_id:
+            return JsonResponse({"error": "Both 'query_text' and 'user_id' are required"}, status=400)
+
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'model_id': model_id})
+        return JsonResponse({"message": "event trigerred successfully"}, status=200)
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)

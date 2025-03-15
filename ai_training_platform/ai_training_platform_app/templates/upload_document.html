@@ -18,7 +18,7 @@
     <!-- /loader -->
     <!-- chat  -->
     <div class="chat-container">
-        <div class="chat-outgoing">
+        <!-- <div class="chat-outgoing">
             <div class="chat-content gap-2">
                 <div class="chat-details">
                     <p>What is your name?</p>
@@ -63,7 +63,7 @@
                 </div>
                 <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
             </div>
-        </div>
+        </div> -->
     </div>
     <!-- /chat  -->
     </main>
@@ -73,7 +73,7 @@
         <div class="typing-content">
             <div class="typing-textarea">
                 <textarea id="chat-input-text" spellcheck="false" placeholder="Enter a prompt here" required></textarea>
-                <span id="send-btn" class="material-symbols-rounded">send</span>
+                <!-- <span id="send-btn" class="material-symbols-rounded">send</span> -->
                 <span id="send-btn">
                     <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
                 </span>
@@ -107,4 +107,72 @@
         });
     </script>
 
+    <script>
+        const sendButton = $("#send-btn");
+        const queryTextInput = document.getElementById("chat-input-text");
+        sendButton.on('click', () => {
+            console.log('insinde send button');
+            payload = {
+                'query_text': queryTextInput.value.trim(),
+                'user_id': 'abc',
+                'model_type': 'user',
+                'model_id': 'model'
+            }
+
+            $.ajax({
+                url: "{% url 'query' %}",
+                method: "POST",
+                data: JSON.stringify(payload),
+            })
+
+            const userInput = document.getElementById("chat-input-text").value;
+            const chatContainer = document.querySelector(".chat-container");
+            const chatOutgoing = document.createElement("div");
+            chatOutgoing.classList.add("chat-outgoing");
+            chatOutgoing.innerHTML = `
+                <div class='chat-content'>
+                    <div class='chat-details'>
+                        <p>${userInput}</p>
+                    </div>
+                    <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                </div>
+            `;
+            chatContainer.appendChild(chatOutgoing);
+            queryTextInput.value = "";
+        })
+    </script>
+
+    <script>
+        $(document).ready(function() {
+            var socket = io("{{socket_io_server}}");
+            socket.on("model-query", function(socket_data) {
+                if (socket_data.response) {
+                    const chatContainer = document.querySelector(".chat-container");
+                    const chatIncoming = document.createElement("div");
+                    chatIncoming.classList.add("chat-incoming");
+                    chatIncoming.innerHTML = `
+                        <div class='chat-content'>
+                            <div class='chat-details'>
+                                <p>${socket_data.response}</p>
+                            </div>
+                            <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                        </div>
+                    `;
+                    chatContainer.appendChild(chatIncoming);
+                }
+            });
+        })
+    </script>
+    <script>
+        function copyResponse(element) {
+            const chatDetails = element.closest('.chat-content').querySelector('.chat-details p');
+            const textToCopy = chatDetails.innerText;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                console.log('Text copied to clipboard!');
+            }).catch((err) => {
+                console.log('Failed to copy text: ' + err);
+            });
+        }
+    </script>
 {% endblock content %}

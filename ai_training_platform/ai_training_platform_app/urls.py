@@ -13,4 +13,5 @@ urlpatterns = [
     path("signin/", views.signin, name="signin"),
     path("employee_landing/", views.employee_landing, name="employee_landing"),
     path('main_dashboard/', views.main_dashboard, name='main_dashboard'),
+    path('query/', views.query, name='query'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
