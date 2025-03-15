@@ -1,0 +1,58 @@
+
+{% block content %}
+{% load static %}
+<header class="stickyHeader">
+    <nav class="navbar navbar-expand-sm header custom-border-color">
+        <div class="container-fluid z-2">
+           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+           <div class="collapse navbar-collapse justify-content-between" id="navbarSupportedContent">
+              <!-- <ul class="navbar-nav me-auto me-auto mb-2 mb-sm-0">
+                 <li class="nav-item"></li>
+              </ul> -->
+              <div class="dropdown">
+               <button class="btn  ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                  <div class="d-flex ">
+                     <div class="text-start">
+                        <p id="username" class="f-14 mb-0">Default Project</p>
+                     </div>
+                     <i class="fa fa-angle-down d-flex align-items-center ms-2" aria-hidden="true"></i>
+                  </div>
+               </button>
+               <ul class="dropdown-menu ms-4" aria-labelledby="dropdownMenuButton1">
+                  <li><button class="dropdown-item btn  font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn">Warehouse</button></li>
+                  <li><button class="dropdown-item btn  font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn">Additional Services</button></li>
+               </ul>
+            </div>
+             
+              <div class="d-flex align-items-center right-nav ps-4">
+
+               <ul class="navbar-nav me-auto me-auto mb-2 mb-sm-0">
+                  <li class="nav-item"><a href="#">Docs</a> </li>
+                  <li class="nav-item"><a href="#">API references </a></li>
+               </ul>
+                 <div class="dropdown">
+                    <img src="{% static 'assets/uploads/user.png' %}" alt="img">
+                    <button class="btn  ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                       <div class="d-flex user_wrapper">
+                          <div class="text-start">
+                             <p id="username" class="f-14 mb-0">Ali Naik</p>
+                             <span class="font-12 text-color-cs" id="email">piseni3870@rykone.com</span>
+                          </div>
+                          <i class="fa fa-angle-down" aria-hidden="true"></i>
+                       </div>
+                    </button>
+                    <ul class="dropdown-menu ms-4" aria-labelledby="dropdownMenuButton1">
+                       <li><button class="dropdown-item btn  font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout</button></li>
+                    </ul>
+                 </div>
+              </div>
+           </div>
+        </div>
+     </nav>
+</header>
+{% endblock content %}
+
+
+
+
+
