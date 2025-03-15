@@ -532,4 +532,107 @@ textarea::-webkit-scrollbar-thumb {
   font-size: 14px;
   color: #333;
 }
+/* upload doc */
+.upload-container {
+  padding: 20px;
+  text-align: center;
+  border: 2px dashed #DADADA;
+  background: #F5F5F5;
+  border-radius: 10px;
+}
+.upload-container.dragover {
+  border-color: #00aaff;
+  background-color: #e0f7ff;
+}
+.file-input {
+  width: 23%;
+  margin-top: 10px;
+}
+#fileList{
+  list-style: none;
+}
+.custom-file-label{
+  cursor: pointer; 
+}
+/* /upload doc */
 /* /employe landing page */
+
+/* secondery header, sidebar and footer */
+.secondary-sidebar {
+  background-color: #F5F5F5;
+  border-right: 1px solid #B9B9B9;
+  padding: 0;
+  }
+  .secondary-sidebar .navbar-brand, .secondary-sidebar .menu_wrap{
+    padding: 20px;
+  }
+  .secondary-sidebar .menu_wrap{
+    padding-top: .4rem;
+  }
+  .secondary-sidebar .custom-border-color{
+    margin: .9rem 0;
+  }
+
+  .secondary-sidebar-nav .nav-item {
+      margin-bottom: 5px;
+  }
+  .secondary-sidebar-nav .nav-item .nav-link {
+     color: #333;
+     padding: 12px 16px;
+     border-radius: 8px;
+     font-size: 14px;
+     display: flex;
+     justify-content: space-between;
+  }
+  .secondary-sidebar-nav .nav-item .nav-link.active {
+      background-color: #4485b7;
+      color: white;
+      border-radius: 8px;
+  }
+  .secondary-sidebar-nav .nav-item:hover .nav-link {
+      background-color: #4485b7;
+      color: white;
+      border-radius: 8px;
+      transition: all 0.3s ease-in-out;
+  }
+  .secondary-sidebar-nav .nav-link .arrow-icon{
+     display: none;
+  }
+  .secondary-sidebar-nav .nav-link:hover img, .secondary-sidebar-nav .nav-item .nav-link.active img{
+      filter: brightness(0) invert(1); /* Converts image to white */
+      display: inline;
+  }
+  /* /secondry header */
+.secondary-main-wrapper{
+  padding: 0;
+}
+.secondary-main-wrapper header{
+  border-bottom: 1px solid #B9B9B9;
+  padding-bottom: 0;
+  margin-bottom: 20px;
+}
+.secondary-main-wrapper .text-start p, .secondary-main-wrapper .text-start .text-color-cs{
+  color: #333;
+}
+.secondary-main-wrapper .user_wrapper .fa{
+  color: #333;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+.secondary-main-wrapper .navbar-nav .nav-item a{
+  color: #333;
+  padding: 0 30px 0 0;
+  text-decoration: none;
+}
+.secondary-main-wrapper .navbar-nav .nav-item a:hover{
+  color: #000;
+}
+.secondary-main-wrapper .navbar{
+  background-color: #F5F5F5;
+}
+.menu_wrap{
+
+}
+/* /secondery header and footer */

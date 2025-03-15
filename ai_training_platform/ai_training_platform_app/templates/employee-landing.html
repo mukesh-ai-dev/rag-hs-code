@@ -1,31 +1,6 @@
-{% extends "base.html" %}
+{% extends "secondary-base.html" %}
 {% load static %}
 {% block content %}
-
-<style>
-      .upload-container {
-            padding: 20px;
-            text-align: center;
-            border: 2px dashed #DADADA;
-            background: #F5F5F5;
-            border-radius: 10px;
-            cursor: pointer;
-        }
-        .upload-container.dragover {
-            border-color: #00aaff;
-            background-color: #e0f7ff;
-        }
-        .file-input {
-            width: 23%;
-            margin-top: 10px;
-        }
-        #fileList{
-            list-style: none;
-        }
-        .custom-file-label{
-            cursor: pointer; 
-        }
-</style>
 
 <div class="pt-0 p-3 heading-section">
         <h3 class="sub-heading mb-3">Fine-tuning</h3>
@@ -112,10 +87,13 @@
                     
                     <div class="upload-container" id="drop-area">
                         <img src="{% static 'assets/uploads/upload-doc.png' %}" alt="img" class="mt-3 mb-2">
-                        <p class="mb-2">Drag & Drop file here</u><br> (.pdf)</p>
-                        <label for="fileInput" class="custom-file-label"><u>Choose files</u></label>
-                        <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple>
-                        <ul id="fileList" class=""></ul>
+                        <div class="d-flex justify-content-center">
+                            <p class="mb-2">Drag & Drop file here or</p>
+                            <label for="fileInput" class="custom-file-label ps-2"><u>Choose files</u> (.pdf)</label>
+                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple>
+                           
+                        </div>
+                         <ul id="fileList" class=""></ul>
                     </div>
 
                 </div>
