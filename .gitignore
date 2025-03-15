@@ -125,3 +125,6 @@ staticfiles
 __pycache__/
 .venv/
 .vscode
+
+#upload documents
+upload_documents/*

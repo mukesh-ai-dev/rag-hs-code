@@ -152,7 +152,7 @@
                         });
                         const data = await connectionResponse.json();
                         if (connectionResponse.status === 200) {
-                            window.location.href = '/main_dashboard';
+                            window.location.href = '/employee_landing';
                         } else {
                             connectButton.disabled = false;
                             Swal.fire({

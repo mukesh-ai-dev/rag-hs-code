@@ -44,20 +44,15 @@ def upload_documents(request):
         
         document = Document.objects.create(
             user_id=user_id,
-            document=directory_path,
+            document=directory_path.name,
             status="pending"
         )
-        
+
         socket_io_client.emit('global_model_training', {
             'user_id': user_id,
             'directory_path': document.document.url
         })
-        
-        return Response({
-            "message": "Documents uploaded and trained successfully!",
-            "user_id": user_id,
-            "document_id": str(document.id)
-        }, status=status.HTTP_200_OK)
+        return redirect('employee_landing')
 
 def global_model_training(request):
     if request.method == 'POST':
@@ -199,11 +194,11 @@ def delete_cookie(request):
 def signin(request):
     return render(request, 'signin.html')
 
-def main_dashboard(request):
-    return render(request, 'main_dashboard.html')
 
 def employee_landing(request):
-    return render(request, 'employee-landing.html')
+    user_id = request.session.get('user_id')
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('document', 'status')
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents})
 
 @csrf_exempt
 def query(request):

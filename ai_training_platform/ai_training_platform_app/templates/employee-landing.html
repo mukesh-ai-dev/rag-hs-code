@@ -33,18 +33,44 @@
         <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
             <div class="d-flex flex-wrap">
                 <div class="col col-md-6 leftsidetext">
-                    <div class="d-flex flex-column align-items-center wrapper_notfound">
-                        <h4>No fine-tuning jobs found</h4>
+                    <!-- <div class="d-flex flex-column wrapper_notfound"> -->
+                        <!-- <h4>No fine-tuning jobs found</h4>
                         <p>Create a fine-tuning job below or using the OpenAI API.</p>
                         <div>
                             <button  class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> <i class="fa fa-plus" aria-hidden="true"></i> Create</button>
-                        </div>
-                    </div>
+                        </div> -->
+                    <!-- </div> -->
+                    <table>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Status</th>
+                        </tr>
+                        {% for document in documents %}
+                            {% if forloop.first %}
+                            <tr>
+                                <td>{{document.document}}</td>
+                                <td>{{document.status}}</td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </table>
                 </div>
                 <div class="col col-md-6">
-                    <div class="d-flex flex-column align-items-center wrapper_notfound">
-                        <h4>Select a job to view details.</h4>
-                    </div>
+                    <!-- <div class="d-flex flex-column wrapper_notfound" style="margin-left: 20px;"> -->
+                        <!-- <h4>Select a job to view details.</h4> -->
+                    <!-- </div> -->
+                    <table>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Status</th>
+                        </tr>
+                        {% for document in documents %}
+                        <tr>
+                            <td>{{document.document}}</td>
+                            <td>{{document.status}}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
                 </div>
 
             </div>
@@ -68,7 +94,8 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-            <form>
+            <form method="post" action="{% url 'upload_documents' %}" enctype="multipart/form-data">
+                {% csrf_token %}
                 <div class="mb-3">
                   <label for="" class="form-label">Title</label>
                   <input type="text" class="form-control" id="" aria-describedby="emailHelp">
@@ -77,9 +104,8 @@
                   <label for="" class="form-label">Select Model</label>
                   <select class="form-select" aria-label="Default select example">
                     <option selected>Select Model</option>
-                    <option value="1">One</option>
-                    <option value="2">Two</option>
-                    <option value="3">Three</option>
+                    <option value="user">User</option>
+                    <option value="employee">Employee</option>
                   </select>
                 </div>
                 <div class="mb-3 d-flex flex-column">
@@ -90,17 +116,17 @@
                         <div class="d-flex justify-content-center">
                             <p class="mb-2">Drag & Drop file here or</p>
                             <label for="fileInput" class="custom-file-label ps-2"><u>Choose files</u> (.pdf)</label>
-                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple>
+                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document">
                            
                         </div>
                          <ul id="fileList" class=""></ul>
                     </div>
 
                 </div>
-                <div class="mb-3">
+                <!-- <div class="mb-3">
                     <label for="" class="form-label">Prompt</label>
                     <textarea  class="form-control" name="" id=""></textarea>
-                </div>
+                </div> -->
 
                 <div class="d-flex justify-content-end py-3">
                 <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" style="background-color: #EAEAEA;color: #333;border: 1px solid #EAEAEA;">Cancel</button>
