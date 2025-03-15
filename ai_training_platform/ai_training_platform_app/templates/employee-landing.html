@@ -33,18 +33,44 @@
         <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
             <div class="d-flex flex-wrap">
                 <div class="col col-md-6 leftsidetext">
-                    <div class="d-flex flex-column align-items-center wrapper_notfound">
-                        <h4>No fine-tuning jobs found</h4>
+                    <!-- <div class="d-flex flex-column wrapper_notfound"> -->
+                        <!-- <h4>No fine-tuning jobs found</h4>
                         <p>Create a fine-tuning job below or using the OpenAI API.</p>
                         <div>
                             <button  class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> <i class="fa fa-plus" aria-hidden="true"></i> Create</button>
-                        </div>
-                    </div>
+                        </div> -->
+                    <!-- </div> -->
+                    <table>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Status</th>
+                        </tr>
+                        {% for document in documents %}
+                            {% if forloop.first %}
+                            <tr>
+                                <td>{{document.document}}</td>
+                                <td>{{document.status}}</td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </table>
                 </div>
                 <div class="col col-md-6">
-                    <div class="d-flex flex-column align-items-center wrapper_notfound">
-                        <h4>Select a job to view details.</h4>
-                    </div>
+                    <!-- <div class="d-flex flex-column wrapper_notfound" style="margin-left: 20px;"> -->
+                        <!-- <h4>Select a job to view details.</h4> -->
+                    <!-- </div> -->
+                    <table>
+                        <tr>
+                            <th>Filename</th>
+                            <th>Status</th>
+                        </tr>
+                        {% for document in documents %}
+                        <tr>
+                            <td>{{document.document}}</td>
+                            <td>{{document.status}}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
                 </div>
 
             </div>
@@ -90,7 +116,7 @@
                         <div class="d-flex justify-content-center">
                             <p class="mb-2">Drag & Drop file here or</p>
                             <label for="fileInput" class="custom-file-label ps-2"><u>Choose files</u> (.pdf)</label>
-                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple>
+                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document">
                            
                         </div>
                          <ul id="fileList" class=""></ul>
