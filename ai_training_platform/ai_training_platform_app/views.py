@@ -18,9 +18,13 @@ from django.views.decorators.csrf import csrf_exempt
 import socketio
 from django.http import JsonResponse
 
+# Initialize the Socket.IO client
 socket_io_client = socketio.Client()
+
+# Connect to the external Socket.IO server
+socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
 try:
-    socket_io_client.connect('https://websocket.finloge.com')
+    socket_io_client.connect(socket_io_server_url)
 except Exception as e:
     pass
 
@@ -33,7 +37,7 @@ def upload_documents(request):
 
     if request.method == 'GET':
         user_id = request.session.get('user_id')
-        return render(request, 'upload_document.html', {'user_id': user_id})
+        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url})
     
     if request.method == 'POST':
         directory_path = request.FILES.get("upload_document")
@@ -202,22 +206,20 @@ def employee_landing(request):
 
 @csrf_exempt
 def query(request):
-    if request.method != 'POST':
-        return JsonResponse({"error": "Only POST method is allowed"}, status=405)
-
-    try:
-        data = json.loads(request.body)
-        query_text = data.get('query_text')
-        user_id = data.get('user_id') # need to be replace with model id abc
-
-        model_type = data.get("model_type") #user
-        model_id = data.get("model_id") #model
+    if request.method == 'POST':
+        query_text = request.POST.get('query_text')
+        user_id = request.session.get('user_id')
+        if user_id:
+            user_id=user_id
+            model_type = "Employee"
+        else:
+            user_id = request.POST.get('csrfmiddlewaretoken')
+            model_type = "User"
+        user_id = user_id
+        model_type = model_type
 
         if not query_text or not user_id:
             return JsonResponse({"error": "Both 'query_text' and 'user_id' are required"}, status=400)
 
         socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'model_id': model_id})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
-
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
