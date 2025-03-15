@@ -1,176 +1,100 @@
-<script type="module">
-    const extensionId = "{{ extension_id }}";
-    import { WalletManager } from "/proxy/walletmanager.js";
-    
-    const walletManager = new WalletManager(extensionId);
-    const connectButton = document.getElementById("connect_wallet");
-
-    connectButton.addEventListener("click", async () => {
-        connectButton.disabled = true;
-        connectButton.innerText = "Connecting...";
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+        <title>Upload Document</title>
+        <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+        <!-- General CSS Files -->
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         
-        const isDetected = await walletManager.detectExtension();
-        if (isDetected) {
-            connectButton.innerText = "Connecting...";
-            const authToken = await walletManager.connectWallet();
-            console.log(authToken, "authToken");
+        <!-- Template CSS -->
+        <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+        <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+        <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+    <div class="d-flex main-wrapper">
 
-            if (authToken) {
-                try {
-                    const connectionResponse = await fetch("/fetch/user/", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                        },
-                        body: JSON.stringify({ token: authToken }),
-                    });
+        {% include 'includes/sidebar.html' %}
+        <div class="main-wrappper default">
+            {% include 'includes/header.html' %}
 
-                    const data = await connectionResponse.json();
-                    if (connectionResponse.status === 200) {
-                        window.location.href = "view-declaration/";
-                    } else {
-                        connectButton.disabled = false;
-                        Swal.fire({
-                            text: data.message || "An error occurred.",
-                            icon: "warning",
-                            confirmButtonText: "OK",
-                        });
-                    }
-                } catch (error) {
-                    connectButton.disabled = false;
-                    console.error("Error during fetch:", error);
-                    Swal.fire({
-                        text: "An error occurred while processing your request.",
-                        icon: "warning",
-                        confirmButtonText: "OK",
-                    });
-                }
-            }
-        } else {
-            connectButton.disabled = false;
-            connectButton.innerText = "Connect";
-            Swal.fire({
-                text: "Extension not found, download to proceed.",
-                icon: "warning",
-                confirmButtonText: "OK",
-            }).then(() => {
-                window.location.href = "{{ extension_url }}";
-            });
-        }
-    });
-
-    connectButton.disabled = false;
-</script>
+            {% block content %}
+            {% endblock content %}
 
 
+        </div>
 
-<script type="module">
-    const extensionId = "{{ extension_id }}";
-    import { WalletManager } from "/proxy/walletmanager.js";
-    const walletManager = new WalletManager(extensionId);
+    </div>
 
-    async function check_auth() {
-        const isDetected = await walletManager.detectExtension();
-        if (isDetected) {
-            walletManager
-                .sendMessageToExtension("check_auth", {})
-                .then((response) => {
-                    if (response && response.success) {
-                        if (response.authToken) {
-                            if (response.authToken !== "{{ request.session.token }}") {
-                                console.warn("Auth token mismatch. Redirecting to delete session.");
-                                window.location.href = "/delete_session";
-                            }
-                        } else {
-                            console.warn("Auth token missing. Redirecting to delete session.");
-                            window.location.href = "/delete_session";
-                        }
-                    } else {
-                        console.warn("Response not successful. Redirecting to delete session.");
-                        window.location.href = "/delete_session";
-                    }
-                })
-                .catch((error) => {
-                    console.error("Error during check_auth:", error.message || error);
-                    window.location.href = "/delete_session";
-                });
-        } else {
-            window.location.href = "/delete_session";
-        }
+    <!-- Search Modal -->
+    <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                
+                <div class="modal-body p-0">
+                    <button type="button" class="btn-close searchclose" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <input type="text" id="searchInput" class="form-control border-0" placeholder="Search Chat...">
+                    <div class="suggestion-box" id="suggestionBox">
+                       <div class="ps-3">No search found</div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Search Modal -->
+
+
+<!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
+<script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
+
+<script>
+    function toggleNav() {
+    const sidebar = document.querySelector(".sidebar");
+    const mainWrapper = document.querySelector(".wrap-main-page");
+
+    sidebar.classList.toggle("closed");
+    mainWrapper.classList.toggle("full-width");
     }
-
-    window.addEventListener("load", function () {
-        check_auth();
-    });
 </script>
 
-
-<script type="module">
-    const extensionId = "{{ extension_id }}";
-    import { WalletManager } from "/proxy/walletmanager.js";
-    const walletManager = new WalletManager(extensionId);
-
-    const fromWalletAddress = "{{ wallet_address }}";
-    const toWalletAddress = "{{ to_wallet_address }}";
-    const token = "{{ token }}";
-    const username = "{{ name }}";
-    const amountText = $("#total_amount").text();
-    const amount = parseFloat(amountText.replace(/[^\d.]/g, ""));
-
-    if (!fromWalletAddress || !toWalletAddress || !amount) {
-        Swal.fire({
-            text: "Missing required information. Please check wallet addresses or amount.",
-            icon: "warning",
-            confirmButtonText: "OK",
+<!-- search bar -->
+<script>
+    const suggestions = ["Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grapes", "Honeydew"];
+    
+    $(document).ready(function() {
+        $('#searchModal').on('shown.bs.modal', function () {
+            $('#searchInput').focus();
         });
-        return;
-    }
-
-    let timeStamp = new Date().getTime() + new Date().getTimezoneOffset() * 60 * 1000;
-    localStorage.setItem("timeStamp", timeStamp);
-
-    const requestData = {
-        from_wallet_address: fromWalletAddress,
-        to_wallet_address: toWalletAddress,
-        amount: parseInt(amount, 10),
-        module_id: declarationId,
-        unique_id: timeStamp,
-        module_type: "Declaration",
-    };
-
-    const transactionUrl = "{{ transaction_url }}";
-
-    const response = await $.ajax({
-        url: transactionUrl,
-        type: "POST",
-        headers: {
-            "Content-Type": "application/x-www-form-urlencoded",
-            Authorization: `Bearer ${token}`,
-        },
-        data: JSON.stringify(requestData),
-        dataType: "json",
-    });
-
-    if (response && response.status === "success") {
-        walletManager.sendMessageToExtension(
-            "transaction request",
-            {
-                action: "transaction_request",
-                username: username,
-                fromAddress: fromWalletAddress,
-                toAddress: toWalletAddress,
-                amount: amount,
-                authToken: token,
-                transaction_id: response.transaction_id,
-                url: window.location.origin,
-            },
-            function (response) {
-                if (response.status) {
-                    alert("Transaction request sent for approval.");
-                } else {
-                    alert(response.message);
-                }
+        
+        $('#searchInput').on('input', function() {
+            let query = $(this).val().toLowerCase();
+            let filteredSuggestions = suggestions.filter(item => item.toLowerCase().includes(query));
+            let suggestionBox = $('#suggestionBox');
+            
+            if (query && filteredSuggestions.length) {
+                suggestionBox.html(filteredSuggestions.map(item => `<div>${item}</div>`).join('')).show();
+            } else {
+                suggestionBox.hide();
             }
-        );
-    }
+        });
+        
+        $('#suggestionBox').on('click', 'div', function() {
+            $('#searchInput').val($(this).text());
+            $('#suggestionBox').hide();
+        });
+    });
 </script>
+<!-- search bar -->
+
+
+
+</body>
+</html>

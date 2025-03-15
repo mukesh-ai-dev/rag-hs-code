@@ -1,98 +1,178 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Upload Documents</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
-    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
-</head>
-<body>
-    <div class="container mx-auto p-4">
-        <h1 class="text-2xl font-semibold mb-4">Upload Documents</h1>
-        <form class="needs-validation" id="ai-training-form" action="{% url 'upload_documents' %}" method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="grid gap-4">
-                <div class="card p-4">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {% comment %} <div class="flex flex-col">
-                        <label for="user_id" class="form-label">User ID <span class="text-danger pl-2">*</span></label>
-                            <input class="input" name="user_id" placeholder="Enter User ID" type="text" id="user_id" required />
-                        </div> {% endcomment %}
-                        <div class="flex flex-col">
-                            <label for="upload_document" class="form-label">Upload Document <span class="text-danger pl-2">*</span></label>
-                            <input class="file-input" name="upload_document" type="file" id="upload_document" required />
-                        </div>
-                    </div>
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+       
+              
+    <main class="stickyContent">
+    <!-- landing page text  -->
+    <!-- <div class="assist-text ">
+        <span>Hi Devid,</span><br>
+        <span>How may I assist you today?</span>
+    </div> -->
+    <!-- /landing page text  -->
+    <!-- loader -->
+    <!-- <div class="loader-wrapper flex-column ">
+        <span class="loader"></span>
+        <p class="mt-2">Your document has been submitted successfully. Please wait while the model is being trained.</p>
+    </div> -->
+    <!-- /loader -->
+    <!-- chat  -->
+    <div class="chat-container">
+        <!-- <div class="chat-outgoing">
+            <div class="chat-content gap-2">
+                <div class="chat-details">
+                    <p>What is your name?</p>
                 </div>
-                <div class="flex justify-end">
-                    <button id="submit-btn" class="btn btn-primary" type="submit">
-                        <span id="submit-text">Submit</span>
-                        <span id="loading-spinner" class="hidden ml-2">
-                            <em class="fa fa-spinner fa-spin"></em>
-                        </span>
-                    </button>
-                </div>
+                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
             </div>
-        </form>
+        </div>
+        <div class="chat-incoming">
+            <div class="chat-content gap-2">
+                <div class="chat-details">
+                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
+                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
+                        when an unknown printer took a galley of type and scrambled it to make a type specimen book
+                    </p>
+                </div>
+                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+            </div>
+        </div>
+        <div class="chat-outgoing">
+            <div class="chat-content gap-2">
+                <div class="chat-details">
+                    <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
+                </div>
+                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+            </div>
+        </div>
+        <div class="chat-incoming">
+            <div class="chat-content gap-2">
+                <div class="chat-details">
+                    <p>
+                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
+                        when an unknown printer took a galley of type and scrambled it to make a type specimen book
+                    </p>
+                </div>
+                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+            </div>
+        </div>
+        <div class="chat-outgoing">
+            <div class="chat-content">
+                <div class="chat-details">
+                    <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
+                </div>
+                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+            </div>
+        </div> -->
     </div>
+    <!-- /chat  -->
+    </main>
 
-    {% comment %} <script>
-        document.getElementById('ai-training-form').addEventListener('submit', async function(event) {
-            event.preventDefault();
-            const form = event.target;
-            const formData = new FormData(form);
+    <footer class="stickyFooter">
+    <div class="typing-container">
+        <div class="typing-content">
+            <div class="typing-textarea">
+                <textarea id="chat-input-text" spellcheck="false" placeholder="Enter a prompt here" required></textarea>
+                <!-- <span id="send-btn" class="material-symbols-rounded">send</span> -->
+                <span id="send-btn">
+                    <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
+                </span>
+            </div>
+            <div class="file d-flex align-items-center">
+                <label id="upload-btn" for="input-file">
+                    <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
+                </label>
+                <input id="input-file" type="file">
+            </div>
+        </div>
+    </div>
+    </footer>
+      
 
-            const userId = document.getElementById("user_id").value;
-            const fileInput = document.getElementById("upload_document");
-
-            if (!userId || fileInput.files.length === 0) {
-                alert("Please enter User ID and upload a document.");
-                return;
-            }
-
-            // First, Upload Document
-            try {
-                const response = await fetch("{% url 'upload_documents' %}", {
-                    method: 'POST',
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                    },
-                    body: formData
-                });
-
-                const data = await response.json();
-                alert(data.message);
-
-                // Now, Start WebSocket Query After Upload
-
-
-                const socket = io("http://websocket.finloge.com"); // Replace with your actual server IP
-
-                socket.on("connect", function() {
-                    console.log("Connected to WebSocket server");
-
-                    const queryData = {
-                        user_id: userId,
-                        query_text: "What is the trade agreement with Cambodia?"
-                    };
-
-                    socket.emit("query", queryData);
-                });
-
-                socket.on("query_response", function(response) {
-                    alert(`AI Response: ${response.response}`);
-                });
-
-                socket.on("disconnect", function() {
-                    console.log("Disconnected from WebSocket server");
-                });
-
-            } catch (error) {
-                console.error("Error:", error);
-                alert("Failed to upload document.");
-            }
+    <script>
+        $(function() {
+            $("#upload-btn").click(function() {
+                $("#input-file").trigger("click"); // Ensure it triggers only the intended file input
+            });
         });
-    </script> {% endcomment %}
 
-</body>
-</html>
+   
+        const chatInput = document.querySelector("#chat-input-text");
+        const initialInputHeight = chatInput.scrollHeight;
+    
+        chatInput.addEventListener("input", () => {   
+            // Adjust the height of the input field dynamically based on its content
+            chatInput.style.height = `${initialInputHeight}px`;
+            chatInput.style.height = `${chatInput.scrollHeight}px`;
+        });
+    </script>
+
+    <script>
+        const sendButton = $("#send-btn");
+        const queryTextInput = document.getElementById("chat-input-text");
+        sendButton.on('click', () => {
+            console.log('insinde send button');
+            payload = {
+                'query_text': queryTextInput.value.trim(),
+                'user_id': 'abc',
+                'model_type': 'user',
+                'model_id': 'model'
+            }
+
+            $.ajax({
+                url: "{% url 'query' %}",
+                method: "POST",
+                data: JSON.stringify(payload),
+            })
+
+            const userInput = document.getElementById("chat-input-text").value;
+            const chatContainer = document.querySelector(".chat-container");
+            const chatOutgoing = document.createElement("div");
+            chatOutgoing.classList.add("chat-outgoing");
+            chatOutgoing.innerHTML = `
+                <div class='chat-content'>
+                    <div class='chat-details'>
+                        <p>${userInput}</p>
+                    </div>
+                    <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                </div>
+            `;
+            chatContainer.appendChild(chatOutgoing);
+            queryTextInput.value = "";
+        })
+    </script>
+
+    <script>
+        $(document).ready(function() {
+            var socket = io("{{socket_io_server}}");
+            socket.on("model-query", function(socket_data) {
+                if (socket_data.response) {
+                    const chatContainer = document.querySelector(".chat-container");
+                    const chatIncoming = document.createElement("div");
+                    chatIncoming.classList.add("chat-incoming");
+                    chatIncoming.innerHTML = `
+                        <div class='chat-content'>
+                            <div class='chat-details'>
+                                <p>${socket_data.response}</p>
+                            </div>
+                            <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                        </div>
+                    `;
+                    chatContainer.appendChild(chatIncoming);
+                }
+            });
+        })
+    </script>
+    <script>
+        function copyResponse(element) {
+            const chatDetails = element.closest('.chat-content').querySelector('.chat-details p');
+            const textToCopy = chatDetails.innerText;
+
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                console.log('Text copied to clipboard!');
+            }).catch((err) => {
+                console.log('Failed to copy text: ' + err);
+            });
+        }
+    </script>
+{% endblock content %}
