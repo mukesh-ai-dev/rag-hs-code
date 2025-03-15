@@ -2,16 +2,16 @@ from django.conf import settings
 import socketio
 
 # Initialize the Socket.IO client
-socket_io_client = socketio.Client(logger=True, engineio_logger=True)
+socket_io_client = socketio.Client()
 
 # Connect to the external Socket.IO server
-socket_io_server_url = 'https://websocket.finloge.com'
+socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
 try:
     socket_io_client.connect(socket_io_server_url)
     print(f"Connected to Socket.IO server at {socket_io_server_url}")
 except Exception as e:
     print(f"Error connecting to Socket.IO server: {e}")
-
+    
 def get_extension_id(request):
     extension_id = settings.EXTENSION_ID
     iam_url = settings.IAM_URL
