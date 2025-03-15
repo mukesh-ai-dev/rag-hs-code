@@ -3,20 +3,16 @@ from django.db import models
 from django.contrib.auth.models import User  # Import Django's built-in User model
 
 class Document(models.Model):
-   
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(default=uuid.uuid4, editable=False)
     document = models.FileField(upload_to='upload_documents/')
-    
     STATUS_CHOICES = [
         ("pending", "Pending"),
         ("rejected", "Rejected"),
         ("approved", "Approved"),
     ]
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
-
     def __str__(self):
         return f"Document {self.id} - {self.status}"
-
     class Meta:
         db_table = 'upload_documents'

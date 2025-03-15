@@ -112,17 +112,13 @@
         const queryTextInput = document.getElementById("chat-input-text");
         sendButton.on('click', () => {
             console.log('insinde send button');
-            payload = {
-                'query_text': queryTextInput.value.trim(),
-                'user_id': 'abc',
-                'model_type': 'user',
-                'model_id': 'model'
-            }
-
             $.ajax({
                 url: "{% url 'query' %}",
                 method: "POST",
-                data: JSON.stringify(payload),
+                data: {
+                    'query_text': queryTextInput.value.trim(),
+                    'csrfmiddlewaretoken': '{{ csrf_token }}'
+                },
             })
 
             const userInput = document.getElementById("chat-input-text").value;
@@ -144,7 +140,7 @@
 
     <script>
         $(document).ready(function() {
-            var socket = io("{{socket_io_server}}");
+            var socket = io("{{socket_io_server_url}}");
             socket.on("model-query", function(socket_data) {
                 if (socket_data.response) {
                     const chatContainer = document.querySelector(".chat-container");
