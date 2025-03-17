@@ -6,6 +6,8 @@ class Document(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(default=uuid.uuid4, editable=False)
     document = models.FileField(upload_to='upload_documents/')
+    title = models.CharField(max_length=100, null=True, blank=True)
+    model_type = models.CharField(max_length=50, null=True, blank=True)
     STATUS_CHOICES = [
         ("pending", "Pending"),
         ("rejected", "Rejected"),

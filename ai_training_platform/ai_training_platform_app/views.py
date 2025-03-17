@@ -43,19 +43,27 @@ def upload_documents(request):
         directory_path = request.FILES.get("upload_document")
         user_id = request.session.get("user_id")
         
-        if not directory_path or not user_id:
-            return Response({"error": "Both 'directory_path' and 'user_id' are required"}, status=status.HTTP_400_BAD_REQUEST)
-        
-        document = Document.objects.create(
-            user_id=user_id,
-            document=directory_path.name,
-            status="pending"
-        )
+        if not directory_path:
+            return JsonResponse({"error": "No document uploaded"}, status=400)
 
-        socket_io_client.emit('global_model_training', {
-            'user_id': user_id,
-            'directory_path': document.document.url
-        })
+        if not user_id:
+            return render(request, 'signin.html')
+        
+        try:
+            document = Document.objects.create(
+                user_id=user_id,
+                document=directory_path,
+                title=request.POST.get("title"),
+                model_type=request.POST.get("model_type"),
+                status="pending"
+            )
+
+            socket_io_client.emit('global_model_training', {
+                'user_id': user_id,
+                'directory_path': document.document.url
+            })
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
         return redirect('employee_landing')
 
 def global_model_training(request):
@@ -201,6 +209,8 @@ def signin(request):
 
 def employee_landing(request):
     user_id = request.session.get('user_id')
+    if not user_id:
+        return render(request, 'signin.html')
     documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('document', 'status')
     return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents})
 
@@ -221,5 +231,5 @@ def query(request):
         if not query_text or not user_id:
             return JsonResponse({"error": "Both 'query_text' and 'user_id' are required"}, status=400)
 
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'model_id': model_id})
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
