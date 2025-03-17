@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework import status
-from .models import Document
+from .models import Document, ChatData
 from django.http import JsonResponse
 from .forms import DocumentUploadForm
 from django.shortcuts import render,redirect
@@ -17,6 +17,7 @@ import shutil
 from django.views.decorators.csrf import csrf_exempt
 import socketio
 from django.http import JsonResponse
+import datetime
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -37,7 +38,13 @@ def upload_documents(request):
 
     if request.method == 'GET':
         user_id = request.session.get('user_id')
-        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url})
+        if user_id:
+            chat_data = ChatData.objects.get(user_id=user_id)
+            chats = chat_data.chats
+        else:
+            chats = []
+        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats})
+        
     
     if request.method == 'POST':
         directory_path = request.FILES.get("upload_document")
@@ -214,22 +221,33 @@ def employee_landing(request):
     documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('document', 'status')
     return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents})
 
-@csrf_exempt
+# @csrf_exempt
 def query(request):
     if request.method == 'POST':
         query_text = request.POST.get('query_text')
         user_id = request.session.get('user_id')
+        if not query_text:
+            return JsonResponse({"error": "'query_text' is required"}, status=400)
         if user_id:
             user_id=user_id
             model_type = "Employee"
+            chat_data, created = ChatData.objects.get_or_create(user_id=user_id)
+            chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
+            chat_data.save()
         else:
             user_id = request.POST.get('csrfmiddlewaretoken')
             model_type = "User"
         user_id = user_id
         model_type = model_type
 
-        if not query_text or not user_id:
-            return JsonResponse({"error": "Both 'query_text' and 'user_id' are required"}, status=400)
-
         socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
+    
+# # Listen for a response
+@socket_io_client.on('model-query')
+def query_response(data):
+    user_id = data['user_id']
+    chat_data = ChatData.objects.get(user_id=user_id)
+    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+    chat_data.save()
+    return JsonResponse({"message": "got the response"}, status=200)

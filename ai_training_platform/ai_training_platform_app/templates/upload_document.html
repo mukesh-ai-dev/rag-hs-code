@@ -18,6 +18,29 @@
     <!-- /loader -->
     <!-- chat  -->
     <div class="chat-container">
+        {% for chat in chats %}
+            {% if chat.Owner == 'User' %}
+            <div class="chat-outgoing">
+                <div class="chat-content gap-2">
+                    <div class="chat-details">
+                        <p>{{chat.Message}}</p>
+                    </div>
+                    <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if chat.Owner == 'AI BOT' %}
+            <div class="chat-incoming">
+                <div class="chat-content gap-2">
+                    <div class="chat-details">
+                        <p>{{chat.Message}}</p>
+                    </div>
+                    <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                </div>
+            </div>    
+            {% endif %}
+        {% endfor %}
         <!-- <div class="chat-outgoing">
             <div class="chat-content gap-2">
                 <div class="chat-details">
