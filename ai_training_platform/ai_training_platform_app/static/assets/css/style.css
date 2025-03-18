@@ -519,6 +519,7 @@ textarea::-webkit-scrollbar-thumb {
 }
 .leftsidetext{
   border-right: 1px solid #B9B9B9;
+  height: 70vh;
 }
 .wrapper_notfound{
   height: 44vh;
@@ -636,3 +637,44 @@ textarea::-webkit-scrollbar-thumb {
 
 }
 /* /secondery header and footer */
+
+/* status table */
+.table_status_wrap{
+  border-radius: 10px; /* Adjust as needed */
+  overflow: hidden; /* Ensures the table corners match the card */
+}
+.table_status {
+  border-radius: 10px; /* Adds border radius */
+  overflow: hidden; /* Prevents overflow from affecting the card */
+}
+.table_status thead tr{
+  background-color: #f5f5f5;
+}
+.table_status thead tr th{
+  padding: .8rem 1rem;
+  color: #333;
+  font-size: 14px;
+  /* border: 1px solid #b9b9b9; */
+}
+.table_status thead tr th:last-child{
+  border-left: 1px solid #d2d2d2;
+}
+.table_status tbody tr td{
+  padding: 1rem;
+  color: #333;
+  font-size: 14px;
+  border: 1px solid #d2d2d2;
+}
+.badge-warning{
+  color: #f6b100;
+  background-color: #fff8dd;
+  justify-content: center;
+  line-height: 1;
+  border-radius: .25rem;
+  padding: .3rem 1rem;
+  border: 1px solid transparent;
+  font-weight: 500;
+  font-size: .775rem;
+  border-color: #f6b1006b;
+}
+/* /status table */
