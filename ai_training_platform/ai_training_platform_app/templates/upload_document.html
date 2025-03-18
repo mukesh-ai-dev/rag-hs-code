@@ -164,8 +164,10 @@
     <script>
         $(document).ready(function() {
             var socket = io("{{socket_io_server_url}}");
-            socket.on("model-query", function(socket_data) {
-                if (socket_data.response) {
+            socket.on("model-query", function(data) {
+                console.log('socket_data-->>',data.response)
+                var socket_data = data.response;
+                if (socket_data) {
                     const chatContainer = document.querySelector(".chat-container");
                     const chatIncoming = document.createElement("div");
                     chatIncoming.classList.add("chat-incoming");
