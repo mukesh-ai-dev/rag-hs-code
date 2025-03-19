@@ -42,27 +42,39 @@
             </li> -->
          </ul>
         <div>
+            {% if recent_messages %}
             <h5>Recent</h5>
-            {% for recent_message in recent_messages %}
-                {% if recent_message.Owner == 'User' %}
-                    <p>{{ recent_message.Message }}</p>
+            {% endif %}
+            {% for recent_chat in recent_messages %}
+                {% for recent_message in recent_chat.chats %}
+                {% if forloop.first and recent_message.Owner == 'User' %}
+                    <a href="/{{recent_chat.id}}"><p id="{{recent_chat.id}}">{{ recent_message.Message }}</p></a>
                 {% endif %}
+                {% endfor %}
             {% endfor %}
         </div>
         <div>
-            <h5>Yesterday</h5>
-            {% for yesterday_message in yesterday_messages %}
-                {% if yesterday_message.Owner == 'User' %}
-                    <p>{{ yesterday_message.Message }}</p>
+            {% if yesterday_messages %}
+                <h5>Yesterday</h5>
+            {% endif %}
+            {% for yesterday_chat in yesterday_messages %}
+            {% for yesterday_message in yesterday_chat.chats %}
+                {% if forloop.first and yesterday_message.Owner == 'User' %}
+                    <a href="/{{yesterday_chat.id}}"<p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
                 {% endif %}
+            {% endfor %}
             {% endfor %}
         </div>
         <div>
+            {% if last_week_messages %}
             <h5>Last Week</h5>
-            {% for last_week_message in last_week_messages %}
-                {% if last_week_message.Owner == 'User' %}
-                    <p>{{ last_week_message.Message }}</p>
+            {% endif %}
+            {% for last_week_chat in last_week_messages %}
+            {% for last_week_message in last_week_chat.chats %}
+                {% if forloop.first and last_week_message.Owner == 'User' %}
+                    <a href="/{{last_week_chat.id}}"<p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p></a>
                 {% endif %}
+            {% endfor %}
             {% endfor %}
         </div>
     </div>    

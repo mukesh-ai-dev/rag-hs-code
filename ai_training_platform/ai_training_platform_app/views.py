@@ -38,13 +38,18 @@ except Exception as e:
 def upload_documents(request):
 
     if request.method == 'GET':
+        session_id = request.COOKIES.get('sessionid', None)
         user_id = request.session.get('user_id')
         if user_id:
-            chat_data = ChatData.objects.get(user_id=user_id)
-            chats = chat_data.chats
+            chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id).last()
+            if chat_data:
+                chats = chat_data.chats
+            else:
+                chats = []
         else:
             chats = []
-        recent_messages, yesterday_messages, last_week_messages = time_since(chats)
+        side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at')
+        recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
         return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages})
         
     
@@ -240,13 +245,14 @@ def query(request):
         else:
             user_id = csrf_to_uuid(request.POST.get('csrfmiddlewaretoken'))
             model_type = "User"
-        chat_data, created = ChatData.objects.get_or_create(user_id=user_id)
+        session_id = str(request.COOKIES.get('sessionid', None))
+        chat_data, created = ChatData.objects.get_or_create(user_id=user_id, session_id=session_id)
         chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
         chat_data.save()
         user_id = user_id
         model_type = model_type
 
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'rag_id': model_type})
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'rag_id': model_type, 'session_id': session_id})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
     
 def csrf_to_uuid(csrf_token):
@@ -260,7 +266,8 @@ def csrf_to_uuid(csrf_token):
 @socket_io_client.on('model-query')
 def query_response(data):
     user_id = data['user_id']
-    chat_data = ChatData.objects.get(user_id=user_id)
+    session_id = data['session_id']
+    chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
     chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response'], 'Timestamp': datetime.datetime.now().isoformat()})
     chat_data.save()
     return JsonResponse({"message": "got the response"}, status=200)
@@ -282,18 +289,33 @@ def time_since(chats):
     recent_messages = []
     yesterday_messages = []
     last_week_messages = []
-    for chat in chats:
-        chat_timestamp = datetime.datetime.strptime(chat['Timestamp'], '%Y-%m-%dT%H:%M:%S.%f')
+    for session_chat in chats:
+        chat_timestamp = session_chat['created_at']
         if chat_timestamp.tzinfo is None:
             chat_timestamp = dubai_timezone.localize(chat_timestamp)
         chat_time = timezone.localtime(chat_timestamp, dubai_timezone)
         diff = now_dubai - chat_time
 
         if diff < timedelta(hours=24):
-            recent_messages.append(chat)
+            recent_messages.append(session_chat)
         elif diff < timedelta(hours=48):
-            yesterday_messages.append(chat)
+            yesterday_messages.append(session_chat)
         else:
-            last_week_messages.append(chat)
+            last_week_messages.append(session_chat)
         
     return recent_messages, yesterday_messages, last_week_messages
+
+def get_session_chat(request, id):
+    session_id = request.COOKIES.get('sessionid', None)
+    user_id = request.session.get('user_id')
+    if user_id:
+        chat_data = ChatData.objects.filter(id=id).last()
+        if chat_data:
+            chats = chat_data.chats
+        else:
+            chats = []
+    else:
+        chats = []
+    side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at')
+    recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
+    return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages})
