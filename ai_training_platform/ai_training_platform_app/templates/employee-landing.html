@@ -51,9 +51,9 @@
                             <tbody>
                             {% for document in documents %}
                                 {% if forloop.first %}
-                                <tr>
+                                <tr id="latest-document-{{ document.id }}">
                                     <td>{{document.document}}</td>
-                                    <td class="text-center"><span class="badge-warning">{{document.status}}</span></td>
+                                    <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
                                 </tr>
                                 {% endif %}
                             {% endfor %}
@@ -75,9 +75,9 @@
                             </thead>
                             <tbody>
                                 {% for document in documents %}
-                                <tr>
+                                <tr id="all-document-{{ document.id }}">
                                     <td>{{document.document}}</td>
-                                    <td class="text-center"><span class="badge-warning">{{document.status}}</span></td>
+                                    <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -150,6 +150,31 @@
       </div>
     </div>
   </div>
+
+  <script>
+    $(document).ready(function() {
+        var socket = io("{{socket_io_server_url}}");
+        socket.on("global_model_training", function(data) {
+            if(data.response){
+                const latestDocumentRow = document.getElementById(`latest-document-${data.document_id}`);
+                if(latestDocumentRow){
+                    const status = document.getElementById(`latest-status-${data.document_id}`);
+                    if(status){
+                        status.innerHTML = data.response === 'Rag Created' ? "completed" : "failed";
+                    }
+                }
+
+                const allDocumentRow = document.getElementById(`all-document-${data.document_id}`);
+                if(allDocumentRow){
+                    const status = document.getElementById(`all-status-${data.document_id}`);
+                    if(status){
+                        status.innerHTML = data.response === 'Rag Created' ? "completed" : "failed";
+                    }
+                }
+            }
+        });
+    });
+</script>
 
   <script>
     const dropArea = document.getElementById('drop-area');
