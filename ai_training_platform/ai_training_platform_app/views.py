@@ -34,10 +34,6 @@ try:
 except Exception as e:
     pass
 
-#  Listening for incoming messages from the WebSocket server
-@socket_io_client.on('global_model_training')
-def handle_received_message(data):
-    print(" Received data from WebSocket:", data)
 
 def upload_documents(request):
 
@@ -72,10 +68,11 @@ def upload_documents(request):
                 model_type=model_type,
                 status="pending"
             )
-
+            document_id = document.id
             socket_io_client.emit('global_model_training', {
                 'user_id': user_id,
                 'rag_id': model_type,
+                'document_id': str(document_id),
                 'directory_path': os.path.dirname(document.document.path)
             })
         except Exception as e:
@@ -227,8 +224,8 @@ def employee_landing(request):
     user_id = request.session.get('user_id')
     if not user_id:
         return render(request, 'signin.html')
-    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('document', 'status')
-    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents})
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status')
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url})
 
 # @csrf_exempt
 def query(request):
@@ -266,6 +263,16 @@ def query_response(data):
     chat_data = ChatData.objects.get(user_id=user_id)
     chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response'], 'Timestamp': datetime.datetime.now().isoformat()})
     chat_data.save()
+    return JsonResponse({"message": "got the response"}, status=200)
+
+@socket_io_client.on('global_model_training')
+def upload_document_response(data):
+    print('data: ', data)
+    response = data['response']
+    if response == 'Rag Created':
+        Document.objects.filter(id=data['document_id']).update(status='completed')
+    else:
+        Document.objects.filter(id=data['document_id']).update(status='failed')
     return JsonResponse({"message": "got the response"}, status=200)
 
 def time_since(chats):
