@@ -43,16 +43,27 @@
          </ul>
         <div>
             <h5>Recent</h5>
-            <p>Lorem Ipsum</p>
-            <p>Lorem Ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            {% for recent_message in recent_messages %}
+                {% if recent_message.Owner == 'User' %}
+                    <p>{{ recent_message.Message }}</p>
+                {% endif %}
+            {% endfor %}
         </div>
         <div>
             <h5>Yesterday</h5>
-            <p>Lorem Ipsum dolor sit</p>
+            {% for yesterday_message in yesterday_messages %}
+                {% if yesterday_message.Owner == 'User' %}
+                    <p>{{ yesterday_message.Message }}</p>
+                {% endif %}
+            {% endfor %}
         </div>
         <div>
             <h5>Last Week</h5>
-            <p>Lorem Ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            {% for last_week_message in last_week_messages %}
+                {% if last_week_message.Owner == 'User' %}
+                    <p>{{ last_week_message.Message }}</p>
+                {% endif %}
+            {% endfor %}
         </div>
     </div>    
 </div>

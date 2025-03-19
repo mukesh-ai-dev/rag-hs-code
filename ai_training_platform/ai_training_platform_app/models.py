@@ -1,3 +1,4 @@
+import os
 import uuid
 from django.db import models
 from django.contrib.auth.models import User  # Import Django's built-in User model
@@ -5,7 +6,7 @@ from django.contrib.auth.models import User  # Import Django's built-in User mod
 class Document(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(default=uuid.uuid4, editable=False)
-    document = models.FileField(upload_to='upload_documents/')
+    document = models.FileField(upload_to=os.getenv("DOCUMENT_UPLOAD_PATH", "upload_document/"))
     title = models.CharField(max_length=100, null=True, blank=True)
     model_type = models.CharField(max_length=50, null=True, blank=True)
     STATUS_CHOICES = [

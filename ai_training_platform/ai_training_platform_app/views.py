@@ -18,6 +18,11 @@ from django.views.decorators.csrf import csrf_exempt
 import socketio
 from django.http import JsonResponse
 import datetime
+import uuid
+import hashlib
+import pytz
+from datetime import timedelta
+from django.utils import timezone
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -43,7 +48,8 @@ def upload_documents(request):
             chats = chat_data.chats
         else:
             chats = []
-        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats})
+        recent_messages, yesterday_messages, last_week_messages = time_since(chats)
+        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages})
         
     
     if request.method == 'POST':
@@ -57,17 +63,20 @@ def upload_documents(request):
             return render(request, 'signin.html')
         
         try:
+            model_type = request.POST.get("model_type")
+            title = request.POST.get("title")
             document = Document.objects.create(
                 user_id=user_id,
                 document=directory_path,
-                title=request.POST.get("title"),
-                model_type=request.POST.get("model_type"),
+                title=title,
+                model_type=model_type,
                 status="pending"
             )
 
             socket_io_client.emit('global_model_training', {
                 'user_id': user_id,
-                'directory_path': document.document.url
+                'rag_id': model_type,
+                'directory_path': os.path.dirname(document.document.path)
             })
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
@@ -87,7 +96,7 @@ def global_model_training(request):
         #     document=directory_path,
         #     status="pending"
         # )
-        
+
         socket_io_client.emit('global_model_training', {
             'user_id': user_id,
             'directory_path': directory_path      # Sending document path
@@ -231,18 +240,25 @@ def query(request):
         if user_id:
             user_id=user_id
             model_type = "Employee"
-            chat_data, created = ChatData.objects.get_or_create(user_id=user_id)
-            chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
-            chat_data.save()
         else:
-            user_id = request.POST.get('csrfmiddlewaretoken')
+            user_id = csrf_to_uuid(request.POST.get('csrfmiddlewaretoken'))
             model_type = "User"
+        chat_data, created = ChatData.objects.get_or_create(user_id=user_id)
+        chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
+        chat_data.save()
         user_id = user_id
         model_type = model_type
 
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type})
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'rag_id': model_type})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
     
+def csrf_to_uuid(csrf_token):
+    hashed_token = hashlib.sha256(csrf_token.encode('utf-8')).hexdigest()
+    
+    csrf_uuid = uuid.UUID(hashed_token[:32])
+    
+    return str(csrf_uuid)
+
 # # Listen for a response
 @socket_io_client.on('model-query')
 def query_response(data):
@@ -251,3 +267,26 @@ def query_response(data):
     chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response'], 'Timestamp': datetime.datetime.now().isoformat()})
     chat_data.save()
     return JsonResponse({"message": "got the response"}, status=200)
+
+def time_since(chats):
+    dubai_timezone = pytz.timezone('Asia/Dubai')
+    
+    now_dubai = timezone.localtime(timezone.now(), dubai_timezone)
+    recent_messages = []
+    yesterday_messages = []
+    last_week_messages = []
+    for chat in chats:
+        chat_timestamp = datetime.datetime.strptime(chat['Timestamp'], '%Y-%m-%dT%H:%M:%S.%f')
+        if chat_timestamp.tzinfo is None:
+            chat_timestamp = dubai_timezone.localize(chat_timestamp)
+        chat_time = timezone.localtime(chat_timestamp, dubai_timezone)
+        diff = now_dubai - chat_time
+
+        if diff < timedelta(hours=24):
+            recent_messages.append(chat)
+        elif diff < timedelta(hours=48):
+            yesterday_messages.append(chat)
+        else:
+            last_week_messages.append(chat)
+        
+    return recent_messages, yesterday_messages, last_week_messages
