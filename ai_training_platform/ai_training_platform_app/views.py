@@ -24,6 +24,7 @@ import pytz
 from datetime import timedelta
 from django.utils import timezone
 from .utils import csrf_to_uuid, time_since
+from django.core.paginator import Paginator
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -226,13 +227,28 @@ def delete_cookie(request):
 def signin(request):
     return render(request, 'signin.html')
 
-
 def employee_landing(request):
     user_id = request.session.get('user_id')
     if not user_id:
         return render(request, 'signin.html')
-    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status')
-    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url})
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at')
+    paginator = Paginator(documents, 10)
+    page_number = request.GET.get('page')
+    active_tab = request.GET.get('tab')
+
+    if active_tab is None:
+        active_tab = 'all'
+
+    page_obj = paginator.get_page(page_number)
+
+    completed_documents = documents.filter(status = 'completed')
+    completed_paginator = Paginator(completed_documents, 10)
+    completed_page_obj = completed_paginator.get_page(page_number)
+
+    failed_documents = documents.filter(status = 'failed')
+    failed_paginator = Paginator(failed_documents, 10)
+    failed_page_obj = failed_paginator.get_page(page_number)
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab})
 
 # @csrf_exempt
 def query(request, id=''):

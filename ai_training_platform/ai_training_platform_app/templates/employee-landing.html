@@ -9,13 +9,13 @@
         
             <ul class="nav nav-pills employee-tabs" id="myTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">All</button>
+                    <button class="nav-link {% if active_tab == 'all' %}active{% endif %}" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="{% if active_tab == 'all' %}true{% else %}false{% endif %}">All</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Successful</button>
+                    <button class="nav-link {% if active_tab == 'successful' %}active{% endif %}" id="successful-tab" data-bs-toggle="tab" data-bs-target="#successful" type="button" role="tab" aria-controls="successful" aria-selected="{% if active_tab == 'successful' %}true{% else %}false{% endif %}">Successful</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">Failed</button>
+                    <button class="nav-link {% if active_tab == 'failed' %}active{% endif %}" id="failed-tab" data-bs-toggle="tab" data-bs-target="#failed" type="button" role="tab" aria-controls="failed" aria-selected="{% if active_tab == 'failed' %}true{% else %}false{% endif %}">Failed</button>
                 </li>
             </ul>
 
@@ -30,7 +30,7 @@
 <div class="py-0 p-3">
     <!-- Tabs Content -->
     <div class="tab-content" id="myTabContent">
-        <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+        <div class="tab-pane fade show {% if active_tab == 'all' %}active{% endif %}" id="all" role="tabpanel" aria-labelledby="all-tab">
             <div class="d-flex flex-wrap">
                 <div class="col col-md-6 leftsidetext pe-3">
                     <!-- <div class="d-flex flex-column wrapper_notfound"> -->
@@ -45,6 +45,7 @@
                             <thead>
                                 <tr>
                                     <th>Filename</th>
+                                    <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
                             </thead>
@@ -53,6 +54,7 @@
                                 {% if forloop.first %}
                                 <tr id="latest-document-{{ document.id }}">
                                     <td>{{document.document}}</td>
+                                    <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                     <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
                                 </tr>
                                 {% endif %}
@@ -62,36 +64,116 @@
                     </div>
                 </div>
                 <div class="col col-md-6 ps-3">
-                    <!-- <div class="d-flex flex-column wrapper_notfound" style="margin-left: 20px;"> -->
-                        <!-- <h4>Select a job to view details.</h4> -->
-                    <!-- </div> -->
                     <div class="card shadow-sm table_status_wrap mt-3">
                         <table class="table_status w-100">
                             <thead>
                                 <tr>
                                     <th>Filename</th>
+                                    <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for document in documents %}
-                                <tr id="all-document-{{ document.id }}">
-                                    <td>{{document.document}}</td>
-                                    <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
-                                </tr>
+                                {% for document in page_obj %}
+                                    <tr id="all-document-{{ document.id }}">
+                                        <td>{{document.document}}</td>
+                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                        <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                    </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
+                    </div>
+                    <div class="ai-pagination">
+                        {% if page_obj.has_previous %}
+                            <a href="?page={{page_obj.previous_page_number}}&tab=all">Previous</a>
+                        {% endif %}
+
+                        <span>Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
+
+                        {% if page_obj.has_next %}
+                            <a class="theme_btn" href="?page={{ page_obj.next_page_number }}&tab=all">Next</a>
+                        {% endif %}
                     </div>
                 </div>
 
             </div>
         </div>
-        <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-            <p class="mt-5">This is the Successful tab content.</p>
+        <div class="tab-pane fade {% if active_tab == 'successful' %}show active{% endif %}" id="successful" role="tabpanel" aria-labelledby="successful-tab">
+            <div class="d-flex flex-wrap">
+                <div class="col col-md-12 ps-3">
+                    <div class="card shadow-sm table_status_wrap mt-3">
+                        <table class="table_status w-100">
+                            <thead>
+                                <tr>
+                                    <th>Filename</th>
+                                    <th class="text-center">Created Date</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for document in completed_page_obj %}
+                                    <tr id="all-document-{{ document.id }}">
+                                        <td>{{document.document}}</td>
+                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                        <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="ai-pagination">
+                        {% if completed_page_obj.has_previous %}
+                            <a href="?page={{completed_page_obj.previous_page_number}}&tab=successful">Previous</a>
+                        {% endif %}
+
+                        <span>Page {{completed_page_obj.number}} of {{completed_page_obj.paginator.num_pages}}</span>
+
+                        {% if completed_page_obj.has_next %}
+                            <a class="theme_btn" href="?page={{ completed_page_obj.next_page_number }}&tab=successful">Next</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
         </div>
-        <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
-            <p class="mt-5">Here you can find the failed tab content.</p>
+        <div class="tab-pane fade {% if active_tab == 'failed' %}active{% endif %}" id="failed" role="tabpanel" aria-labelledby="failed-tab">
+            <div class="d-flex flex-wrap">
+                <div class="col col-md-12 ps-3">
+                    <div class="card shadow-sm table_status_wrap mt-3">
+                        <table class="table_status w-100">
+                            <thead>
+                                <tr>
+                                    <th>Filename</th>
+                                    <th class="text-center">Created Date</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for document in failed_page_obj %}
+                                    <tr id="all-document-{{ document.id }}">
+                                        <td>{{document.document}}</td>
+                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                        <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="ai-pagination">
+                        {% if failed_page_obj.has_previous %}
+                            <a href="?page={{failed_page_obj.previous_page_number}}&tab=failed">Previous</a>
+                        {% endif %}
+
+                        <span>Page {{failed_page_obj.number}} of {{failed_page_obj.paginator.num_pages}}</span>
+
+                        {% if failed_page_obj.has_next %}
+                            <a class="theme_btn" href="?page={{ failed_page_obj.next_page_number }}&tab=failed">Next</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 </div>

@@ -684,6 +684,32 @@ textarea::-webkit-scrollbar-thumb {
 }
 /* /status table */
 
+/* status table pagination */
+.ai-pagination {
+  float: right;
+  padding-top: 10px;
+}
+
+.ai-pagination a {
+  background-color: #4485b7;
+  color: #fff;
+  border: 1px solid #4485b7;
+  padding: 6px 15px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.ai-pagination a:hover {
+  background-color: #fff;
+  color: #4485b7;
+  border: 1px solid #4485b7;
+}
+
+.ai-pagination span {
+  margin: 5px 15px;
+}
+/* /status table pagination */
+
 /* show more less */
 .sidebarsearch-list {
   max-height: 130px; 
