@@ -43,15 +43,43 @@ def upload_documents(request):
 
     if request.method == 'GET':
         user_id = request.session.get('user_id')
-        if user_id:
-            chat_data = ChatData.objects.get(user_id=user_id)
-            chats = chat_data.chats
-        else:
-            chats = []
-        recent_messages, yesterday_messages, last_week_messages = time_since(chats)
-        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages})
-        
-    
+        try:
+            if user_id:
+                chat_data = ChatData.objects.get(user_id=user_id)
+                chats = chat_data.chats
+            else:
+                chats = []
+            recent_messages, yesterday_messages, last_week_messages = time_since(chats)
+            return render(request, 'upload_document.html', {
+                'user_id': user_id,
+                'socket_io_server_url': socket_io_server_url,
+                'chats': chats,
+                'recent_messages': recent_messages,
+                'yesterday_messages': yesterday_messages,
+                'last_week_messages': last_week_messages
+            })
+        except ChatData.DoesNotExist:
+            return render(request, 'upload_document.html', {
+                'user_id': user_id,
+                'socket_io_server_url': socket_io_server_url,
+                'chats': [],
+                'recent_messages': [],
+                'yesterday_messages': [],
+                'last_week_messages': []
+            })
+        except Exception as e:
+            # Log the error for debugging purposes
+            print(f"Error in GET request: {e}")
+            return render(request, 'upload_document.html', {
+                'user_id': user_id,
+                'socket_io_server_url': socket_io_server_url,
+                'chats': [],
+                'recent_messages': [],
+                'yesterday_messages': [],
+                'last_week_messages': [],
+                'error': "An unexpected error occurred."
+            })
+
     if request.method == 'POST':
         directory_path = request.FILES.get("upload_document")
         user_id = request.session.get("user_id")
@@ -78,9 +106,14 @@ def upload_documents(request):
                 'rag_id': model_type,
                 'directory_path': os.path.dirname(document.document.path)
             })
+            return redirect('employee_landing')
+
+        except Document.DoesNotExist:
+            return JsonResponse({"error": "Document creation failed"}, status=400)
         except Exception as e:
+            # Log the error for debugging purposes
+            print(f"Error in POST request: {e}")
             return JsonResponse({"error": str(e)}, status=500)
-        return redirect('employee_landing')
 
 def global_model_training(request):
     if request.method == 'POST':
