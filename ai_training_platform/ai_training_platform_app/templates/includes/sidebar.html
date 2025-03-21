@@ -41,54 +41,74 @@
                </a>
             </li> -->
          </ul>
+        
+
         {% if recent_messages %}
-        <div>
-            <h5>Recent</h5>
-            <div id="recent-chats-container">
-                {% for recent_chat in recent_messages %}
-                    {% for recent_message in recent_chat.chats %}
-                        {% if forloop.first and recent_message.Owner == 'User' %}
-                            <a href="/{{recent_chat.id}}">
-                                <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
-                            </a>
-                        {% endif %}
+        <div class="sidebarsearch-items mb-3">
+            <div class="sidebarsearch-list">
+                <h5>Recent</h5>
+                <div id="recent-chats-container">
+                    {% for recent_chat in recent_messages %}
+                        {% for recent_message in recent_chat.chats %}
+                            {% if forloop.first and recent_message.Owner == 'User' %}
+                                <a href="/{{recent_chat.id}}">
+                                    <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
                     {% endfor %}
-                {% endfor %}
+                </div>
             </div>
-        </div>
+            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+       </div>
         {% endif %}
+
         {% if yesterday_messages %}
-        <div>
-            <h5>Yesterday</h5>
-            <div id="yesterday-chats-container">
-                {% for yesterday_chat in yesterday_messages %}
-                    {% for yesterday_message in yesterday_chat.chats %}
-                        {% if forloop.first and yesterday_message.Owner == 'User' %}
-                            <a href="/{{yesterday_chat.id}}">
-                                <p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
-                            </a>
-                        {% endif %}
+        <div class="sidebarsearch-items mb-3">
+            <div class="sidebarsearch-list">
+                <h5>Yesterday</h5>
+                <div id="yesterday-chats-container">
+                    {% for yesterday_chat in yesterday_messages %}
+                        {% for yesterday_message in yesterday_chat.chats %}
+                            {% if forloop.first and yesterday_message.Owner == 'User' %}
+                                <a href="/{{yesterday_chat.id}}">
+                                    <p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
                     {% endfor %}
-                {% endfor %}
+                </div>
             </div>
+            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+
         </div>
         {% endif %}
+
+
         {% if last_week_messages %}
-        <div>
-            <h5>Last Week</h5>
-            <div id="last-week-chats-container">
-                {% for last_week_chat in last_week_messages %}
-                    {% for last_week_message in last_week_chat.chats %}
-                        {% if forloop.first and last_week_message.Owner == 'User' %}
-                            <a href="/{{last_week_chat.id}}">
-                                <p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p>
-                            </a>
-                        {% endif %}
+        <div class="sidebarsearch-items mb-3">
+            <div class="sidebarsearch-list">
+                <h5>Last Week</h5>
+                <div id="last-week-chats-container">
+                    {% for last_week_chat in last_week_messages %}
+                        {% for last_week_message in last_week_chat.chats %}
+                            {% if forloop.first and last_week_message.Owner == 'User' %}
+                                <a href="/{{last_week_chat.id}}">
+                                    <p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p>
+                                </a>
+                            {% endif %}
+                        {% endfor %}
                     {% endfor %}
-                {% endfor %}
+                </div>
             </div>
+            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+
         </div>
         {% endif %}
+       
+       
+
+
     </div>    
 </div>
 
@@ -142,4 +162,48 @@
 </script>
 
    <!-- End of Sidebar -->
+
+<!--   
+<script>
+    document.querySelectorAll(".toggle-button").forEach(button => {
+        button.addEventListener("click", function() {
+            const list = this.previousElementSibling;
+            if (list.classList.contains("expanded")) {
+                list.style.maxHeight = "130px";
+                list.classList.remove("expanded");
+                this.innerHTML = '<i class="fa fa-angle-down me-1"></i> More';
+            } else {
+                list.style.maxHeight = list.scrollHeight + "px";
+                list.classList.add("expanded");
+                this.innerHTML = '<i class="fa fa-angle-up me-1"></i> Less';
+            }
+        });
+    });
+</script> -->
+
+<script>
+    document.querySelectorAll(".toggle-button").forEach(button => {
+        const list = button.previousElementSibling;
+
+        // Hide the button on page load if the list height is less than 130px
+        if (list.scrollHeight < 130) {
+            button.style.display = "none";
+        }
+
+        button.addEventListener("click", function() {
+            if (list.classList.contains("expanded")) {
+                list.style.maxHeight = "130px";
+                list.classList.remove("expanded");
+                this.innerHTML = '<i class="fa fa-angle-down me-1"></i> More';
+            } else {
+                list.style.maxHeight = list.scrollHeight + "px";
+                list.classList.add("expanded");
+                this.innerHTML = '<i class="fa fa-angle-up me-1"></i> Less';
+            }
+        });
+    });
+</script>
+
+
+
 {% endblock content %}

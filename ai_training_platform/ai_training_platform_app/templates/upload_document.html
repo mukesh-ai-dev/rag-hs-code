@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
 {% block content %}
-       
-              
-    <main class="stickyContent">
+     
+           
+    <main class="stickyContent" id="chat1-content">
     <!-- landing page text  -->
     <!-- <div class="assist-text ">
         <span>Hi Devid,</span><br>
@@ -17,7 +17,7 @@
     </div> -->
     <!-- /loader -->
     <!-- chat  -->
-    <div class="chat-container">
+    <div class="chat-container" >
         {% for chat in chats %}
             {% if chat.Owner == 'User' %}
             <div class="chat-outgoing">
@@ -88,10 +88,10 @@
             </div>
         </div> -->
     </div>
-    <!-- /chat  -->
+     <!-- /chat  -->
     </main>
 
-    <footer class="stickyFooter">
+    <footer class="stickyFooter"  style="position: relative;">
     <div class="typing-container">
         <div class="typing-content">
             <div class="typing-textarea">
@@ -109,6 +109,9 @@
             </div>
         </div>
     </div>
+    <button id="scrollToBottomBtn" class="scrollToBottomBtn shadow-sm" style="display: none;">
+    <i class="fa fa-arrow-down d-flex" aria-hidden="true"></i>
+    </button>
     </footer>
       
 
@@ -196,4 +199,142 @@
             });
         }
     </script>
+
+    <script>
+        const chatContainer = document.querySelector('.chat-container');
+        const scrollBtn = document.getElementById('scrollToBottomBtn');
+
+        // Scroll to bottom function
+        function scrollToBottom() {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        // Show/hide button based on scroll position
+        chatContainer.addEventListener('scroll', () => {
+            if (chatContainer.scrollHeight - chatContainer.scrollTop > chatContainer.clientHeight + 50) {
+                scrollBtn.style.display = 'block';
+            } else {
+                scrollBtn.style.display = 'none';
+            }
+        });
+
+        // Ensure chat auto-scrolls to bottom on new message
+        const observer = new MutationObserver(scrollToBottom);
+        observer.observe(chatContainer, { childList: true });
+
+    </script>
+
+   
+
+    <!-- <script>
+        window.onload = function () {
+            setTimeout(() => {
+                var chatContainer = document.getElementById("chat1-content");
+                if (chatContainer) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            }, 1000); // Ensures content is fully loaded before scrolling
+        };
+    
+        // Function to scroll to bottom
+        function scrollToBottom() {
+            var chatContainer = document.getElementById("chat1-content");
+            if (chatContainer) {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+
+         // Scroll when the send button is clicked
+        document.addEventListener("DOMContentLoaded", function () {
+            var sendButton = document.getElementById("send-btn");
+            if (sendButton) {
+                sendButton.addEventListener("click", function () {
+                    setTimeout(scrollToBottom, 100); // Delay to allow message to render
+                });
+            }
+        });
+    
+        document.addEventListener("DOMContentLoaded", function () {
+            var chatContainer = document.getElementById("chat1-content");
+            var scrollButton = document.createElement("button");
+            scrollButton.innerText = "⬇ Scroll to Bottom";
+            scrollButton.style.position = "fixed";
+            scrollButton.style.bottom = "20px";
+            scrollButton.style.right = "20px";
+            scrollButton.style.padding = "10px 15px";
+            scrollButton.style.fontSize = "14px";
+            scrollButton.style.background = "#007bff";
+            scrollButton.style.color = "#fff";
+            scrollButton.style.border = "none";
+            scrollButton.style.borderRadius = "5px";
+            scrollButton.style.cursor = "pointer";
+            scrollButton.style.display = "none"; // Hidden initially
+            document.body.appendChild(scrollButton);
+    
+            // Show the button when user scrolls up
+            chatContainer.addEventListener("scroll", function () {
+                if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
+                    scrollButton.style.display = "block";
+                } else {
+                    scrollButton.style.display = "none";
+                }
+            });
+    
+            // Scroll to bottom when button is clicked
+            scrollButton.addEventListener("click", function () {
+                scrollToBottom();
+            });
+        });
+    </script> -->
+    
+    <script>
+        window.onload = function () {
+            setTimeout(() => {
+                var chatContainer = document.getElementById("chat1-content");
+                if (chatContainer) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            }, 1000); // Ensures content is fully loaded before scrolling
+        };
+    
+        // Function to scroll to bottom
+        function scrollToBottom() {
+            var chatContainer = document.getElementById("chat1-content");
+            if (chatContainer) {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+    
+        // Scroll when the send button is clicked
+        document.addEventListener("DOMContentLoaded", function () {
+            var sendButton = document.getElementById("send-btn");
+            var scrollButton = document.getElementById("scrollToBottomBtn"); 
+            var chatContainer = document.getElementById("chat1-content");
+    
+            if (sendButton) {
+                sendButton.addEventListener("click", function () {
+                    setTimeout(scrollToBottom, 100); // Delay to allow message to render
+                });
+            }
+    
+            if (chatContainer) {
+                // Show the button when user scrolls up
+                chatContainer.addEventListener("scroll", function () {
+                    if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
+                        scrollButton.style.display = "block";
+                    } else {
+                        scrollButton.style.display = "none";
+                    }
+                });
+    
+                // Scroll to bottom when button is clicked
+                if (scrollButton) {
+                    scrollButton.addEventListener("click", function () {
+                        scrollToBottom();
+                    });
+                }
+            }
+        });
+    </script>
+    
 {% endblock content %}
