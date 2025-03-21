@@ -136,7 +136,7 @@
         sendButton.on('click', () => {
             console.log('insinde send button');
             $.ajax({
-                url: "{% url 'query' %}",
+                url: "{% url 'query' id=id %}",
                 method: "POST",
                 data: {
                     'query_text': queryTextInput.value.trim(),
