@@ -14,7 +14,7 @@
                 <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
             </button>
             <button class="border-0 bg-transparent">
-                <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid">
+                <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
             </button>
         </div>
     </div>
@@ -41,31 +41,105 @@
                </a>
             </li> -->
          </ul>
+        {% if recent_messages %}
         <div>
             <h5>Recent</h5>
-            {% for recent_message in recent_messages %}
-                {% if recent_message.Owner == 'User' %}
-                    <p>{{ recent_message.Message }}</p>
-                {% endif %}
-            {% endfor %}
+            <div id="recent-chats-container">
+                {% for recent_chat in recent_messages %}
+                    {% for recent_message in recent_chat.chats %}
+                        {% if forloop.first and recent_message.Owner == 'User' %}
+                            <a href="/{{recent_chat.id}}">
+                                <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
         </div>
+        {% endif %}
+        {% if yesterday_messages %}
         <div>
             <h5>Yesterday</h5>
-            {% for yesterday_message in yesterday_messages %}
-                {% if yesterday_message.Owner == 'User' %}
-                    <p>{{ yesterday_message.Message }}</p>
-                {% endif %}
-            {% endfor %}
+            <div id="yesterday-chats-container">
+                {% for yesterday_chat in yesterday_messages %}
+                    {% for yesterday_message in yesterday_chat.chats %}
+                        {% if forloop.first and yesterday_message.Owner == 'User' %}
+                            <a href="/{{yesterday_chat.id}}">
+                                <p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
         </div>
+        {% endif %}
+        {% if last_week_messages %}
         <div>
             <h5>Last Week</h5>
-            {% for last_week_message in last_week_messages %}
-                {% if last_week_message.Owner == 'User' %}
-                    <p>{{ last_week_message.Message }}</p>
-                {% endif %}
-            {% endfor %}
+            <div id="last-week-chats-container">
+                {% for last_week_chat in last_week_messages %}
+                    {% for last_week_message in last_week_chat.chats %}
+                        {% if forloop.first and last_week_message.Owner == 'User' %}
+                            <a href="/{{last_week_chat.id}}">
+                                <p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p>
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+                {% endfor %}
+            </div>
         </div>
+        {% endif %}
     </div>    
 </div>
+
+<script>
+    $(document).ready(function() {
+        function fetchRecentMessages() {
+            $.ajax({
+                url: "{% url 'fetch_recent_messages' %}",
+                type: "GET",
+                success: function(response) {
+
+                    const recentMessages = response.recent_messages;
+
+                    $('#recent-chats-container').empty();
+
+                    recentMessages.forEach(function(recent_chat) {
+                        const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
+                        if (firstMessage) {
+                            const messageHtml = `
+                                <a href="/${recent_chat.id}">
+                                    <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
+                                </a>
+                            `;
+                            $('#recent-chats-container').append(messageHtml);
+                        }
+                    });
+                },
+                error: function(xhr, errmsg, err) {
+                    console.error('Error while fetching data');
+                }
+            })
+        }
+
+        setInterval(fetchRecentMessages, 3000);
+    })
+</script>
+
+<script>
+    document.getElementById("new_chat_icon").addEventListener("click", function() {
+        $.ajax({
+            url: "{% url 'create_new_chat' %}",
+            type: "GET",
+            success: function(response) {
+                window.location.href = "{% url 'upload_documents' %}"
+            },
+            error: function(xhr, status, error) {
+                console.error("An error occurred: ", error);
+            }
+        });
+    });
+</script>
+
    <!-- End of Sidebar -->
 {% endblock content %}
