@@ -83,18 +83,18 @@
                                 {% endfor %}
                             </tbody>
                         </table>
+                        <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
+                            <span class="my-0">Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
+                            {% if page_obj.has_previous %}
+                                <a class="me-3 py-1" href="?page={{page_obj.previous_page_number}}&tab=all"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
+                            {% endif %}
+    
+                            {% if page_obj.has_next %}
+                                <a class=" py-1" href="?page={{ page_obj.next_page_number }}&tab=all"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
+                            {% endif %}
+                        </div>
                     </div>
-                    <div class="ai-pagination">
-                        {% if page_obj.has_previous %}
-                            <a href="?page={{page_obj.previous_page_number}}&tab=all">Previous</a>
-                        {% endif %}
-
-                        <span>Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
-
-                        {% if page_obj.has_next %}
-                            <a class="theme_btn" href="?page={{ page_obj.next_page_number }}&tab=all">Next</a>
-                        {% endif %}
-                    </div>
+                    
                 </div>
 
             </div>
