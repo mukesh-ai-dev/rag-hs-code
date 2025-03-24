@@ -192,12 +192,12 @@
                 {% csrf_token %}
                 <div class="mb-3">
                   <label for="" class="form-label">Title</label>
-                  <input type="text" class="form-control" id="" aria-describedby="emailHelp" name="title">
+                  <input type="text" class="form-control" id="" aria-describedby="emailHelp" name="title" required>
                 </div>
                 <div class="mb-3">
                   <label for="" class="form-label">Select Model</label>
-                  <select class="form-select" aria-label="Default select example" name="model_type">
-                    <option selected>Select Model</option>
+                  <select class="form-select" aria-label="Default select example" name="model_type" required>
+                    <option selected value="">Select Model</option>
                     <option value="User">User</option>
                     <option value="Employee">Employee</option>
                   </select>
@@ -210,7 +210,7 @@
                         <div class="d-flex justify-content-center">
                             <p class="mb-2">Drag & Drop file here or</p>
                             <label for="fileInput" class="custom-file-label ps-2"><u>Choose files</u></label>
-                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document">
+                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document" required>
                            
                         </div>
                          <ul id="fileList" class=""></ul>

@@ -255,13 +255,14 @@ def query(request, id=''):
     if request.method == 'POST':
         query_text = request.POST.get('query_text')
         user_id = request.session.get('user_id')
+        csrf_token = request.POST.get('csrfmiddlewaretoken')
         if not query_text:
             return JsonResponse({"error": "'query_text' is required"}, status=400)
         if user_id:
             user_id=user_id
             model_type = "Employee"
         else:
-            user_id = csrf_to_uuid(request.POST.get('csrfmiddlewaretoken'))
+            user_id = csrf_to_uuid(csrf_token)
             model_type = "User"
         session_id = str(request.COOKIES.get('sessionid', None))
         chat_data_count= ChatData.objects.filter(id=id).count()
@@ -277,15 +278,8 @@ def query(request, id=''):
         model_type = model_type
 
         # socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'session_id': session_id, 'id': str(chat_data.id)})
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id)})
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id), 'csrf_token': csrf_token})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
-    
-# def csrf_to_uuid(csrf_token):
-#     hashed_token = hashlib.sha256(csrf_token.encode('utf-8')).hexdigest()
-    
-#     csrf_uuid = uuid.UUID(hashed_token[:32])
-    
-#     return str(csrf_uuid)
 
 # # Listen for a response
 @socket_io_client.on('model-query')
@@ -309,29 +303,6 @@ def upload_document_response(data):
     else:
         Document.objects.filter(id=data['document_id']).update(status='failed')
     return JsonResponse({"message": "got the response"}, status=200)
-
-# def time_since(chats):
-#     dubai_timezone = pytz.timezone('Asia/Dubai')
-    
-#     now_dubai = timezone.localtime(timezone.now(), dubai_timezone)
-#     recent_messages = []
-#     yesterday_messages = []
-#     last_week_messages = []
-#     for session_chat in chats:
-#         chat_timestamp = session_chat['created_at']
-#         if chat_timestamp.tzinfo is None:
-#             chat_timestamp = dubai_timezone.localize(chat_timestamp)
-#         chat_time = timezone.localtime(chat_timestamp, dubai_timezone)
-#         diff = now_dubai - chat_time
-
-#         if diff < timedelta(hours=24):
-#             recent_messages.append(session_chat)
-#         elif diff < timedelta(hours=48):
-#             yesterday_messages.append(session_chat)
-#         else:
-#             last_week_messages.append(session_chat)
-        
-#     return recent_messages, yesterday_messages, last_week_messages
 
 def get_session_chat(request, id):
     session_id = request.COOKIES.get('sessionid', None)
