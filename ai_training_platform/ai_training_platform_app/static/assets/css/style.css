@@ -649,7 +649,7 @@ textarea::-webkit-scrollbar-thumb {
   overflow: hidden; /* Ensures the table corners match the card */
 }
 .table_status {
-  border-radius: 10px; /* Adds border radius */
+  /* border-radius: 10px; Adds border radius */
   overflow: hidden; /* Prevents overflow from affecting the card */
 }
 .table_status thead tr{
@@ -659,16 +659,22 @@ textarea::-webkit-scrollbar-thumb {
   padding: .8rem 1rem;
   color: #333;
   font-size: 14px;
-  /* border: 1px solid #b9b9b9; */
-}
-.table_status thead tr th:last-child{
   border-left: 1px solid #d2d2d2;
+}
+.table_status thead tr th:first-child{
+  border-left: none;
 }
 .table_status tbody tr td{
   padding: 1rem;
   color: #333;
   font-size: 14px;
   border: 1px solid #d2d2d2;
+}
+.table_status tbody tr td:first-child{
+  border-left: none;
+}
+.table_status tbody tr td:last-child{
+  border-right: none;
 }
 .badge-warning{
   color: #f6b100;
