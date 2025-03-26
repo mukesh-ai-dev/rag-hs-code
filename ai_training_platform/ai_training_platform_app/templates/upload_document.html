@@ -2,7 +2,21 @@
 {% load static %}
 {% block content %}
      
-           
+         
+    <style>
+        .loader {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
     <main class="stickyContent" id="chat1-content">
     <!-- landing page text  -->
     <!-- <div class="assist-text ">
@@ -90,6 +104,8 @@
     </div>
      <!-- /chat  -->
     </main>
+    <div id="loader" class="loader" style="display: none;">
+    </div>
 
     <footer class="stickyFooter"  style="position: relative;">
     <div class="typing-container">
@@ -137,7 +153,26 @@
         const sendButton = $("#send-btn");
         const queryTextInput = document.getElementById("chat-input-text");
         sendButton.on('click', () => {
-            console.log('insinde send button');
+            if (String(queryTextInput.value).trim() !== '') {
+                sendQuery();
+            }
+        })
+
+        queryTextInput.addEventListener('keydown', function(event) {
+            if(String(queryTextInput.value).trim() != '') {
+                if(event.key === 'Enter') {
+                    if (event.shiftKey) {
+                        return;
+                    } else {
+                        event.preventDefault();
+                        sendQuery()
+                    }
+                }
+            }
+        });
+
+        function sendQuery() {
+            $("#loader").fadeIn();
             $.ajax({
                 url: "{% url 'query' id=id %}",
                 method: "POST",
@@ -161,7 +196,7 @@
             `;
             chatContainer.appendChild(chatOutgoing);
             queryTextInput.value = "";
-        })
+        }
     </script>
 
     <script>
@@ -172,6 +207,7 @@
                 var socket_data = data.response;
                 if (socket_data) {
                     if(csrf_token == data.csrf_token) {
+                        $("#loader").fadeOut();
                         const chatContainer = document.querySelector(".chat-container");
                         const chatIncoming = document.createElement("div");
                         chatIncoming.classList.add("chat-incoming");
@@ -184,6 +220,7 @@
                             </div>
                         `;
                         chatContainer.appendChild(chatIncoming);
+                        setTimeout(scrollToBottom, 100);
                     }
                 }
             });
@@ -316,6 +353,19 @@
             if (sendButton) {
                 sendButton.addEventListener("click", function () {
                     setTimeout(scrollToBottom, 100); // Delay to allow message to render
+                });
+
+                queryTextInput.addEventListener('keydown', function(event) {
+                    if (String(queryTextInput.value).trim() != '') {
+                        if (event.key === 'Enter') {
+                            if (event.shiftKey) {
+                                return;
+                            } else {
+                                event.preventDefault();
+                                setTimeout(scrollToBottom, 100); // Delay to allow message to render
+                            }
+                        }
+                    }
                 });
             }
     
