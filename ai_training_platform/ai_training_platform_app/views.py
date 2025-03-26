@@ -73,7 +73,7 @@ def upload_documents(request):
                 document=directory_path,
                 title=title,
                 model_type=model_type,
-                status="pending"
+                status="Pending"
             )
             document_id = document.id
             socket_io_client.emit('global_model_training', {
@@ -231,7 +231,7 @@ def employee_landing(request):
     user_id = request.session.get('user_id')
     if not user_id:
         return render(request, 'signin.html')
-    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at')
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title')
     paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
     active_tab = request.GET.get('tab')
@@ -241,11 +241,11 @@ def employee_landing(request):
 
     page_obj = paginator.get_page(page_number)
 
-    completed_documents = documents.filter(status = 'completed')
+    completed_documents = documents.filter(status = 'Trained')
     completed_paginator = Paginator(completed_documents, 10)
     completed_page_obj = completed_paginator.get_page(page_number)
 
-    failed_documents = documents.filter(status = 'failed')
+    failed_documents = documents.filter(status = 'Failed')
     failed_paginator = Paginator(failed_documents, 10)
     failed_page_obj = failed_paginator.get_page(page_number)
     return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab})
@@ -290,7 +290,7 @@ def query_response(data):
     # print('session_id: ', session_id)
     # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
     chat_data = ChatData.objects.get(user_id=user_id, id=id)
-    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
     chat_data.save()
     return JsonResponse({"message": "got the response"}, status=200)
 
@@ -298,10 +298,10 @@ def query_response(data):
 def upload_document_response(data):
     print('data: ', data)
     response = data['response']
-    if response == 'Rag Created':
-        Document.objects.filter(id=data['document_id']).update(status='completed')
+    if str(response).lower() == 'rag created':
+        Document.objects.filter(id=data['document_id']).update(status='Trained')
     else:
-        Document.objects.filter(id=data['document_id']).update(status='failed')
+        Document.objects.filter(id=data['document_id']).update(status='Failed')
     return JsonResponse({"message": "got the response"}, status=200)
 
 def get_session_chat(request, id):

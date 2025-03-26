@@ -1,6 +1,50 @@
 {% extends "secondary-base.html" %}
 {% load static %}
+{% load custom_filters %}
 {% block content %}
+
+<style>
+    .loader {
+        border: 8px solid #f3f3f3;
+        border-top: 8px solid #3498db;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 2s linear infinite;
+        display: none;
+        margin: 20px auto;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .badge-success{
+        color: #25f600;
+        background-color: #e1ffdd;
+        justify-content: center;
+        line-height: 1;
+        border-radius: .25rem;
+        padding: .3rem 1rem;
+        border: 1px solid transparent;
+        font-weight: 500;
+        font-size: .775rem;
+        border-color: #25f6006b;
+    }
+    .badge-fail{
+        color: #f60029;
+        background-color: #ffdde4;
+        justify-content: center;
+        line-height: 1;
+        border-radius: .25rem;
+        padding: .3rem 1rem;
+        border: 1px solid transparent;
+        font-weight: 500;
+        font-size: .775rem;
+        border-color: #f600296b;
+    }
+</style>
 
 <div class="pt-0 p-3 heading-section">
         <h3 class="sub-heading mb-3">Fine-tuning</h3>
@@ -44,7 +88,7 @@
                         <table class="table_status  w-100">
                             <thead>
                                 <tr>
-                                    <th>Filename</th>
+                                    <th>Document</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -53,9 +97,17 @@
                             {% for document in documents %}
                                 {% if forloop.first %}
                                 <tr id="latest-document-{{ document.id }}">
-                                    <td>{{document.document}}</td>
+                                    {% with document.document|split:"/" as filename %}
+                                        <td>{{filename|last}}</td>
+                                    {% endwith %}
                                     <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                    <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% if document.status == 'Trained' %}
+                                        <td class="text-center"><span class="badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% elif document.status == 'Failed' %}
+                                        <td class="text-center"><span class="badge-fail" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% else %}
+                                        <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% endif %}
                                 </tr>
                                 {% endif %}
                             {% endfor %}
@@ -68,7 +120,7 @@
                         <table class="table_status w-100">
                             <thead>
                                 <tr>
-                                    <th>Filename</th>
+                                    <th>Document</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -76,9 +128,17 @@
                             <tbody>
                                 {% for document in page_obj %}
                                     <tr id="all-document-{{ document.id }}">
-                                        <td>{{document.document}}</td>
+                                        {% with document.document|split:"/" as filename %}
+                                            <td>{{filename|last}}</td>
+                                        {% endwith %}
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% if document.status == 'Trained' %}
+                                            <td class="text-center"><span class="badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% elif document.status == 'Failed' %}
+                                            <td class="text-center"><span class="badge-fail" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% else %}
+                                            <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% endif %}
                                     </tr>
                                 {% endfor %}
                             </tbody>
@@ -94,19 +154,19 @@
                             {% endif %}
                         </div>
                     </div>
-                    
                 </div>
-
             </div>
         </div>
         <div class="tab-pane fade {% if active_tab == 'successful' %}show active{% endif %}" id="successful" role="tabpanel" aria-labelledby="successful-tab">
             <div class="d-flex flex-wrap">
                 <div class="col col-md-12 ps-3">
                     <div class="card shadow-sm table_status_wrap mt-3">
+                        {% if completed_page_obj %}
                         <table class="table_status w-100">
                             <thead>
                                 <tr>
-                                    <th>Filename</th>
+                                    <th>Document</th>
+                                    <th class="text-center">Title</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -114,9 +174,12 @@
                             <tbody>
                                 {% for document in completed_page_obj %}
                                     <tr id="all-document-{{ document.id }}">
-                                        <td>{{document.document}}</td>
+                                        {% with document.document|split:"/" as filename %}
+                                            <td>{{filename|last}}</td>
+                                        {% endwith %}
+                                        <td class="text-center">{{document.title}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
@@ -133,8 +196,10 @@
                                 <a class="ms-3 py-1" href="?page={{ completed_page_obj.next_page_number }}&tab=successful"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
                             {% endif %}
                         </div>
+                        {% else %}
+                            <p class="mt-2 text-center">No Data to display</p>
+                        {% endif %}
                     </div>
-                    
                 </div>
 
             </div>
@@ -143,10 +208,12 @@
             <div class="d-flex flex-wrap">
                 <div class="col col-md-12 ps-3">
                     <div class="card shadow-sm table_status_wrap mt-3">
+                        {% if failed_page_obj %}
                         <table class="table_status w-100">
                             <thead>
                                 <tr>
-                                    <th>Filename</th>
+                                    <th>Document</th>
+                                    <th class="text-center">Title</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -154,9 +221,12 @@
                             <tbody>
                                 {% for document in failed_page_obj %}
                                     <tr id="all-document-{{ document.id }}">
-                                        <td>{{document.document}}</td>
+                                        {% with document.document|split:"/" as filename %}
+                                            <td>{{filename|last}}</td>
+                                        {% endwith %}
+                                        <td class="text-center">{{document.title}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge-fail" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
@@ -172,8 +242,10 @@
                                 <a class="ms-3 py-1" class="theme_btn" href="?page={{ failed_page_obj.next_page_number }}&tab=failed"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
                             {% endif %}
                         </div>
+                        {% else %}
+                            <p class="mt-2 text-center">No Data to display</p>
+                        {% endif %}
                     </div>
-                    
                 </div>
 
             </div>
@@ -191,7 +263,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-            <form method="post" action="{% url 'upload_documents' %}" enctype="multipart/form-data">
+            <form id="uploadForm" method="post" action="{% url 'upload_documents' %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <div class="mb-3">
                   <label for="" class="form-label">Title</label>
@@ -227,8 +299,11 @@
 
                 <div class="d-flex justify-content-end py-3">
                 <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" style="background-color: #EAEAEA;color: #333;border: 1px solid #EAEAEA;">Cancel</button>
-                <button type="submit" class="btn btn-primary theme_btn">Create Finetune</button>
+                <button type="submit" class="btn btn-primary theme_btn" id="submit_button">Create Finetune</button>
                </div>
+                <div class="loader" id="loader" style="display: none;">
+                    <!-- <i class="fas fa-spinner fa-spin"></i> -->
+                </div>
             </form>
         </div>
         
@@ -236,6 +311,49 @@
     </div>
   </div>
 
+    <script>
+        $(document).ready(function() {
+            const submit_button = document.getElementById('submit_button');
+            const loader = document.getElementById('loader');
+            const form = document.getElementById('uploadForm');
+            const fileInput = document.getElementById('fileInput');
+            const formContainer = document.querySelector('.modal-content');
+            const modal = new bootstrap.Modal(document.getElementById('staticBackdrop'));
+            // loader.style.display = 'none';
+            
+            // submit_button.addEventListener('click', () => {
+            //     loader.style.display = 'block';
+            // });
+
+            $(form).submit(function(e) {
+                e.preventDefault();
+
+                loader.style.display = 'block';
+                formContainer.style.filter = 'blur(1px)';
+
+                setTimeout(function() {
+                    $.ajax({
+                        url: form.action,
+                        method: 'POST',
+                        data: new FormData(form),
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            modal.hide();
+                            loader.style.display = 'none';
+                            formContainer.style.filter = 'none';
+                            window.location.href = "{% url 'employee_landing' %}";
+                        },
+                        error: function(error) {
+                            console.error('Error submitting the form:', error);
+                            loader.style.display = 'none';
+                            formContainer.style.filter = 'none';
+                        }
+                    });
+                }, 1000);
+            })
+        });
+    </script>
   <script>
     $(document).ready(function() {
         var socket = io("{{socket_io_server_url}}");
@@ -245,7 +363,8 @@
                 if(latestDocumentRow){
                     const status = document.getElementById(`latest-status-${data.document_id}`);
                     if(status){
-                        status.innerHTML = data.response === 'Rag Created' ? "completed" : "failed";
+                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
+                        status.className = data.response.toLowerCase() === 'rag created' ? "badge-success" : "badge-fail";
                     }
                 }
 
@@ -253,7 +372,8 @@
                 if(allDocumentRow){
                     const status = document.getElementById(`all-status-${data.document_id}`);
                     if(status){
-                        status.innerHTML = data.response === 'Rag Created' ? "completed" : "failed";
+                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
+                        status.className = data.response.toLowerCase() === 'rag created' ? "badge-success" : "badge-fail";
                     }
                 }
             }
