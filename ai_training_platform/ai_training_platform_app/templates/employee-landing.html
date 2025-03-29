@@ -19,31 +19,6 @@
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
     }
-
-    .badge-success{
-        color: #25f600;
-        background-color: #e1ffdd;
-        justify-content: center;
-        line-height: 1;
-        border-radius: .25rem;
-        padding: .3rem 1rem;
-        border: 1px solid transparent;
-        font-weight: 500;
-        font-size: .775rem;
-        border-color: #25f6006b;
-    }
-    .badge-fail{
-        color: #f60029;
-        background-color: #ffdde4;
-        justify-content: center;
-        line-height: 1;
-        border-radius: .25rem;
-        padding: .3rem 1rem;
-        border: 1px solid transparent;
-        font-weight: 500;
-        font-size: .775rem;
-        border-color: #f600296b;
-    }
 </style>
 
 <div class="pt-0 p-3 heading-section">
@@ -104,11 +79,11 @@
                                     <td class="text-center">{{document.model_type}}</td>
                                     <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                     {% if document.status == 'Trained' %}
-                                        <td class="text-center"><span class="badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
                                     {% elif document.status == 'Failed' %}
-                                        <td class="text-center"><span class="badge-fail" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge badge-danger" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
                                     {% else %}
-                                        <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
                                     {% endif %}
                                 </tr>
                                 {% endif %}
@@ -137,11 +112,11 @@
                                         <td class="text-center">{{document.model_type}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                         {% if document.status == 'Trained' %}
-                                            <td class="text-center"><span class="badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                            <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                         {% elif document.status == 'Failed' %}
-                                            <td class="text-center"><span class="badge-fail" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                            <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                         {% else %}
-                                            <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                            <td class="text-center"><span class="badge badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                         {% endif %}
                                     </tr>
                                 {% endfor %}
@@ -185,7 +160,7 @@
                                         <td class="text-center">{{document.title}}</td>
                                         <td class="text-center">{{document.model_type}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
@@ -203,7 +178,17 @@
                             {% endif %}
                         </div>
                         {% else %}
-                            <p class="mt-2 text-center">No Data to display</p>
+                            <!-- <p class="mt-2 text-center">No Data to display</p> -->
+                                <div class="no-data-wrap p-5">
+                                    <div class="card-body">
+                                       <div class="d-flex justify-content-center mb-3">
+                                       <img alt="" class="light:hidden max-h-[170px]" src="{% static 'assets/uploads/11.svg' %}">
+                                       </div>
+                                       <div class="fw-semibold fs-5 text-center">
+                                         No Data Found.
+                                       </div>
+                                    </div>
+                                </div>
                         {% endif %}
                     </div>
                 </div>
@@ -234,7 +219,7 @@
                                         <td class="text-center">{{document.title}}</td>
                                         <td class="text-center">{{document.model_type}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge-fail" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                     </tr>
                                 {% endfor %}
                             </tbody>
@@ -251,7 +236,17 @@
                             {% endif %}
                         </div>
                         {% else %}
-                            <p class="mt-2 text-center">No Data to display</p>
+                            <!-- <p class="mt-2 text-center">No Data to display</p> -->
+                            <div class="no-data-wrap p-5">
+                                <div class="card-body">
+                                   <div class="d-flex justify-content-center mb-3">
+                                   <img alt="" class="light:hidden max-h-[170px]" src="{% static 'assets/uploads/11.svg' %}">
+                                   </div>
+                                   <div class="fw-semibold fs-5 text-center">
+                                     No Data Found.
+                                   </div>
+                                </div>
+                            </div>
                         {% endif %}
                     </div>
                 </div>
