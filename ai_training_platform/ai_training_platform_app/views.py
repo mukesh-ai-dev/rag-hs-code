@@ -24,6 +24,7 @@ import pytz
 from datetime import timedelta
 from django.utils import timezone
 from .utils import csrf_to_uuid, time_since
+from django.core.paginator import Paginator
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -72,7 +73,7 @@ def upload_documents(request):
                 document=directory_path,
                 title=title,
                 model_type=model_type,
-                status="pending"
+                status="Pending"
             )
             document_id = document.id
             socket_io_client.emit('global_model_training', {
@@ -231,26 +232,42 @@ def delete_cookie(request):
 def signin(request):
     return render(request, 'signin.html')
 
-
 def employee_landing(request):
     user_id = request.session.get('user_id')
     if not user_id:
         return render(request, 'signin.html')
-    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status')
-    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url})
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title')
+    paginator = Paginator(documents, 10)
+    page_number = request.GET.get('page')
+    active_tab = request.GET.get('tab')
+
+    if active_tab is None:
+        active_tab = 'all'
+
+    page_obj = paginator.get_page(page_number)
+
+    completed_documents = documents.filter(status = 'Trained')
+    completed_paginator = Paginator(completed_documents, 10)
+    completed_page_obj = completed_paginator.get_page(page_number)
+
+    failed_documents = documents.filter(status = 'Failed')
+    failed_paginator = Paginator(failed_documents, 10)
+    failed_page_obj = failed_paginator.get_page(page_number)
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab})
 
 # @csrf_exempt
 def query(request, id=''):
     if request.method == 'POST':
         query_text = request.POST.get('query_text')
         user_id = request.session.get('user_id')
+        csrf_token = request.POST.get('csrfmiddlewaretoken')
         if not query_text:
             return JsonResponse({"error": "'query_text' is required"}, status=400)
         if user_id:
             user_id=user_id
             model_type = "Employee"
         else:
-            user_id = csrf_to_uuid(request.POST.get('csrfmiddlewaretoken'))
+            user_id = csrf_to_uuid(csrf_token)
             model_type = "User"
         session_id = str(request.COOKIES.get('sessionid', None))
         chat_data_count= ChatData.objects.filter(id=id).count()
@@ -266,15 +283,8 @@ def query(request, id=''):
         model_type = model_type
 
         # socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'session_id': session_id, 'id': str(chat_data.id)})
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id)})
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id), 'csrf_token': csrf_token})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
-    
-# def csrf_to_uuid(csrf_token):
-#     hashed_token = hashlib.sha256(csrf_token.encode('utf-8')).hexdigest()
-    
-#     csrf_uuid = uuid.UUID(hashed_token[:32])
-    
-#     return str(csrf_uuid)
 
 # # Listen for a response
 @socket_io_client.on('model-query')
@@ -285,7 +295,7 @@ def query_response(data):
     # print('session_id: ', session_id)
     # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
     chat_data = ChatData.objects.get(user_id=user_id, id=id)
-    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
     chat_data.save()
     return JsonResponse({"message": "got the response"}, status=200)
 
@@ -293,34 +303,11 @@ def query_response(data):
 def upload_document_response(data):
     print('data: ', data)
     response = data['response']
-    if response == 'Rag Created':
-        Document.objects.filter(id=data['document_id']).update(status='completed')
+    if str(response).lower() == 'rag created':
+        Document.objects.filter(id=data['document_id']).update(status='Trained')
     else:
-        Document.objects.filter(id=data['document_id']).update(status='failed')
+        Document.objects.filter(id=data['document_id']).update(status='Failed')
     return JsonResponse({"message": "got the response"}, status=200)
-
-# def time_since(chats):
-#     dubai_timezone = pytz.timezone('Asia/Dubai')
-    
-#     now_dubai = timezone.localtime(timezone.now(), dubai_timezone)
-#     recent_messages = []
-#     yesterday_messages = []
-#     last_week_messages = []
-#     for session_chat in chats:
-#         chat_timestamp = session_chat['created_at']
-#         if chat_timestamp.tzinfo is None:
-#             chat_timestamp = dubai_timezone.localize(chat_timestamp)
-#         chat_time = timezone.localtime(chat_timestamp, dubai_timezone)
-#         diff = now_dubai - chat_time
-
-#         if diff < timedelta(hours=24):
-#             recent_messages.append(session_chat)
-#         elif diff < timedelta(hours=48):
-#             yesterday_messages.append(session_chat)
-#         else:
-#             last_week_messages.append(session_chat)
-        
-#     return recent_messages, yesterday_messages, last_week_messages
 
 def get_session_chat(request, id):
     session_id = request.COOKIES.get('sessionid', None)

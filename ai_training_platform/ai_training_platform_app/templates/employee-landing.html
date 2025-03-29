@@ -1,6 +1,50 @@
 {% extends "secondary-base.html" %}
 {% load static %}
+{% load custom_filters %}
 {% block content %}
+
+<style>
+    .loader {
+        border: 8px solid #f3f3f3;
+        border-top: 8px solid #3498db;
+        border-radius: 50%;
+        width: 50px;
+        height: 50px;
+        animation: spin 2s linear infinite;
+        display: none;
+        margin: 20px auto;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .badge-success{
+        color: #25f600;
+        background-color: #e1ffdd;
+        justify-content: center;
+        line-height: 1;
+        border-radius: .25rem;
+        padding: .3rem 1rem;
+        border: 1px solid transparent;
+        font-weight: 500;
+        font-size: .775rem;
+        border-color: #25f6006b;
+    }
+    .badge-fail{
+        color: #f60029;
+        background-color: #ffdde4;
+        justify-content: center;
+        line-height: 1;
+        border-radius: .25rem;
+        padding: .3rem 1rem;
+        border: 1px solid transparent;
+        font-weight: 500;
+        font-size: .775rem;
+        border-color: #f600296b;
+    }
+</style>
 
 <div class="pt-0 p-3 heading-section">
         <h3 class="sub-heading mb-3">Fine-tuning</h3>
@@ -9,13 +53,13 @@
         
             <ul class="nav nav-pills employee-tabs" id="myTabs" role="tablist">
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#home" type="button" role="tab" aria-controls="home" aria-selected="true">All</button>
+                    <button class="nav-link {% if active_tab == 'all' %}active{% endif %}" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="{% if active_tab == 'all' %}true{% else %}false{% endif %}">All</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button" role="tab" aria-controls="profile" aria-selected="false">Successful</button>
+                    <button class="nav-link {% if active_tab == 'successful' %}active{% endif %}" id="successful-tab" data-bs-toggle="tab" data-bs-target="#successful" type="button" role="tab" aria-controls="successful" aria-selected="{% if active_tab == 'successful' %}true{% else %}false{% endif %}">Successful</button>
                 </li>
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">Failed</button>
+                    <button class="nav-link {% if active_tab == 'failed' %}active{% endif %}" id="failed-tab" data-bs-toggle="tab" data-bs-target="#failed" type="button" role="tab" aria-controls="failed" aria-selected="{% if active_tab == 'failed' %}true{% else %}false{% endif %}">Failed</button>
                 </li>
             </ul>
 
@@ -30,7 +74,7 @@
 <div class="py-0 p-3">
     <!-- Tabs Content -->
     <div class="tab-content" id="myTabContent">
-        <div class="tab-pane fade show active" id="home" role="tabpanel" aria-labelledby="home-tab">
+        <div class="tab-pane fade show {% if active_tab == 'all' %}active{% endif %}" id="all" role="tabpanel" aria-labelledby="all-tab">
             <div class="d-flex flex-wrap">
                 <div class="col col-md-6 leftsidetext pe-3">
                     <!-- <div class="d-flex flex-column wrapper_notfound"> -->
@@ -44,7 +88,8 @@
                         <table class="table_status  w-100">
                             <thead>
                                 <tr>
-                                    <th>Filename</th>
+                                    <th>Document</th>
+                                    <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
                             </thead>
@@ -52,8 +97,17 @@
                             {% for document in documents %}
                                 {% if forloop.first %}
                                 <tr id="latest-document-{{ document.id }}">
-                                    <td>{{document.document}}</td>
-                                    <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% with document.document|split:"/" as filename %}
+                                        <td>{{filename|last}}</td>
+                                    {% endwith %}
+                                    <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                    {% if document.status == 'Trained' %}
+                                        <td class="text-center"><span class="badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% elif document.status == 'Failed' %}
+                                        <td class="text-center"><span class="badge-fail" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% else %}
+                                        <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                    {% endif %}
                                 </tr>
                                 {% endif %}
                             {% endfor %}
@@ -62,36 +116,139 @@
                     </div>
                 </div>
                 <div class="col col-md-6 ps-3">
-                    <!-- <div class="d-flex flex-column wrapper_notfound" style="margin-left: 20px;"> -->
-                        <!-- <h4>Select a job to view details.</h4> -->
-                    <!-- </div> -->
                     <div class="card shadow-sm table_status_wrap mt-3">
                         <table class="table_status w-100">
                             <thead>
                                 <tr>
-                                    <th>Filename</th>
+                                    <th>Document</th>
+                                    <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {% for document in documents %}
-                                <tr id="all-document-{{ document.id }}">
-                                    <td>{{document.document}}</td>
-                                    <td class="text-center"><span class="badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
-                                </tr>
+                                {% for document in page_obj %}
+                                    <tr id="all-document-{{ document.id }}">
+                                        {% with document.document|split:"/" as filename %}
+                                            <td>{{filename|last}}</td>
+                                        {% endwith %}
+                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                        {% if document.status == 'Trained' %}
+                                            <td class="text-center"><span class="badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% elif document.status == 'Failed' %}
+                                            <td class="text-center"><span class="badge-fail" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% else %}
+                                            <td class="text-center"><span class="badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                        {% endif %}
+                                    </tr>
                                 {% endfor %}
                             </tbody>
                         </table>
+                        <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
+                            <span class="m-0">Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
+                            {% if page_obj.has_previous %}
+                                <a class="ms-3 py-1" href="?page={{page_obj.previous_page_number}}&tab=all"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
+                            {% endif %}
+    
+                            {% if page_obj.has_next %}
+                                <a class="ms-3 py-1" href="?page={{ page_obj.next_page_number }}&tab=all"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade {% if active_tab == 'successful' %}show active{% endif %}" id="successful" role="tabpanel" aria-labelledby="successful-tab">
+            <div class="d-flex flex-wrap">
+                <div class="col col-md-12 ps-3">
+                    <div class="card shadow-sm table_status_wrap mt-3">
+                        {% if completed_page_obj %}
+                        <table class="table_status w-100">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th class="text-center">Title</th>
+                                    <th class="text-center">Created Date</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for document in completed_page_obj %}
+                                    <tr id="all-document-{{ document.id }}">
+                                        {% with document.document|split:"/" as filename %}
+                                            <td>{{filename|last}}</td>
+                                        {% endwith %}
+                                        <td class="text-center">{{document.title}}</td>
+                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                        <td class="text-center"><span class="badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
+                            <span class="m-0">Page {{completed_page_obj.number}} of {{completed_page_obj.paginator.num_pages}}</span>
+
+                            {% if completed_page_obj.has_previous %}
+                                <a class="ms-3 py-1" href="?page={{completed_page_obj.previous_page_number}}&tab=successful"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
+                            {% endif %}
+    
+    
+                            {% if completed_page_obj.has_next %}
+                                <a class="ms-3 py-1" href="?page={{ completed_page_obj.next_page_number }}&tab=successful"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                            <p class="mt-2 text-center">No Data to display</p>
+                        {% endif %}
                     </div>
                 </div>
 
             </div>
         </div>
-        <div class="tab-pane fade" id="profile" role="tabpanel" aria-labelledby="profile-tab">
-            <p class="mt-5">This is the Successful tab content.</p>
-        </div>
-        <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
-            <p class="mt-5">Here you can find the failed tab content.</p>
+        <div class="tab-pane fade {% if active_tab == 'failed' %} show active{% endif %}" id="failed" role="tabpanel" aria-labelledby="failed-tab">
+            <div class="d-flex flex-wrap">
+                <div class="col col-md-12 ps-3">
+                    <div class="card shadow-sm table_status_wrap mt-3">
+                        {% if failed_page_obj %}
+                        <table class="table_status w-100">
+                            <thead>
+                                <tr>
+                                    <th>Document</th>
+                                    <th class="text-center">Title</th>
+                                    <th class="text-center">Created Date</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for document in failed_page_obj %}
+                                    <tr id="all-document-{{ document.id }}">
+                                        {% with document.document|split:"/" as filename %}
+                                            <td>{{filename|last}}</td>
+                                        {% endwith %}
+                                        <td class="text-center">{{document.title}}</td>
+                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                        <td class="text-center"><span class="badge-fail" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
+                            <span class="m-0">Page {{failed_page_obj.number}} of {{failed_page_obj.paginator.num_pages}}</span>
+    
+                            {% if failed_page_obj.has_previous %}
+                                <a class="ms-3 py-1" href="?page={{failed_page_obj.previous_page_number}}&tab=failed"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
+                            {% endif %}
+    
+                            {% if failed_page_obj.has_next %}
+                                <a class="ms-3 py-1" class="theme_btn" href="?page={{ failed_page_obj.next_page_number }}&tab=failed"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                            <p class="mt-2 text-center">No Data to display</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
         </div>
     </div>
 </div>
@@ -106,16 +263,16 @@
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-            <form method="post" action="{% url 'upload_documents' %}" enctype="multipart/form-data">
+            <form id="uploadForm" method="post" action="{% url 'upload_documents' %}" enctype="multipart/form-data">
                 {% csrf_token %}
                 <div class="mb-3">
                   <label for="" class="form-label">Title</label>
-                  <input type="text" class="form-control" id="" aria-describedby="emailHelp" name="title">
+                  <input type="text" class="form-control" id="" aria-describedby="emailHelp" name="title" required>
                 </div>
                 <div class="mb-3">
                   <label for="" class="form-label">Select Model</label>
-                  <select class="form-select" aria-label="Default select example" name="model_type">
-                    <option selected>Select Model</option>
+                  <select class="form-select" aria-label="Default select example" name="model_type" required>
+                    <option selected value="">Select Model</option>
                     <option value="User">User</option>
                     <option value="Employee">Employee</option>
                   </select>
@@ -128,7 +285,7 @@
                         <div class="d-flex justify-content-center">
                             <p class="mb-2">Drag & Drop file here or</p>
                             <label for="fileInput" class="custom-file-label ps-2"><u>Choose files</u></label>
-                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document">
+                            <input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document" required>
                            
                         </div>
                          <ul id="fileList" class=""></ul>
@@ -142,8 +299,11 @@
 
                 <div class="d-flex justify-content-end py-3">
                 <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" style="background-color: #EAEAEA;color: #333;border: 1px solid #EAEAEA;">Cancel</button>
-                <button type="submit" class="btn btn-primary theme_btn">Create Finetune</button>
+                <button type="submit" class="btn btn-primary theme_btn" id="submit_button">Create Finetune</button>
                </div>
+                <div class="loader" id="loader" style="display: none;">
+                    <!-- <i class="fas fa-spinner fa-spin"></i> -->
+                </div>
             </form>
         </div>
         
@@ -151,6 +311,49 @@
     </div>
   </div>
 
+    <script>
+        $(document).ready(function() {
+            const submit_button = document.getElementById('submit_button');
+            const loader = document.getElementById('loader');
+            const form = document.getElementById('uploadForm');
+            const fileInput = document.getElementById('fileInput');
+            const formContainer = document.querySelector('.modal-content');
+            const modal = new bootstrap.Modal(document.getElementById('staticBackdrop'));
+            // loader.style.display = 'none';
+            
+            // submit_button.addEventListener('click', () => {
+            //     loader.style.display = 'block';
+            // });
+
+            $(form).submit(function(e) {
+                e.preventDefault();
+
+                loader.style.display = 'block';
+                formContainer.style.filter = 'blur(1px)';
+
+                setTimeout(function() {
+                    $.ajax({
+                        url: form.action,
+                        method: 'POST',
+                        data: new FormData(form),
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            modal.hide();
+                            loader.style.display = 'none';
+                            formContainer.style.filter = 'none';
+                            window.location.href = "{% url 'employee_landing' %}";
+                        },
+                        error: function(error) {
+                            console.error('Error submitting the form:', error);
+                            loader.style.display = 'none';
+                            formContainer.style.filter = 'none';
+                        }
+                    });
+                }, 1000);
+            })
+        });
+    </script>
   <script>
     $(document).ready(function() {
         var socket = io("{{socket_io_server_url}}");
@@ -160,7 +363,8 @@
                 if(latestDocumentRow){
                     const status = document.getElementById(`latest-status-${data.document_id}`);
                     if(status){
-                        status.innerHTML = data.response === 'Rag Created' ? "completed" : "failed";
+                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
+                        status.className = data.response.toLowerCase() === 'rag created' ? "badge-success" : "badge-fail";
                     }
                 }
 
@@ -168,7 +372,8 @@
                 if(allDocumentRow){
                     const status = document.getElementById(`all-status-${data.document_id}`);
                     if(status){
-                        status.innerHTML = data.response === 'Rag Created' ? "completed" : "failed";
+                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
+                        status.className = data.response.toLowerCase() === 'rag created' ? "badge-success" : "badge-fail";
                     }
                 }
             }
