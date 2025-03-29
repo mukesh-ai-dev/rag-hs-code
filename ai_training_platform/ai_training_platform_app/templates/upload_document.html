@@ -31,6 +31,10 @@
     </div> -->
     <!-- /loader -->
     <!-- chat  -->
+    <div class="assist-text" id="welcome_div">
+        <span>Hi {{user_name}},</span><br>
+        <span>How may I assist you today?</span>
+    </div>
     <div class="chat-container" >
         {% for chat in chats %}
             {% if chat.Owner == 'User' %}
@@ -55,52 +59,6 @@
             </div>    
             {% endif %}
         {% endfor %}
-        <!-- <div class="chat-outgoing">
-            <div class="chat-content gap-2">
-                <div class="chat-details">
-                    <p>What is your name?</p>
-                </div>
-                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
-            </div>
-        </div>
-        <div class="chat-incoming">
-            <div class="chat-content gap-2">
-                <div class="chat-details">
-                    <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. 
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
-                        when an unknown printer took a galley of type and scrambled it to make a type specimen book
-                    </p>
-                </div>
-                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
-            </div>
-        </div>
-        <div class="chat-outgoing">
-            <div class="chat-content gap-2">
-                <div class="chat-details">
-                    <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
-                </div>
-                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
-            </div>
-        </div>
-        <div class="chat-incoming">
-            <div class="chat-content gap-2">
-                <div class="chat-details">
-                    <p>
-                        Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, 
-                        when an unknown printer took a galley of type and scrambled it to make a type specimen book
-                    </p>
-                </div>
-                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
-            </div>
-        </div>
-        <div class="chat-outgoing">
-            <div class="chat-content">
-                <div class="chat-details">
-                    <p>Lorem Ipsum has been the industry's standard dummy text ever since them?</p>
-                </div>
-                <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
-            </div>
-        </div> -->
     </div>
      <!-- /chat  -->
     </main>
@@ -150,6 +108,24 @@
     </script>
 
     <script>
+        userMessage = document.getElementsByClassName('chat-outgoing')
+        if (userMessage.length > 0) {
+            document.getElementById('welcome_div').style.display = 'none';
+        }
+    </script>
+
+    <script>
+        const dropdownItems = document.querySelectorAll('.model_type');
+        let model_type = 'User';
+
+        dropdownItems.forEach(item  => {
+            item.addEventListener('click', function(event) {
+                event.preventDefault();
+
+                model_type = item.getAttribute('data-value');
+                console.log('model_type: ', model_type);
+            })
+        })
         const sendButton = $("#send-btn");
         const queryTextInput = document.getElementById("chat-input-text");
         sendButton.on('click', () => {
@@ -178,10 +154,12 @@
                 method: "POST",
                 data: {
                     'query_text': queryTextInput.value.trim(),
+                    'model_type': model_type,
                     'csrfmiddlewaretoken': '{{ csrf_token }}'
                 },
             })
 
+            document.getElementById("welcome_div").style.display = 'none';
             const userInput = document.getElementById("chat-input-text").value;
             const chatContainer = document.querySelector(".chat-container");
             const chatOutgoing = document.createElement("div");

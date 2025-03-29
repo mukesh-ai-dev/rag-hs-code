@@ -42,6 +42,9 @@ def upload_documents(request):
     if request.method == 'GET':
         session_id = request.COOKIES.get('sessionid', None)
         user_id = request.session.get('user_id')
+        is_employee = request.session.get('is_employee')
+        user_name = request.session.get('name') or 'User'
+
         if user_id:
             chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id).last()
             if chat_data:
@@ -52,7 +55,7 @@ def upload_documents(request):
             chats = []
         side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
+        return render(request, 'upload_document.html', {'user_id': user_id, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
         
     
     if request.method == 'POST':
@@ -136,6 +139,7 @@ def fetch_user_info(request):
                     request.session['name'] = result['fullName']
                     request.session['user_id'] = result['id']
                     request.session['email'] = result['email']
+                    request.session['is_employee'] = result['is_employee']
                     # request.session['username'] = result['username']
                     request.session['token'] = token
                     request.session['services'] = result.get("services")
@@ -231,7 +235,7 @@ def employee_landing(request):
     user_id = request.session.get('user_id')
     if not user_id:
         return render(request, 'signin.html')
-    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title')
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title', 'model_type')
     paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
     active_tab = request.GET.get('tab')
@@ -254,16 +258,17 @@ def employee_landing(request):
 def query(request, id=''):
     if request.method == 'POST':
         query_text = request.POST.get('query_text')
+        model_type = request.POST.get('model_type')
         user_id = request.session.get('user_id')
         csrf_token = request.POST.get('csrfmiddlewaretoken')
         if not query_text:
             return JsonResponse({"error": "'query_text' is required"}, status=400)
         if user_id:
             user_id=user_id
-            model_type = "Employee"
+            # model_type = "Employee"
         else:
             user_id = csrf_to_uuid(csrf_token)
-            model_type = "User"
+            # model_type = "User"
         session_id = str(request.COOKIES.get('sessionid', None))
         chat_data_count= ChatData.objects.filter(id=id).count()
         if chat_data_count > 0:
@@ -274,10 +279,9 @@ def query(request, id=''):
             chat_data, created = ChatData.objects.get_or_create(user_id=user_id, session_id=session_id)
             chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
             chat_data.save()
-        user_id = user_id
-        model_type = model_type
+        # user_id = user_id
+        # model_type = model_type
 
-        # socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'session_id': session_id, 'id': str(chat_data.id)})
         socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id), 'csrf_token': csrf_token})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
 
