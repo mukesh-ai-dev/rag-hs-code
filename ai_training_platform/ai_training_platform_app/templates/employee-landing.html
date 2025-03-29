@@ -64,6 +64,7 @@
                             <thead>
                                 <tr>
                                     <th>Document</th>
+                                    <th class="text-center">Model Type</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -75,6 +76,7 @@
                                     {% with document.document|split:"/" as filename %}
                                         <td>{{filename|last}}</td>
                                     {% endwith %}
+                                    <td class="text-center">{{document.model_type}}</td>
                                     <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                     {% if document.status == 'Trained' %}
                                         <td class="text-center"><span class="badge badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
@@ -96,6 +98,7 @@
                             <thead>
                                 <tr>
                                     <th>Document</th>
+                                    <th class="text-center">Model Type</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -106,13 +109,14 @@
                                         {% with document.document|split:"/" as filename %}
                                             <td>{{filename|last}}</td>
                                         {% endwith %}
+                                        <td class="text-center">{{document.model_type}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                         {% if document.status == 'Trained' %}
-                                            <td class="text-center"><span class="badge badge-success" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                            <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                         {% elif document.status == 'Failed' %}
-                                            <td class="text-center"><span class="badge badge-danger" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                            <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                         {% else %}
-                                            <td class="text-center"><span class="badge badge-warning" id="latest-status-{{ document.id }}">{{document.status}}</span></td>
+                                            <td class="text-center"><span class="badge badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                         {% endif %}
                                     </tr>
                                 {% endfor %}
@@ -142,6 +146,7 @@
                                 <tr>
                                     <th>Document</th>
                                     <th class="text-center">Title</th>
+                                    <th class="text-center">Model Type</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -153,6 +158,7 @@
                                             <td>{{filename|last}}</td>
                                         {% endwith %}
                                         <td class="text-center">{{document.title}}</td>
+                                        <td class="text-center">{{document.model_type}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                         <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                     </tr>
@@ -199,6 +205,7 @@
                                 <tr>
                                     <th>Document</th>
                                     <th class="text-center">Title</th>
+                                    <th class="text-center">Model Type</th>
                                     <th class="text-center">Created Date</th>
                                     <th class="text-center">Status</th>
                                 </tr>
@@ -210,6 +217,7 @@
                                             <td>{{filename|last}}</td>
                                         {% endwith %}
                                         <td class="text-center">{{document.title}}</td>
+                                        <td class="text-center">{{document.model_type}}</td>
                                         <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                         <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
                                     </tr>
