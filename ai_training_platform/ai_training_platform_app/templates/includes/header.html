@@ -8,14 +8,14 @@
             <button class="btn ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
                 <div class="d-flex">
                     <div class="text-start">
-                        <p id="username" class="f-14 mb-0">Octa AI</p>
+                        <p id="username" class="f-14 mb-0" style="font-size: 32px; color: #1B31AD;">Octa AI</p>
                     </div>
                     <i class="fa fa-angle-down d-flex align-items-center ms-2" aria-hidden="true"></i>
                 </div>
             </button>
             {% if user_id %}
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                    <li><a class="dropdown-item model_type" data-value="User">User</a></li>
+                    <li><a class="dropdown-item model_type active" data-value="User">User</a></li>
                     {% if is_employee %}
                     <li><a class="dropdown-item model_type" data-value="Employee">Employee</a></li>
                     {% endif %}

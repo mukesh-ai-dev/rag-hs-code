@@ -233,8 +233,11 @@ def signin(request):
 
 def employee_landing(request):
     user_id = request.session.get('user_id')
+    is_employee = request.session.get('is_employee')
     if not user_id:
         return render(request, 'signin.html')
+    if not is_employee:
+        return redirect('upload_documents')
     documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title', 'model_type')
     paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
@@ -252,7 +255,7 @@ def employee_landing(request):
     failed_documents = documents.filter(status = 'Failed')
     failed_paginator = Paginator(failed_documents, 10)
     failed_page_obj = failed_paginator.get_page(page_number)
-    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab})
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab, 'sidebar_active_tab': 'fine_tuning'})
 
 # @csrf_exempt
 def query(request, id=''):

@@ -4,18 +4,49 @@
      
          
     <style>
-        .loader {
+        /* Loader container */
+        .dot-loader {
+            display: flex;
             position: fixed;
-            top: 40%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 1000;
+            top: 65%;
+            left: 25%;
+            gap: 8px;
+            height: 100vh;
         }
 
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        /* Dot styles */
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: black;
+            animation: dot-size 1.5s infinite ease-in-out;
         }
+
+        /* Staggered animation delay for each dot */
+        .dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .dot:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        .dot:nth-child(3) {
+            animation-delay: 0.6s;
+        }
+
+        /* Fade animation */
+        @keyframes dot-size {
+        0%, 100% {
+            width: 12px;
+            height: 12px;
+        }
+        50% {
+            width: 18px;
+            height: 18px;
+        }
+    }
     </style>
     <main class="stickyContent" id="chat1-content">
     <!-- landing page text  -->
@@ -62,7 +93,8 @@
     </div>
      <!-- /chat  -->
     </main>
-    <div id="loader" class="loader" style="display: none;">
+    <div id="loader" class="dot-loader" style="display: none;">
+        <div class="dot"></div>
     </div>
 
     <footer class="stickyFooter"  style="position: relative;">
@@ -123,6 +155,8 @@
                 event.preventDefault();
 
                 model_type = item.getAttribute('data-value');
+                dropdownItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
                 console.log('model_type: ', model_type);
             })
         })
@@ -148,7 +182,6 @@
         });
 
         function sendQuery() {
-            $("#loader").fadeIn();
             $.ajax({
                 url: "{% url 'query' id=id %}",
                 method: "POST",
@@ -174,6 +207,14 @@
             `;
             chatContainer.appendChild(chatOutgoing);
             queryTextInput.value = "";
+            function scrollToBottom() {
+                var chatContainer = document.getElementById("chat1-content");
+                if (chatContainer) {
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                }
+            }
+            scrollToBottom();
+            $("#loader").fadeIn();
         }
     </script>
 
