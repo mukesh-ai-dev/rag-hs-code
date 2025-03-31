@@ -19,6 +19,15 @@
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
     }
+    .table-container {
+    width: 100%;
+    overflow-x: auto; /* Enable horizontal scroll */
+    }
+
+    .table {
+        min-width: 800px; /* Set a minimum width for scrolling */
+        white-space: nowrap; /* Prevent content from wrapping */
+    }
 </style>
 
 <div class="pt-0 p-3 heading-section">
@@ -51,16 +60,16 @@
     <div class="tab-content" id="myTabContent">
         <div class="tab-pane fade show {% if active_tab == 'all' %}active{% endif %}" id="all" role="tabpanel" aria-labelledby="all-tab">
             <div class="d-flex flex-wrap">
-                <div class="col col-md-6 leftsidetext pe-3">
-                    <!-- <div class="d-flex flex-column wrapper_notfound"> -->
-                        <!-- <h4>No fine-tuning jobs found</h4>
+                <!-- <div class="col col-md-6 leftsidetext pe-3">
+                    <div class="d-flex flex-column wrapper_notfound">
+                        <h4>No fine-tuning jobs found</h4>
                         <p>Create a fine-tuning job below or using the OpenAI API.</p>
                         <div>
                             <button  class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> <i class="fa fa-plus" aria-hidden="true"></i> Create</button>
-                        </div> -->
-                    <!-- </div> -->
+                        </div>
+                    </div>
                      <div class="card shadow-sm table_status_wrap mt-3">
-                        <table class="table_status  w-100">
+                        <table class="table table_status  w-100">
                             <thead>
                                 <tr>
                                     <th>Document</th>
@@ -91,48 +100,52 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
-                <div class="col col-md-6 ps-3">
-                    <div class="card shadow-sm table_status_wrap mt-3">
-                        <table class="table_status w-100">
-                            <thead>
-                                <tr>
-                                    <th>Document</th>
-                                    <th class="text-center">Model Type</th>
-                                    <th class="text-center">Created Date</th>
-                                    <th class="text-center">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for document in page_obj %}
-                                    <tr id="all-document-{{ document.id }}">
-                                        {% with document.document|split:"/" as filename %}
-                                            <td>{{filename|last}}</td>
-                                        {% endwith %}
-                                        <td class="text-center">{{document.model_type}}</td>
-                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        {% if document.status == 'Trained' %}
-                                            <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
-                                        {% elif document.status == 'Failed' %}
-                                            <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
-                                        {% else %}
-                                            <td class="text-center"><span class="badge badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
-                                        {% endif %}
+                </div> -->
+                <div class="col col-md-12">
+                   
+                        <div class="card shadow-sm table_status_wrap mt-3">
+                            <div class="table-container">
+                            <table class="table table_status w-100 mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Document</th>
+                                        <th class="text-center">Model Type</th>
+                                        <th class="text-center">Created Date</th>
+                                        <th class="text-center">Status</th>
                                     </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                        <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
-                            <span class="m-0">Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
-                            {% if page_obj.has_previous %}
-                                <a class="ms-3 py-1" href="?page={{page_obj.previous_page_number}}&tab=all"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
-                            {% endif %}
-    
-                            {% if page_obj.has_next %}
-                                <a class="ms-3 py-1" href="?page={{ page_obj.next_page_number }}&tab=all"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
-                            {% endif %}
+                                </thead>
+                                <tbody>
+                                    {% for document in page_obj %}
+                                        <tr id="all-document-{{ document.id }}">
+                                            {% with document.document|split:"/" as filename %}
+                                                <td>{{filename|last}}</td>
+                                            {% endwith %}
+                                            <td class="text-center">{{document.model_type}}</td>
+                                            <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                            {% if document.status == 'Trained' %}
+                                                <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                            {% elif document.status == 'Failed' %}
+                                                <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                            {% else %}
+                                                <td class="text-center"><span class="badge badge-warning" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                            {% endif %}
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            </div>
+                            <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
+                                <span class="my-2 mx-0">Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
+                                {% if page_obj.has_previous %}
+                                    <a class="ms-3 py-1" href="?page={{page_obj.previous_page_number}}&tab=all"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
+                                {% endif %}
+        
+                                {% if page_obj.has_next %}
+                                    <a class="ms-3 py-1" href="?page={{ page_obj.next_page_number }}&tab=all"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
+                                {% endif %}
+                            </div>
                         </div>
-                    </div>
+                  
                 </div>
             </div>
         </div>
@@ -141,32 +154,34 @@
                 <div class="col col-md-12 ps-3">
                     <div class="card shadow-sm table_status_wrap mt-3">
                         {% if completed_page_obj %}
-                        <table class="table_status w-100">
-                            <thead>
-                                <tr>
-                                    <th>Document</th>
-                                    <th class="text-center">Title</th>
-                                    <th class="text-center">Model Type</th>
-                                    <th class="text-center">Created Date</th>
-                                    <th class="text-center">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for document in completed_page_obj %}
-                                    <tr id="all-document-{{ document.id }}">
-                                        {% with document.document|split:"/" as filename %}
-                                            <td>{{filename|last}}</td>
-                                        {% endwith %}
-                                        <td class="text-center">{{document.title}}</td>
-                                        <td class="text-center">{{document.model_type}}</td>
-                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                        <div class="table-container">
+                            <table class="table table_status w-100 mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Document</th>
+                                        <th class="text-center">Title</th>
+                                        <th class="text-center">Model Type</th>
+                                        <th class="text-center">Created Date</th>
+                                        <th class="text-center">Status</th>
                                     </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {% for document in completed_page_obj %}
+                                        <tr id="all-document-{{ document.id }}">
+                                            {% with document.document|split:"/" as filename %}
+                                                <td>{{filename|last}}</td>
+                                            {% endwith %}
+                                            <td class="text-center">{{document.title}}</td>
+                                            <td class="text-center">{{document.model_type}}</td>
+                                            <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                            <td class="text-center"><span class="badge badge-success" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                         <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
-                            <span class="m-0">Page {{completed_page_obj.number}} of {{completed_page_obj.paginator.num_pages}}</span>
+                            <span class="my-2 mx-0">Page {{completed_page_obj.number}} of {{completed_page_obj.paginator.num_pages}}</span>
 
                             {% if completed_page_obj.has_previous %}
                                 <a class="ms-3 py-1" href="?page={{completed_page_obj.previous_page_number}}&tab=successful"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
@@ -200,32 +215,34 @@
                 <div class="col col-md-12 ps-3">
                     <div class="card shadow-sm table_status_wrap mt-3">
                         {% if failed_page_obj %}
-                        <table class="table_status w-100">
-                            <thead>
-                                <tr>
-                                    <th>Document</th>
-                                    <th class="text-center">Title</th>
-                                    <th class="text-center">Model Type</th>
-                                    <th class="text-center">Created Date</th>
-                                    <th class="text-center">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for document in failed_page_obj %}
-                                    <tr id="all-document-{{ document.id }}">
-                                        {% with document.document|split:"/" as filename %}
-                                            <td>{{filename|last}}</td>
-                                        {% endwith %}
-                                        <td class="text-center">{{document.title}}</td>
-                                        <td class="text-center">{{document.model_type}}</td>
-                                        <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
-                                        <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                        <div class="table-container">
+                            <table class="table table_status w-100 mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Document</th>
+                                        <th class="text-center">Title</th>
+                                        <th class="text-center">Model Type</th>
+                                        <th class="text-center">Created Date</th>
+                                        <th class="text-center">Status</th>
                                     </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {% for document in failed_page_obj %}
+                                        <tr id="all-document-{{ document.id }}">
+                                            {% with document.document|split:"/" as filename %}
+                                                <td>{{filename|last}}</td>
+                                            {% endwith %}
+                                            <td class="text-center">{{document.title}}</td>
+                                            <td class="text-center">{{document.model_type}}</td>
+                                            <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
+                                            <td class="text-center"><span class="badge badge-danger" id="all-status-{{ document.id }}">{{document.status}}</span></td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
                         <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
-                            <span class="m-0">Page {{failed_page_obj.number}} of {{failed_page_obj.paginator.num_pages}}</span>
+                            <span class="my-2 mx-0">Page {{failed_page_obj.number}} of {{failed_page_obj.paginator.num_pages}}</span>
     
                             {% if failed_page_obj.has_previous %}
                                 <a class="ms-3 py-1" href="?page={{failed_page_obj.previous_page_number}}&tab=failed"><i class="fa fa-long-arrow-left" aria-hidden="true"></i></a>
