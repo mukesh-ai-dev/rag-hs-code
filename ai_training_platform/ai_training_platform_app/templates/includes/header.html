@@ -3,7 +3,25 @@
 {% load static %}
 <header class="stickyHeader">
     <div class="main-header d-flex justify-content-between align-items-center p-3 pt-2">
-        <div class="header-title">AI Model</div>
+        <!-- <div class="header-title">AI Model</div> -->
+        <div class="dropdown">
+            <button class="btn ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="d-flex">
+                    <div class="text-start">
+                        <p id="username" class="f-14 mb-0" style="font-size: 32px; color: #1B31AD;">Octa AI</p>
+                    </div>
+                    <i class="fa fa-angle-down d-flex align-items-center ms-2" aria-hidden="true"></i>
+                </div>
+            </button>
+            {% if user_id %}
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                    <li><a class="dropdown-item model_type active" data-value="User">User</a></li>
+                    {% if is_employee %}
+                    <li><a class="dropdown-item model_type" data-value="Employee">Employee</a></li>
+                    {% endif %}
+                </ul>
+            {% endif %}
+        </div>
         {% if user_id %}
         <div class="user-name">
             <div class="btn-group profile_btn">
