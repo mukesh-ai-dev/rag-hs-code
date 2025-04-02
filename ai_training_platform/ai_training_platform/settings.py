@@ -21,14 +21,13 @@ IAM_URL = os.getenv('IAM_URL')
 SOCKET_IO_SERVER = os.getenv('SOCKET_IO_SERVER')
 
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [
-    os.path.join(BASE_DIR, "ai_training_platform_app/static/"),
-]
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
-
-# Media files configuration
 MEDIA_URL = '/media/'
-MEDIA_ROOT = os.path.join(BASE_DIR, 'ai_training_platform_app/static/assets/media')
+
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_DIRS = [
+    os.path.join(BASE_DIR, "static"),
+]
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Allow all hosts (adjust in production)
 ALLOWED_HOSTS = ['*']  # For production, change this to a list of allowed domains.
