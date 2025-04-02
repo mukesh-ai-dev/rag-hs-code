@@ -85,9 +85,14 @@ def upload_documents(request):
                 'document_id': str(document_id),
                 'directory_path': os.path.dirname(document.document.path)
             })
+            return redirect('employee_landing')
+
+        except Document.DoesNotExist:
+            return JsonResponse({"error": "Document creation failed"}, status=400)
         except Exception as e:
+            # Log the error for debugging purposes
+            print(f"Error in POST request: {e}")
             return JsonResponse({"error": str(e)}, status=500)
-        return redirect('employee_landing')
 
 def global_model_training(request):
     if request.method == 'POST':
