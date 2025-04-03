@@ -2,7 +2,7 @@
 Description=gunicorn socket
 
 [Socket]
-ListenStream=/var/lib/jenkins/workspace/ai-training/ai_training_platform/app.sock
+ListenStream=/var/www/html/Ai-training-platform/ai_training_platform/app.sock
 
 [Install]
 WantedBy=sockets.target
