@@ -132,7 +132,7 @@ def fetch_user_info(request):
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + token
             }
-            EXTERNAL_API_URL = settings.IAM_URL + '/api/ext-verify-wallet-address'
+            EXTERNAL_API_URL = os.getenv('IAM_URL') + '/api/ext-verify-wallet-address'
             response = requests.post(EXTERNAL_API_URL, headers=headers)
             print("result",response)
             if response.status_code == 200:
@@ -163,7 +163,7 @@ def fetch_user_info(request):
     return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=405)
 
 def proxy_walletmanager(request):
-   url = settings.CDN_URL
+   url = os.getenv('CDN_URL')
    response = requests.get(url)
    return HttpResponse(response.content, content_type="application/javascript")
 
@@ -235,6 +235,12 @@ def delete_cookie(request):
 
 def signin(request):
     return render(request, 'signin.html')
+
+def signup(request):
+    return redirect(os.getenv('IME_SIGN_UP'))
+
+def settings(request):
+    return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
 def employee_landing(request):
     user_id = request.session.get('user_id')

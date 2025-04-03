@@ -17,7 +17,7 @@
                   </a>
                </li>
                <li class="nav-item">
-                  <a class="nav-link {% if sidebar_active_tab == 'fine_tuning' %}active{% endif %}" href="#">
+                  <a class="nav-link {% if sidebar_active_tab == 'fine_tuning' %}active{% endif %}" href="{% url 'employee_landing' %}">
                      <div><img src="{% static 'assets/uploads/fine-tune.svg' %}" alt="" class="img-fluid me-2"> Fine-tuning</div>
                      <div><img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon"></div>
                   </a>
@@ -29,7 +29,7 @@
                   </a>
                </li>
                <li class="nav-item">
-                  <a class="nav-link {% if sidebar_active_tab == 'settings' %}active{% endif %}" href="#">
+                  <a class="nav-link {% if sidebar_active_tab == 'settings' %}active{% endif %}" href="{% url 'settings' %}">
                      <div><img src="{% static 'assets/uploads/settings.svg' %}" alt="" class="img-fluid me-2"> Settings</div>
                      <div><img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon"></div>
                   </a>
