@@ -87,13 +87,15 @@ pipeline {
 
     post {
         always {
-            script {
-                sh '''
-                sudo chmod -R 777 ${PROJECT_DIR} || true
-                sudo chown -R jenkins:www-data ${PROJECT_DIR} || true
-                sudo chmod -R 777 ${PROJECT_DIR}/storage || true
-                sudo chown -R jenkins:www-data ${PROJECT_DIR}/storage || true
-                '''
+            node {
+                script {
+                    sh '''
+                    sudo chmod -R 777 ${PROJECT_DIR} || true
+                    sudo chown -R jenkins:www-data ${PROJECT_DIR} || true
+                    sudo chmod -R 777 ${PROJECT_DIR}/storage || true
+                    sudo chown -R jenkins:www-data ${PROJECT_DIR}/storage || true
+                    '''
+                }
             }
             script {
                 def jobName = env.JOB_NAME
