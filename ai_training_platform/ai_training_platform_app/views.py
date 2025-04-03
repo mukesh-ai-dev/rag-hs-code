@@ -331,17 +331,23 @@ def fetch_recent_messages(request):
         user_id = request.session.get('user_id')
 
         recent_messages = []
+        yesterday_messages = []
+        last_week_messages = []
         if user_id:
             side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
             recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
         
         return JsonResponse({
-            'recent_messages': recent_messages
+            'recent_messages': recent_messages,
+            'yesterday_messages': yesterday_messages,
+            'last_week_messages': last_week_messages,
         })
     
 def create_new_chat(request):
     user_id = request.session.get('user_id')
+    user_name = request.session.get('name')
     request.session.flush()
     request.session['user_id'] = user_id
+    request.session['name'] = user_name
     request.session.save()
     return redirect('/')

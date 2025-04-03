@@ -181,6 +181,7 @@
             }
         });
 
+        isUserSendingMessage = false
         function sendQuery() {
             $.ajax({
                 url: "{% url 'query' id=id %}",
@@ -191,6 +192,7 @@
                     'csrfmiddlewaretoken': '{{ csrf_token }}'
                 },
             })
+            isUserSendingMessage = true
 
             document.getElementById("welcome_div").style.display = 'none';
             const userInput = document.getElementById("chat-input-text").value;
@@ -221,11 +223,15 @@
     <script>
         const csrf_token = "{{ csrf_token }}";
         $(document).ready(function() {
-            var socket = io("{{socket_io_server_url}}");
-            socket.on("model-query", function(data) {
-                var socket_data = data.response;
-                if (socket_data) {
-                    if(csrf_token == data.csrf_token) {
+            try {
+                var socket = io("{{socket_io_server_url}}");
+                socket.on('connect', function() {
+                    console.log('Connected to socket server');
+                });
+                console.log('isUserSendingMessage: ', isUserSendingMessage)
+                socket.on('connect_error', function(error) {
+                    if (isUserSendingMessage) {
+                        console.error('Socket connection failed:', error);
                         $("#loader").fadeOut();
                         const chatContainer = document.querySelector(".chat-container");
                         const chatIncoming = document.createElement("div");
@@ -233,16 +239,40 @@
                         chatIncoming.innerHTML = `
                             <div class='chat-content'>
                                 <div class='chat-details'>
-                                    <p>${socket_data.response}</p>
+                                    <p>Sorry for the inconvenience! It seems that the server is currently unavailable. Our team is working to resolve the issue, and we'll be back online shortly. Please try again later.</p>
                                 </div>
                                 <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
                             </div>
                         `;
                         chatContainer.appendChild(chatIncoming);
                         setTimeout(scrollToBottom, 100);
+                        isUserSendingMessage = false
                     }
-                }
-            });
+                });
+                socket.on("model-query", function(data) {
+                    var socket_data = data.response;
+                    if (socket_data) {
+                        if(csrf_token == data.csrf_token) {
+                            $("#loader").fadeOut();
+                            const chatContainer = document.querySelector(".chat-container");
+                            const chatIncoming = document.createElement("div");
+                            chatIncoming.classList.add("chat-incoming");
+                            chatIncoming.innerHTML = `
+                                <div class='chat-content'>
+                                    <div class='chat-details'>
+                                        <p>${socket_data.response}</p>
+                                    </div>
+                                    <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                                </div>
+                            `;
+                            chatContainer.appendChild(chatIncoming);
+                            setTimeout(scrollToBottom, 100);
+                        }
+                    }
+                });
+            } catch (error) {
+                console.log('inside catch block of socket')
+            }
         })
     </script>
     <script>
