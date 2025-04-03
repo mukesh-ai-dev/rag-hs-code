@@ -102,8 +102,8 @@
                     </div>
                 </div> -->
                 <div class="col col-md-12">
-                   
-                        <div class="card shadow-sm table_status_wrap mt-3">
+                    <div class="card shadow-sm table_status_wrap mt-3">
+                            {% if page_obj %}
                             <div class="table-container">
                             <table class="table table_status w-100 mb-0">
                                 <thead>
@@ -144,6 +144,18 @@
                                     <a class="ms-3 py-1" href="?page={{ page_obj.next_page_number }}&tab=all"><i class="fa fa-long-arrow-right" aria-hidden="true"></i></a>
                                 {% endif %}
                             </div>
+                            {% else %}
+                            <div class="no-data-wrap p-5">
+                                <div class="card-body">
+                                   <div class="d-flex justify-content-center mb-3">
+                                   <img alt="" class="light:hidden max-h-[170px]" src="{% static 'assets/uploads/11.svg' %}">
+                                   </div>
+                                   <div class="fw-semibold fs-5 text-center">
+                                     No Data Found.
+                                   </div>
+                                </div>
+                            </div>
+                            {% endif %}
                         </div>
                   
                 </div>
@@ -384,7 +396,7 @@
                     const status = document.getElementById(`latest-status-${data.document_id}`);
                     if(status){
                         status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
-                        status.className = data.response.toLowerCase() === 'rag created' ? "badge-success" : "badge-fail";
+                        status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
                     }
                 }
 
@@ -393,7 +405,7 @@
                     const status = document.getElementById(`all-status-${data.document_id}`);
                     if(status){
                         status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
-                        status.className = data.response.toLowerCase() === 'rag created' ? "badge-success" : "badge-fail";
+                        status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
                     }
                 }
             }
