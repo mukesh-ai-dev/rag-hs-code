@@ -17,6 +17,7 @@ pipeline {
                 }
             }
         }
+        
         stage('Fetch Latest Changes') {
             steps {
                 script {
@@ -26,7 +27,7 @@ pipeline {
                         
                         sh """
                             cd ${PROJECT_DIR}
-                            git remote add origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git || true
+                            git remote -v | grep origin || git remote add origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git
                             git remote set-url origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git
                             git fetch origin
                             git reset --hard origin/development
@@ -43,11 +44,11 @@ pipeline {
                     sh """
                         cd ${PROJECT_DIR}
                         for script in env.sh gunicorn.sh nginx.sh; do 
-                          if [ -f "./\$script" ]; then 
-                            echo "Running \$script..."
-                            bash ./\$script || { echo "\$script execution failed! Exiting."; exit 1; }
+                          if [ -f "./$script" ]; then 
+                            echo "Running $script..."
+                            bash ./$script || { echo "$script execution failed! Exiting."; exit 1; }
                           else 
-                            echo "\$script not found! Exiting."
+                            echo "$script not found! Exiting."
                             exit 1
                           fi
                         done
@@ -65,16 +66,19 @@ pipeline {
                 }
             }
         }
+        
         stage('SonarQube Analysis') {
             steps {
                 script {
                     def scannerHome = tool 'SonarQube Scanner'
                     withSonarQubeEnv('SonarQube Server') {
-                        sh(script: """
-                        ${scannerHome}/bin/sonar-scanner -Dsonar.projectKey=Ai-training-platform-dev-server \
-                        -Dsonar.sources=. -Dsonar.host.url=http://44.210.87.214:9000 -Dsonar.login=${SONARQUBE_TOKEN} 2>&1
-                        """)
-                        // SonarQube logs are not appended to currentBuild.description
+                        sh """
+                        ${scannerHome}/bin/sonar-scanner \
+                        -Dsonar.projectKey=Ai-training-platform-dev-server \
+                        -Dsonar.sources=. \
+                        -Dsonar.host.url=http://44.210.87.214:9000 \
+                        -Dsonar.login=${SONARQUBE_TOKEN}
+                        """
                     }
                 }
             }
@@ -97,10 +101,6 @@ pipeline {
                 def pipelineStatus = currentBuild.result ?: 'SUCCESS'
                 def bannerColor = pipelineStatus.toUpperCase() == 'SUCCESS' ? 'green' : 'red'
 
-                // Capture the final log output from currentBuild.description excluding SonarQube logs
-                def finalLog = currentBuild.description ?: "No logs available."
-
-                // Email body with styled log
                 def body = """
                     <html>
                         <body>
@@ -109,8 +109,7 @@ pipeline {
                                 <div style="background-color: ${bannerColor}; padding: 10px;">
                                     <h3 style="color: white;">Pipeline Status: ${pipelineStatus.toUpperCase()}</h3>
                                 </div>
-                                <p>Please find the build log details below:</p>
-                                <pre style="background-color: black; color: white; padding: 10px; border-radius: 5px; font-family: 'Courier New', Courier, monospace; font-size: 14px;">${finalLog}</pre>
+                                <p>Build completed successfully. Check logs in Jenkins.</p>
                             </div>
                         </body>
                     </html>
