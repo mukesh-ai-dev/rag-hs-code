@@ -3,7 +3,6 @@ pipeline {
 
     environment {
         PROJECT_DIR = "/var/www/html/Ai-training-platform"
-        SONARQUBE_TOKEN = credentials('sonarqube')
     }
 
     stages {
@@ -45,22 +44,6 @@ pipeline {
             }
         }
         
-        stage('SonarQube Analysis') {
-            steps {
-                script {
-                    def scannerHome = tool 'SonarQube Scanner'
-                    withSonarQubeEnv('SonarQube Server') {
-                        sh """
-                        ${scannerHome}/bin/sonar-scanner \
-                        -Dsonar.projectKey=Ai-training-platform-dev-server \
-                        -Dsonar.sources=. \
-                        -Dsonar.host.url=http://44.210.87.214:9000 \
-                        -Dsonar.login=${SONARQUBE_TOKEN}
-                        """
-                    }
-                }
-            }
-        }
     }
 
     post {
