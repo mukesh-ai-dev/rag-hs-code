@@ -28,7 +28,7 @@ pipeline {
                             git remote add origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git || true
                             git remote set-url origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git
                             git fetch origin
-                            git reset --hard origin/development
+                            git reset --hard origin/main
                         """
                     }
                 }
