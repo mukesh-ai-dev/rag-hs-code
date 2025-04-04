@@ -569,6 +569,9 @@ textarea::-webkit-scrollbar-thumb {
   background-color: #F5F5F5;
   border-right: 1px solid #B9B9B9;
   padding: 0;
+  width: 250px;
+  height: 100%;
+  position: absolute;
   }
   .secondary-sidebar .navbar-brand, .secondary-sidebar .menu_wrap{
     padding: 20px;
@@ -609,9 +612,14 @@ textarea::-webkit-scrollbar-thumb {
       filter: brightness(0) invert(1); /* Converts image to white */
       display: inline;
   }
+  .theme_btn:hover img{
+    filter: brightness(0) saturate(100%) invert(40%) sepia(64%) saturate(376%) hue-rotate(176deg) brightness(91%) contrast(89%);
+  }
   /* /secondry header */
 .secondary-main-wrapper{
   padding: 0;
+  height: max-content;
+  margin-left: 250px;
 }
 .secondary-main-wrapper header{
   border-bottom: 1px solid #B9B9B9;
@@ -763,5 +771,63 @@ color: #312F2F;
   cursor: pointer;
   display: block;
 }
-
 /* show more less */
+
+.dropdown-theme{
+  background: #fff;
+  color: #4485b7;
+  border-color: #4485b7;
+}
+.dropdown-theme:hover, .dropdown-theme:active, .dropdown-theme:focus{
+  background: #4485b7;
+  color: #fff;
+  border-color: #4485b7;
+}
+
+.select-theme{
+  width: 125px;
+}
+
+.chart-heading{
+  font-size: 16px;
+  margin-top: 15px;
+  font-weight: 700;
+}
+.chat-currency{
+  font-size: 30px;
+}
+.chat-currency span{
+  font-size: 16px;
+}
+.sale-list{
+  border-bottom: 1px solid #B8CCD7;
+}
+.sale-list li{
+ color: #4485b7;
+}
+.sale-list li span{
+  padding-left: 6rem !important;
+}
+.view-monthly{
+  color: #333;
+  text-decoration: none;
+}
+.view-monthly-wrap{
+  background-color: #F4F2F2;
+}
+.view-monthly-wrap p{
+  font-size: 15px;
+}
+.view-monthly-wrap .fa-exclamation-circle{
+  font-size: 20px;
+}
+.chat-sub-heading{
+  font-size: 14px;
+  padding-left: 1.5rem;
+}
+.chart-top-heading{
+  font-size: 14px;
+  border-bottom: 1px solid #B8CCD7;
+  margin-top: 3.2rem;
+  padding-bottom: 10px
+}

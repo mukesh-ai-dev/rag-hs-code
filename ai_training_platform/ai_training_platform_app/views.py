@@ -362,3 +362,7 @@ def create_new_chat(request):
     request.session['name'] = user_name
     request.session.save()
     return redirect('/')
+
+
+def usage(request):
+    return render(request, 'usage.html')

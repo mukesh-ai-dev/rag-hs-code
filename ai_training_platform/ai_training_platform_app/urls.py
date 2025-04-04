@@ -16,6 +16,7 @@ urlpatterns = [
     path('query/<uuid:id>/', views.query, name='query'),
     path('fetch_recent_messages/', views.fetch_recent_messages, name='fetch_recent_messages'),
     path('new-chat/', views.create_new_chat, name='create_new_chat'),
+    path("usage/", views.usage, name="usage"),
     path("signup/", views.signup, name="signup"),
     path("settings/", views.settings, name="settings"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
