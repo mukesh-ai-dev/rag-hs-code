@@ -35,14 +35,14 @@
                     <button class="btn  ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
                        <div class="d-flex user_wrapper">
                           <div class="text-start">
-                             <p id="username" class="f-14 mb-0">Ali Naik</p>
-                             <span class="font-12 text-color-cs" id="email">piseni3870@rykone.com</span>
+                             <p id="username" class="f-14 mb-0">{{request.session.name}}</p>
+                             <span class="font-12 text-color-cs" id="email">{{request.session.email}}</span>
                           </div>
                           <i class="fa fa-angle-down" aria-hidden="true"></i>
                        </div>
                     </button>
                     <ul class="dropdown-menu ms-4" aria-labelledby="dropdownMenuButton1">
-                       <li><button class="dropdown-item btn  font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout</button></li>
+                       <li><a href="{% url 'delete_session' %}" class="text-decoration-none"><button class="dropdown-item btn  font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout</button></a></li>
                     </ul>
                  </div>
               </div>

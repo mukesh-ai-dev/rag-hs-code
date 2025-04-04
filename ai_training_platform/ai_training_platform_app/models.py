@@ -1,13 +1,14 @@
+import os
 import uuid
 from django.db import models
 from django.contrib.auth.models import User  # Import Django's built-in User model
 
 class Document(models.Model):
-   
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(default=uuid.uuid4, editable=False)
-    document = models.FileField(upload_to='upload_documents/')
-    
+    document = models.FileField(upload_to=os.getenv("DOCUMENT_UPLOAD_PATH", "upload_document/"))
+    title = models.CharField(max_length=100, null=True, blank=True)
+    model_type = models.CharField(max_length=50, null=True, blank=True)
     STATUS_CHOICES = [
         ("pending", "Pending"),
         ("rejected", "Rejected"),
@@ -22,13 +23,13 @@ class Document(models.Model):
 
     def __str__(self):
         return f"Document {self.id} - {self.status}"
-
     class Meta:
         db_table = 'upload_documents'
 
 class ChatData(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(default=uuid.uuid4, editable=False)
+    session_id = models.CharField(max_length=255)
     chats = models.JSONField(default=list)
     timestamp = models.DateTimeField(auto_now_add=True)
     created_at = models.DateTimeField(auto_now_add=True)

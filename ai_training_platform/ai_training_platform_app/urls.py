@@ -5,6 +5,7 @@ from django.conf.urls.static import static
 
 urlpatterns = [
     path('', views.upload_documents, name='upload_documents'),
+    path('<uuid:id>/', views.get_session_chat, name='get_session_chat'),
     path('global_model_training/', views.global_model_training, name='global_model_training'),
     path("proxy/walletmanager.js", views.proxy_walletmanager, name="proxy_walletmanager"),
     path('fetch/user/', views.fetch_user_info, name="fetch_user_info"),
@@ -12,5 +13,10 @@ urlpatterns = [
     path("delete_cookie/", views.delete_cookie, name="delete_cookie"),
     path("signin/", views.signin, name="signin"),
     path("employee_landing/", views.employee_landing, name="employee_landing"),
-    path('query/', views.query, name='query'),
+    path('query/<uuid:id>/', views.query, name='query'),
+    path('fetch_recent_messages/', views.fetch_recent_messages, name='fetch_recent_messages'),
+    path('new-chat/', views.create_new_chat, name='create_new_chat'),
+    path("usage/", views.usage, name="usage"),
+    path("signup/", views.signup, name="signup"),
+    path("settings/", views.settings, name="settings"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework import status
-from .models import Document
+from .models import Document, ChatData
 from django.http import JsonResponse
 from .forms import DocumentUploadForm
 from django.shortcuts import render,redirect
@@ -17,42 +17,82 @@ import shutil
 from django.views.decorators.csrf import csrf_exempt
 import socketio
 from django.http import JsonResponse
+import datetime
+import uuid
+import hashlib
+import pytz
+from datetime import timedelta
+from django.utils import timezone
+from .utils import csrf_to_uuid, time_since
+from django.core.paginator import Paginator
 
+# Initialize the Socket.IO client
 socket_io_client = socketio.Client()
+
+# Connect to the external Socket.IO server
+socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
 try:
-    socket_io_client.connect('https://websocket.finloge.com')
+    socket_io_client.connect(socket_io_server_url)
 except Exception as e:
     pass
 
-#  Listening for incoming messages from the WebSocket server
-@socket_io_client.on('global_model_training')
-def handle_received_message(data):
-    print(" Received data from WebSocket:", data)
 
 def upload_documents(request):
 
     if request.method == 'GET':
+        session_id = request.COOKIES.get('sessionid', None)
         user_id = request.session.get('user_id')
-        return render(request, 'upload_document.html', {'user_id': user_id})
+        is_employee = request.session.get('is_employee')
+        user_name = request.session.get('name') or 'User'
+
+        if user_id:
+            chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id).last()
+            if chat_data:
+                chats = chat_data.chats
+            else:
+                chats = []
+        else:
+            chats = []
+        side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+        recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
+        return render(request, 'upload_document.html', {'user_id': user_id, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
+        
     
     if request.method == 'POST':
         directory_path = request.FILES.get("upload_document")
         user_id = request.session.get("user_id")
         
-        if not directory_path or not user_id:
-            return Response({"error": "Both 'directory_path' and 'user_id' are required"}, status=status.HTTP_400_BAD_REQUEST)
-        
-        document = Document.objects.create(
-            user_id=user_id,
-            document=directory_path.name,
-            status="pending"
-        )
+        if not directory_path:
+            return JsonResponse({"error": "No document uploaded"}, status=400)
 
-        socket_io_client.emit('global_model_training', {
-            'user_id': user_id,
-            'directory_path': document.document.url
-        })
-        return redirect('employee_landing')
+        if not user_id:
+            return render(request, 'signin.html')
+        
+        try:
+            model_type = request.POST.get("model_type")
+            title = request.POST.get("title")
+            document = Document.objects.create(
+                user_id=user_id,
+                document=directory_path,
+                title=title,
+                model_type=model_type,
+                status="Pending"
+            )
+            document_id = document.id
+            socket_io_client.emit('global_model_training', {
+                'user_id': user_id,
+                'model_type': model_type,
+                'document_id': str(document_id),
+                'directory_path': os.path.dirname(document.document.path)
+            })
+            return redirect('employee_landing')
+
+        except Document.DoesNotExist:
+            return JsonResponse({"error": "Document creation failed"}, status=400)
+        except Exception as e:
+            # Log the error for debugging purposes
+            print(f"Error in POST request: {e}")
+            return JsonResponse({"error": str(e)}, status=500)
 
 def global_model_training(request):
     if request.method == 'POST':
@@ -68,7 +108,7 @@ def global_model_training(request):
         #     document=directory_path,
         #     status="pending"
         # )
-        
+
         socket_io_client.emit('global_model_training', {
             'user_id': user_id,
             'directory_path': directory_path      # Sending document path
@@ -92,7 +132,7 @@ def fetch_user_info(request):
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer ' + token
             }
-            EXTERNAL_API_URL = settings.IAM_URL + '/api/ext-verify-wallet-address'
+            EXTERNAL_API_URL = os.getenv('IAM_URL') + '/api/ext-verify-wallet-address'
             response = requests.post(EXTERNAL_API_URL, headers=headers)
             print("result",response)
             if response.status_code == 200:
@@ -104,6 +144,7 @@ def fetch_user_info(request):
                     request.session['name'] = result['fullName']
                     request.session['user_id'] = result['id']
                     request.session['email'] = result['email']
+                    request.session['is_employee'] = result['is_employee']
                     # request.session['username'] = result['username']
                     request.session['token'] = token
                     request.session['services'] = result.get("services")
@@ -122,7 +163,7 @@ def fetch_user_info(request):
     return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=405)
 
 def proxy_walletmanager(request):
-   url = settings.CDN_URL
+   url = os.getenv('CDN_URL')
    response = requests.get(url)
    return HttpResponse(response.content, content_type="application/javascript")
 
@@ -144,6 +185,7 @@ def delete_session(request):
             if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
                 return JsonResponse({"status": "error", "message": "No wallet address found in session"}, status=400)
             else:
+                request.session.flush()
                 return redirect('/')
 
     except Exception as e:
@@ -194,30 +236,133 @@ def delete_cookie(request):
 def signin(request):
     return render(request, 'signin.html')
 
+def signup(request):
+    return redirect(os.getenv('IME_SIGN_UP'))
+
+def settings(request):
+    return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
 def employee_landing(request):
     user_id = request.session.get('user_id')
-    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('document', 'status')
-    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents})
+    is_employee = request.session.get('is_employee')
+    if not user_id:
+        return render(request, 'signin.html')
+    if not is_employee:
+        return redirect('upload_documents')
+    documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title', 'model_type')
+    paginator = Paginator(documents, 10)
+    page_number = request.GET.get('page')
+    active_tab = request.GET.get('tab')
 
-@csrf_exempt
-def query(request):
-    if request.method != 'POST':
-        return JsonResponse({"error": "Only POST method is allowed"}, status=405)
+    if active_tab is None:
+        active_tab = 'all'
 
-    try:
-        data = json.loads(request.body)
-        query_text = data.get('query_text')
-        user_id = data.get('user_id') # need to be replace with model id abc
+    page_obj = paginator.get_page(page_number)
 
-        model_type = data.get("model_type") #user
-        model_id = data.get("model_id") #model
+    completed_documents = documents.filter(status = 'Trained')
+    completed_paginator = Paginator(completed_documents, 10)
+    completed_page_obj = completed_paginator.get_page(page_number)
 
-        if not query_text or not user_id:
-            return JsonResponse({"error": "Both 'query_text' and 'user_id' are required"}, status=400)
+    failed_documents = documents.filter(status = 'Failed')
+    failed_paginator = Paginator(failed_documents, 10)
+    failed_page_obj = failed_paginator.get_page(page_number)
+    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab, 'sidebar_active_tab': 'fine_tuning'})
 
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'model_id': model_id})
+# @csrf_exempt
+def query(request, id=''):
+    if request.method == 'POST':
+        query_text = request.POST.get('query_text')
+        model_type = request.POST.get('model_type')
+        user_id = request.session.get('user_id')
+        csrf_token = request.POST.get('csrfmiddlewaretoken')
+        if not query_text:
+            return JsonResponse({"error": "'query_text' is required"}, status=400)
+        if user_id:
+            user_id=user_id
+            # model_type = "Employee"
+        else:
+            user_id = csrf_to_uuid(csrf_token)
+            # model_type = "User"
+        session_id = str(request.COOKIES.get('sessionid', None))
+        chat_data_count= ChatData.objects.filter(id=id).count()
+        if chat_data_count > 0:
+            chat_data, created = ChatData.objects.get_or_create(user_id=user_id, id=id)
+            chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
+            chat_data.save()
+        else:
+            chat_data, created = ChatData.objects.get_or_create(user_id=user_id, session_id=session_id)
+            chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
+            chat_data.save()
+        # user_id = user_id
+        # model_type = model_type
+
+        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id), 'csrf_token': csrf_token})
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
 
-    except Exception as e:
-        return JsonResponse({"error": str(e)}, status=500)
+# # Listen for a response
+@socket_io_client.on('model-query')
+def query_response(data):
+    user_id = data['user_id']
+    # session_id = data['session_id']
+    id = data['id']
+    # print('session_id: ', session_id)
+    # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
+    chat_data = ChatData.objects.get(user_id=user_id, id=id)
+    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+    chat_data.save()
+    return JsonResponse({"message": "got the response"}, status=200)
+
+@socket_io_client.on('global_model_training')
+def upload_document_response(data):
+    print('data: ', data)
+    response = data['response']
+    if str(response).lower() == 'rag created':
+        Document.objects.filter(id=data['document_id']).update(status='Trained')
+    else:
+        Document.objects.filter(id=data['document_id']).update(status='Failed')
+    return JsonResponse({"message": "got the response"}, status=200)
+
+def get_session_chat(request, id):
+    session_id = request.COOKIES.get('sessionid', None)
+    user_id = request.session.get('user_id')
+    if user_id:
+        chat_data = ChatData.objects.filter(id=id).last()
+        if chat_data:
+            chats = chat_data.chats
+        else:
+            chats = []
+    else:
+        chats = []
+    side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+    recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
+    return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': id})
+
+def fetch_recent_messages(request):
+    if request.method == 'GET':
+        user_id = request.session.get('user_id')
+
+        recent_messages = []
+        yesterday_messages = []
+        last_week_messages = []
+        if user_id:
+            side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+            recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
+        
+        return JsonResponse({
+            'recent_messages': recent_messages,
+            'yesterday_messages': yesterday_messages,
+            'last_week_messages': last_week_messages,
+        })
+    
+def create_new_chat(request):
+    user_id = request.session.get('user_id')
+    user_name = request.session.get('name')
+    request.session.flush()
+    request.session['user_id'] = user_id
+    request.session['name'] = user_name
+    request.session.save()
+    return redirect('/')
+
+
+def usage(request):
+    return render(request, 'usage.html')

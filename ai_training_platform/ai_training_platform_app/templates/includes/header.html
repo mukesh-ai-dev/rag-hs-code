@@ -2,8 +2,28 @@
 {% block content %}
 {% load static %}
 <header class="stickyHeader">
-    <div class="main-header d-flex justify-content-between align-items-center p-3">
-        <div class="header-title">AI Model</div>
+    <div class="main-header d-flex justify-content-between align-items-center p-3 pt-2">
+        <!-- <div class="header-title">AI Model</div> -->
+        <div class="dropdown">
+            <button class="btn ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="d-flex">
+                    <div class="text-start">
+                        <p id="username" class="f-14 mb-0" style="font-size: 32px; color: #1B31AD;">Octa AI</p>
+                    </div>
+                    {% if user_id %}
+                    <i class="fa fa-angle-down d-flex align-items-center ms-2" aria-hidden="true"></i>
+                    {% endif %}
+                </div>
+            </button>
+            {% if user_id %}
+                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                    <li><a class="dropdown-item model_type active" data-value="User">User</a></li>
+                    {% if is_employee %}
+                    <li><a class="dropdown-item model_type" data-value="Employee">Employee</a></li>
+                    {% endif %}
+                </ul>
+            {% endif %}
+        </div>
         {% if user_id %}
         <div class="user-name">
             <div class="btn-group profile_btn">
@@ -11,7 +31,7 @@
                     <em class="fa fa-user-o"></em>
                 </button>
                 <ul class="dropdown-menu shadow rounded">
-                  <li><a class="dropdown-item" href="#">Profile</a></li>
+                  <li><a class="dropdown-item" href="{% url 'employee_landing' %}">Profile</a></li>
                   <li><hr class="dropdown-divider"></li>
                   <li><a class="dropdown-item" href="{% url 'delete_session' %}">Sign Out</a></li>
                 </ul>
@@ -20,7 +40,7 @@
         {% else %}
         <div class="auth_btn">
             <a  class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3" href="{% url 'signin' %}" role="button">Sign In</a>
-            <!-- <a class="btn btn-primary signup shadow-sm hover-shadow px-3" href="#" role="button">Sign Up</a> -->
+            <a class="btn btn-primary signup shadow-sm hover-shadow px-3" href="{% url 'signup' %}" role="button">Sign Up</a>
         </div>
         {% endif %}
         

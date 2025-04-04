@@ -2,7 +2,7 @@
 {% load static %}
 
 <!-- Sidebar -->
-<div class="sidebar secondary-sidebar sticky-lg-top min-vh-100 custom-border-color pt-3">
+<div class="sidebar secondary-sidebar custom-border-color pt-3">
     <div class="row g-0">
        <div class="col-lg-12 col-12">
           <a class="navbar-brand m-0"><img src="{% static 'assets/uploads/right-text-logo.svg' %}" class="img-fluid logo"></a>
@@ -11,25 +11,25 @@
             <h3 class="sub-heading mb-3">MENU</h3>
             <ul class="nav flex-column siderbar-nav secondary-sidebar-nav">
                <li class="nav-item">
-                  <a class="nav-link active" aria-current="page" href="#">
-                     <div><img src="{% static 'assets/uploads/dashboard-icon.svg' %}" alt="" class="img-fluid me-2"> Dashboard</div>
+                  <a class="nav-link {% if sidebar_active_tab == 'dashboard' %}active{% endif %}" aria-current="page" href="{% url 'upload_documents' %}">
+                     <div><img src="{% static 'assets/uploads/dashboard-icon.svg' %}" alt="" class="img-fluid me-2"> Octa AI</div>
                      <div><img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon"></div>
                   </a>
                </li>
                <li class="nav-item">
-                  <a class="nav-link" href="#">
+                  <a class="nav-link {% if sidebar_active_tab == 'fine_tuning' %}active{% endif %}" href="{% url 'employee_landing' %}">
                      <div><img src="{% static 'assets/uploads/fine-tune.svg' %}" alt="" class="img-fluid me-2"> Fine-tuning</div>
                      <div><img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon"></div>
                   </a>
                </li>
                <li class="nav-item">
-                  <a class="nav-link" href="#">
+                  <a class="nav-link {% if sidebar_active_tab == 'usage' %}active{% endif %}" href="{% url 'usage' %}">
                      <div><img src="{% static 'assets/uploads/usage.svg' %}" alt="" class="img-fluid me-2"> Usage</div>
                      <div><img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon"></div>
                   </a>
                </li>
                <li class="nav-item">
-                  <a class="nav-link" href="#">
+                  <a class="nav-link {% if sidebar_active_tab == 'settings' %}active{% endif %}" href="{% url 'settings' %}">
                      <div><img src="{% static 'assets/uploads/settings.svg' %}" alt="" class="img-fluid me-2"> Settings</div>
                      <div><img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon"></div>
                   </a>
