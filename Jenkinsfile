@@ -1,39 +1,66 @@
 pipeline {
     agent any
+
+    environment {
+        PROJECT_DIR = "/var/www/html/Ai-training-platform"
+    }
+
     stages {
-        stage('Setup Python Virtual ENV') {
+        stage('Fix Initial Permissions') {
             steps {
                 script {
-                    def setupLog = sh(script: '''
-                    chmod u+x env.sh
-                    ./env.sh 2>&1
-                    ''', returnStdout: true).trim()
-                    echo setupLog
-                    currentBuild.description = (currentBuild.description ?: "") + "\n" + setupLog
+                    sh '''
+                    sudo chmod -R 777 ${PROJECT_DIR} || true
+                    sudo chown -R jenkins:www-data ${PROJECT_DIR} || true
+                    '''
                 }
             }
         }
-        stage('Gunicorn Setup') {
+        stage('Fetch Latest Changes') {
             steps {
                 script {
-                    def gunicornLog = sh(script: '''
-                    chmod u+x gunicorn.sh
-                    ./gunicorn.sh 2>&1
-                    ''', returnStdout: true).trim()
-                    echo gunicornLog
-                    currentBuild.description = currentBuild.description + "\n" + gunicornLog
+                    echo "Fetching latest changes from GitHub..."
+                    withCredentials([usernamePassword(credentialsId: 'git_credentials', 
+                        usernameVariable: 'GIT_USERNAME', passwordVariable: 'GIT_PASSWORD')]) {
+                        
+                        sh """
+                            cd ${PROJECT_DIR}
+                            git remote add origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git || true
+                            git remote set-url origin https://\${GIT_USERNAME}:\${GIT_PASSWORD}@github.com/finloge/Ai-training-platform.git
+                            git fetch origin
+                            git reset --hard origin/development
+                        """
+                    }
                 }
             }
         }
-        stage('NGINX Setup') {
+
+        stage('Run Deployment Scripts') {
             steps {
                 script {
-                    def nginxLog = sh(script: '''
-                    chmod u+x nginx.sh
-                    ./nginx.sh 2>&1
-                    ''', returnStdout: true).trim()
-                    echo nginxLog
-                    currentBuild.description = currentBuild.description + "\n" + nginxLog
+                    echo "Running deployment scripts..."
+                    sh """
+                        cd ${PROJECT_DIR}
+                        for script in env.sh gunicorn.sh nginx.sh; do 
+                          if [ -f "./\$script" ]; then 
+                            echo "Running \$script..."
+                            bash ./\$script || { echo "\$script execution failed! Exiting."; exit 1; }
+                          else 
+                            echo "\$script not found! Exiting."
+                            exit 1
+                          fi
+                        done
+                    """
+                }
+            }
+        }
+
+        stage('Restart Services') {
+            steps {
+                script {
+                    echo "Restarting Nginx and Supervisor..."
+                    sh "sudo systemctl restart nginx || echo 'Failed to restart Nginx'"
+                    sh "sudo systemctl restart supervisor || echo 'Failed to restart Supervisor'"
                 }
             }
         }
@@ -42,12 +69,20 @@ pipeline {
     post {
         always {
             script {
+                sh '''
+                sudo chmod -R 777 ${PROJECT_DIR} || true
+                sudo chown -R jenkins:www-data ${PROJECT_DIR} || true
+                sudo chmod -R 777 ${PROJECT_DIR}/storage || true
+                sudo chown -R jenkins:www-data ${PROJECT_DIR}/storage || true
+                '''
+            }
+            script {
                 def jobName = env.JOB_NAME
                 def buildNumber = env.BUILD_NUMBER
                 def pipelineStatus = currentBuild.result ?: 'SUCCESS'
                 def bannerColor = pipelineStatus.toUpperCase() == 'SUCCESS' ? 'green' : 'red'
 
-                // Capture the final log output from currentBuild.description
+                // Capture the final log output from currentBuild.description excluding SonarQube logs
                 def finalLog = currentBuild.description ?: "No logs available."
 
                 // Email body with styled log
@@ -69,12 +104,15 @@ pipeline {
                 emailext(
                     subject: "${jobName} - Build ${buildNumber} - ${pipelineStatus.toUpperCase()}",
                     body: body,
-                    to: 'soumyarout567@gmail.com,samarth@finloge.com',
+                    to: 'akshay@finloge.com',
                     from: 'soumyajit.rout@finloge.com',
                     replyTo: 'soumyajit.rout@finloge.com',
                     mimeType: 'text/html'
                 )
             }
+        }
+        failure {
+            echo "Pipeline execution failed!"
         }
     }
 }

@@ -6,11 +6,11 @@ After=network.target
 [Service]
 User=jenkins
 Group=www-data
-WorkingDirectory=/var/lib/jenkins/workspace/ai-training/ai_training_platform/
-ExecStart=/var/lib/jenkins/workspace/ai-training/ai_training_platform/venv/bin/gunicorn \
+WorkingDirectory=/var/www/html/Ai-training-platform/ai_training_platform/
+ExecStart=/var/www/html/Ai-training-platform/ai_training_platform/venv/bin/gunicorn \
           --access-logfile - \
           --workers 3 \
-          --bind unix:/var/lib/jenkins/workspace/ai-training/ai_training_platform/app.sock \
+          --bind unix:/var/www/html/Ai-training-platform/ai_training_platform/app.sock \
           ai_training_platform.wsgi:application
 
 [Install]
