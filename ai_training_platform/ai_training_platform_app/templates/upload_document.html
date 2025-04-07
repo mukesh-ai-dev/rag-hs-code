@@ -63,8 +63,7 @@
     <!-- /loader -->
     <!-- chat  -->
     <div class="assist-text" id="welcome_div">
-        <span>Hi {{user_name}},</span><br>
-        <span>How may I assist you today?</span>
+        <span>Hi {{user_name}},<br>How may I assist you today?</span>
     </div>
     <div class="chat-container" >
         {% for chat in chats %}
@@ -108,7 +107,7 @@
                 </span>
             </div>
             <div class="file d-flex align-items-center">
-                <label id="upload-btn" for="input-file">
+                <label id="upload-btn" for="input-file" class="px-3">
                     <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
                 </label>
                 <input id="input-file" type="file">

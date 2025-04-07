@@ -23,7 +23,8 @@ body {
 }
 .sidebar {
     width: 250px;
-    background-color:#1B31AD0A;
+    /* background-color:#1B31AD0A; */
+    background-color: #f6f7fc;
     padding: 20px;
     transition: width 0.3s ease;
     overflow: hidden;
@@ -107,8 +108,16 @@ body {
     color: #1B31AD;
     width: 80%;
     margin: auto;
-    padding-top: 100px;
-    margin-top: 12%;
+    /* padding-top: 100px;
+    margin-top: 12%; */
+    height: 100%;
+    display: flex;
+    align-items: end;
+    padding-bottom: 20px;
+}
+.primary-header{
+  font-size: 32px; 
+  color: #1B31AD;
 }
 /* .main-content.default .chat-container{
     display: none;
@@ -225,6 +234,11 @@ body {
     outline: 1px solid #56565633;
     border-radius: 25px;
     background: #fff;
+}
+@media (max-width: 576px) {
+  .typing-container .typing-content {
+    max-width: 90%;
+  }
 }
 .typing-container .typing-textarea {
     width: 100%;
@@ -527,6 +541,12 @@ textarea::-webkit-scrollbar-thumb {
   border-right: 1px solid #B9B9B9;
   height: 70vh;
 }
+@media (max-width: 576px) {
+  .leftsidetext{
+    border-right: 0;
+    height: 100%;
+  }
+}
 .wrapper_notfound{
   height: 44vh;
   margin-top: 10rem;
@@ -657,6 +677,13 @@ textarea::-webkit-scrollbar-thumb {
   border-radius: 10px; /* Adjust as needed */
   overflow: hidden; /* Ensures the table corners match the card */
 }
+
+@media (max-width: 576px) {
+  .list_table_wrap{
+    width: 49%;
+  }
+}
+
 .table_status {
   /* border-radius: 10px; Adds border radius */
   overflow: hidden; /* Prevents overflow from affecting the card */
@@ -830,4 +857,18 @@ color: #312F2F;
   border-bottom: 1px solid #B8CCD7;
   margin-top: 3.2rem;
   padding-bottom: 10px
+}
+.dropdown-menu .dropdown-item{
+ cursor: pointer;
+}
+.navbar-toggler{
+  border-color: #4485b7;
+  background-color: #4485b7;
+  padding: 2px 6px;
+}
+.navbar-toggler:focus{
+  box-shadow: none;
+}
+.navbar-toggler .navbar-toggler-icon{
+  filter: invert(1);
 }

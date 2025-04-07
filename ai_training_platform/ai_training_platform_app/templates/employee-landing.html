@@ -21,21 +21,21 @@
     }
     .table-container {
     width: 100%;
-    overflow-x: auto; /* Enable horizontal scroll */
+    overflow-x: auto; 
     }
 
     .table {
-        min-width: 800px; /* Set a minimum width for scrolling */
-        white-space: nowrap; /* Prevent content from wrapping */
+        min-width: 800px; 
+        white-space: nowrap; 
     }
 </style>
 
 <div class="pt-0 p-3 heading-section">
         <h3 class="sub-heading mb-3">Fine-tuning</h3>
-        <div class="d-flex justify-content-between ">
+        <div class="d-flex flex-wrap justify-content-between ">
             
         
-            <ul class="nav nav-pills employee-tabs" id="myTabs" role="tablist">
+            <ul class="nav nav-pills employee-tabs mt-2 mt-lg-0" id="myTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link {% if active_tab == 'all' %}active{% endif %}" id="all-tab" data-bs-toggle="tab" data-bs-target="#all" type="button" role="tab" aria-controls="all" aria-selected="{% if active_tab == 'all' %}true{% else %}false{% endif %}">All</button>
                 </li>
@@ -68,7 +68,7 @@
                             <button  class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop"> <i class="fa fa-plus" aria-hidden="true"></i> Create</button>
                         </div>
                     </div>
-                     <div class="card shadow-sm table_status_wrap mt-3">
+                     <div class="card shadow-sm table_status_wrap list_table_wrap mt-3">
                         <table class="table table_status  w-100">
                             <thead>
                                 <tr>
@@ -102,10 +102,12 @@
                     </div>
                 </div> -->
                 <div class="col col-md-12">
-                    <div class="card shadow-sm table_status_wrap mt-3">
+                    <div class="card shadow-sm table_status_wrap list_table_wrap mt-3">
                             {% if page_obj %}
+                 
                             <div class="table-container">
                             <table class="table table_status w-100 mb-0">
+                                 
                                 <thead>
                                     <tr>
                                         <th>Document</th>
@@ -118,7 +120,7 @@
                                     {% for document in page_obj %}
                                         <tr id="all-document-{{ document.id }}">
                                             {% with document.document|split:"/" as filename %}
-                                                <td>{{filename|last}}</td>
+                                            <td>{{filename|last}}</td>
                                             {% endwith %}
                                             <td class="text-center">{{document.model_type}}</td>
                                             <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
@@ -132,8 +134,9 @@
                                         </tr>
                                     {% endfor %}
                                 </tbody>
-                            </table>
-                            </div>
+                            </table> 
+                            </div>  
+                            
                             <div class="ai-pagination m-3 my-2 p-0 d-flex justify-content-end align-items-center">
                                 <span class="my-2 mx-0">Page {{page_obj.number}} of {{page_obj.paginator.num_pages}}</span>
                                 {% if page_obj.has_previous %}
@@ -163,8 +166,8 @@
         </div>
         <div class="tab-pane fade {% if active_tab == 'successful' %}show active{% endif %}" id="successful" role="tabpanel" aria-labelledby="successful-tab">
             <div class="d-flex flex-wrap">
-                <div class="col col-md-12 ps-3">
-                    <div class="card shadow-sm table_status_wrap mt-3">
+                <div class="col col-md-12 ps-md-3">
+                    <div class="card shadow-sm table_status_wrap list_table_wrap mt-3">
                         {% if completed_page_obj %}
                         <div class="table-container">
                             <table class="table table_status w-100 mb-0">
@@ -224,8 +227,8 @@
         </div>
         <div class="tab-pane fade {% if active_tab == 'failed' %} show active{% endif %}" id="failed" role="tabpanel" aria-labelledby="failed-tab">
             <div class="d-flex flex-wrap">
-                <div class="col col-md-12 ps-3">
-                    <div class="card shadow-sm table_status_wrap mt-3">
+                <div class="col col-md-12 ps-md-3">
+                    <div class="card shadow-sm table_status_wrap list_table_wrap mt-3">
                         {% if failed_page_obj %}
                         <div class="table-container">
                             <table class="table table_status w-100 mb-0">
