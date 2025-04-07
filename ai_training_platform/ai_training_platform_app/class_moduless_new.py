@@ -92,29 +92,43 @@ class CustomsDocumentProcessor:
             print(f"Error uploading documents for {self.rag_id}: {e}")
             return False
 
+    # def query(self, query_text: str) -> str:
+    #     try:
+    #         if self.documents_loaded:
+    #             enhanced_prompt = (
+    #                 "You are a customs document assistant. Always answer in a clear and concise "
+    #                 "POINT-WISE format. Highlight important information using **bold text**.\n\n"
+    #                 "Based ONLY on the uploaded documents, answer the following query:\n"
+    #                 f"{clean_text(query_text)}"
+    #             )
+
+    #             response = str(
+    #                 self.index.as_query_engine(
+    #                     vector_store_query_mode="hybrid",
+    #                     similarity_top_k=10,
+    #                     alpha=0.75,
+    #                     enable_bm25=True
+    #                 ).query(enhanced_prompt)
+    #             )
+
+    #             return response if response else "No relevant documents found."
+    #         return "No documents uploaded yet."
+    #     except Exception as e:
+    #         return f"Error processing query: {e}"
+
+
     def query(self, query_text: str) -> str:
         try:
             if self.documents_loaded:
-                enhanced_prompt = (
-                    "You are a customs document assistant. Always answer in a clear and concise "
-                    "POINT-WISE format. Highlight important information using **bold text**.\n\n"
-                    "Based ONLY on the uploaded documents, answer the following query:\n"
-                    f"{clean_text(query_text)}"
-                )
-
-                response = str(
-                    self.index.as_query_engine(
-                        vector_store_query_mode="hybrid",
-                        similarity_top_k=10,
-                        alpha=0.75,
-                        enable_bm25=True
-                    ).query(enhanced_prompt)
-                )
-
+                response = str(self.index.as_query_engine(vector_store_query_mode="hybrid",
+                similarity_top_k=10,
+                alpha=0.75,
+                enable_bm25=True).query(clean_text(query_text)))
                 return response if response else "No relevant documents found."
             return "No documents uploaded yet."
         except Exception as e:
-            return f"Error processing query: {e}"
+            return f" Error processing query: {e}"
+
 
 
     # def query(self, query_text: str) -> str:
