@@ -869,3 +869,6 @@ color: #312F2F;
 .navbar-toggler:focus{
   box-shadow: none;
 }
+.navbar-toggler .navbar-toggler-icon{
+  filter: invert(1);
+}
