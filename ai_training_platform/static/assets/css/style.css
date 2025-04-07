@@ -486,6 +486,9 @@ textarea::-webkit-scrollbar-thumb {
 .suggestion-box div:hover {
     background: #f8f9fa;
 }
+.empty-modal-promt{
+  cursor: no-drop !important;
+}
 #searchInput.form-control{
   padding: 1rem 1.1rem;
   border-top-left-radius: 25px;
@@ -503,6 +506,14 @@ textarea::-webkit-scrollbar-thumb {
 }
 #searchModal .modal-content{
   border-radius: 25px;
+}
+
+.modal-search-items a{
+  text-decoration: none;
+  color: #333;
+}
+.modal-search-items p{
+  margin-bottom: 0;
 }
 
 /* employee landing page */
