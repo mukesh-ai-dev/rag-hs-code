@@ -22,7 +22,7 @@
     <div class="d-flex main-wrapper">
 
         {% include 'includes/sidebar.html' %}
-        <div class="main-wrappper default">
+        <div id="main-wrappper" class="main-wrappper default">
             {% include 'includes/header.html' %}
 
             {% block content %}
@@ -55,14 +55,104 @@
 <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
 <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
 
-<script>
-    function toggleNav() {
-    const sidebar = document.querySelector(".sidebar");
-    const mainWrapper = document.querySelector(".wrap-main-page");
+<!-- <script>
+    if ($(window).width() > 991) {
+        // document.getElementById("sidebar").style.width = "0";
+        // document.getElementById("main-wrappper").style.width = "100%";
+        function openNav() {
+            document.getElementById("sidebar").style.width = "250px";
+            document.getElementById("sidebar").classList.remove("p-0");
+            document.getElementById("openNav").classList.add("d-none");
+        // document.getElementById("main").style.marginLeft = "260px";
+        // document.getElementById("searchbar").style.paddingLeft = "380px";
+        // document.getElementById("searchbar").style.paddingRight = "110px";
+        // // document.getElementById("navitem_footer").classList.add("position-fixed");
+        // document.getElementById("navbtn-group").classList.remove("d-lg-block");
+        // document.getElementById("navbtn-group").classList.add("d-lg-none");
+        
+        }
 
-    sidebar.classList.toggle("closed");
-    mainWrapper.classList.toggle("full-width");
+        function closeNav() {
+            document.getElementById("sidebar").style.width = "0";
+            document.getElementById("main-wrappper").style.width = "100%";
+            document.getElementById("main-wrappper").style.marginLeft= "0";
+            document.getElementById("sidebar").classList.add("p-0");
+            document.getElementById("openNav").classList.remove("d-none");
+            // document.getElementById("main").style.marginLeft= "0";
+            // document.getElementById("searchbar").style.paddingLeft = "260px";
+            // document.getElementById("searchbar").style.paddingRight = "245px";
+            // // document.getElementById("navitem_footer").classList.remove("position-fixed");
+            // document.getElementById("navbtn-group").classList.remove("d-lg-none");
+            // document.getElementById("navbtn-group").classList.add("d-lg-block");
+            
+        }
     }
+    else {
+        document.getElementById("openNav").classList.add("d-none");
+        function openNav() {
+            document.getElementById("sidebar").style.width = "250px";
+            document.getElementById("sidebar").classList.remove("p-0");
+            document.getElementById("openNav").classList.add("d-none");
+        }
+
+        function closeNav() {
+            document.getElementById("sidebar").style.width = "0";
+            document.getElementById("main-wrappper").style.width = "100%";
+            document.getElementById("main-wrappper").style.marginLeft= "0";
+            document.getElementById("sidebar").classList.add("p-0");
+            document.getElementById("openNav").classList.remove("d-none");
+        } 
+       
+       
+    }
+        
+</script> -->
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+    if (window.innerWidth < 991) {
+        document.getElementById("sidebar")?.style.setProperty("width", "0");
+        document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
+        document.getElementById("sidebar")?.classList.add("p-0");
+
+        window.openNav = function () {
+            document.getElementById("sidebar")?.style.setProperty("width", "100%");
+            document.getElementById("sidebar")?.style.setProperty("position", "absolute");
+            document.getElementById("sidebar")?.style.setProperty("z-index", "1");
+            document.getElementById("sidebar")?.style.setProperty("height", "100vh");
+            document.getElementById("sidebar")?.classList.remove("p-0");
+            document.getElementById("openNav")?.classList.add("d-none");
+
+        };
+
+        window.closeNav = function () {
+            document.getElementById("sidebar")?.style.setProperty("width", "0");
+            document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
+            document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
+            document.getElementById("sidebar")?.classList.add("p-0");
+            document.getElementById("openNav")?.classList.remove("d-none");
+
+        };
+
+    } else {
+        document.getElementById("openNav")?.classList.add("d-none");
+
+        window.openNav = function () {
+            document.getElementById("sidebar")?.style.setProperty("width", "297px");
+            document.getElementById("sidebar")?.classList.remove("p-0");
+            document.getElementById("openNav")?.classList.add("d-none");
+        };
+
+        window.closeNav = function () {
+            document.getElementById("sidebar")?.style.setProperty("width", "0");
+            document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
+            document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
+            document.getElementById("sidebar")?.classList.add("p-0");
+            document.getElementById("openNav")?.classList.remove("d-none");
+        };
+    }
+});
+
 </script>
 
 <!-- search bar -->
@@ -113,7 +203,7 @@
             let suggestionBox = $('#suggestionBox');
             
             if (query && filteredSuggestions.length) {
-                suggestionBox.html(filteredSuggestions.map(item => `<div>${item}</div>`).join('')).show();
+                suggestionBox.html(filteredSuggestions.map(item => `<div class='modal-search-items'>${item}</div>`).join('')).show();
             } else {
                 suggestionBox.hide();
             }
