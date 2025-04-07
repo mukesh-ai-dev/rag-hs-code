@@ -82,7 +82,7 @@
             <div class="chat-incoming">
                 <div class="chat-content gap-2">
                     <div class="chat-details">
-                        <p>{{chat.Message}}</p>
+                        <p>{{ chat.Message|safe }}</p>
                     </div>
                     <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
                 </div>
@@ -253,6 +253,8 @@
                     if (socket_data) {
                         if(csrf_token == data.csrf_token) {
                             $("#loader").fadeOut();
+                            console.log('socket_data: ', socket_data)
+                            console.log('socket data response: ', socket_data.response)
                             const chatContainer = document.querySelector(".chat-container");
                             const chatIncoming = document.createElement("div");
                             chatIncoming.classList.add("chat-incoming");

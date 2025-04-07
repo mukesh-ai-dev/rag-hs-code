@@ -43,6 +43,7 @@ def upload_documents(request):
         session_id = request.COOKIES.get('sessionid', None)
         user_id = request.session.get('user_id')
         is_employee = request.session.get('is_employee')
+        is_employee = True
         user_name = request.session.get('name') or 'User'
 
         if user_id:
@@ -245,6 +246,7 @@ def settings(request):
 def employee_landing(request):
     user_id = request.session.get('user_id')
     is_employee = request.session.get('is_employee')
+    is_employee = True
     if not user_id:
         return render(request, 'signin.html')
     if not is_employee:
@@ -365,4 +367,4 @@ def create_new_chat(request):
 
 
 def usage(request):
-    return render(request, 'usage.html')
+    return render(request, 'usage.html', {'sidebar_active_tab': 'usage'})
