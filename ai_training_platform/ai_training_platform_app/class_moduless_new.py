@@ -304,12 +304,7 @@ class CustomsDocumentProcessor:
                 return "No documents uploaded yet."
 
             # Clean the input query text
-            #cleaned_query = clean_text(query_text)
-            prompt = (
-                "**Note:** Please provide the answer in a clear, pointwise format using bullet points or numbered lists.\n\n"
-                f"Question: {clean_text(query_text)}"
-)
-
+            cleaned_query = clean_text(query_text)
             if memory_buffer:
                 # Use chat engine with conversation memory for contextual query
                 chat_engine = self.index.as_chat_engine(
@@ -317,18 +312,22 @@ class CustomsDocumentProcessor:
                     memory=memory_buffer,
                     chat_mode="condense_question"  # condense conversation + latest question for retrieval
                 )
-                response = chat_engine.chat(prompt)
+                response = chat_engine.chat(cleaned_query)
                 # Convert response to string if it's an object (ChatResponse)
                 answer_text = str(response) if response is not None else ""
             else:
                 # Single-turn query (no memory) using the query engine
                 query_engine = self.index.as_query_engine(
                     vector_store_query_mode="hybrid",
-                    similarity_top_k=10,
+                    similarity_top_k=5,
                     alpha=0.75,
                     enable_bm25=True
                 )
-                answer_text = str(query_engine.query(prompt))
+                answer_text = str(query_engine.query(cleaned_query))
             return answer_text if answer_text else "No relevant documents found."
         except Exception as e:
             return f"Error processing query: {e}"
+
+
+
+
