@@ -306,9 +306,10 @@ class CustomsDocumentProcessor:
             # Clean the input query text
             #cleaned_query = clean_text(query_text)
             prompt = (
-                "** note ** Give me answer in pointwise."
-                f"{clean_text(query_text)}"
-            )
+                "**Note:** Please provide the answer in a clear, pointwise format using bullet points or numbered lists.\n\n"
+                f"Question: {clean_text(query_text)}"
+)
+
             if memory_buffer:
                 # Use chat engine with conversation memory for contextual query
                 chat_engine = self.index.as_chat_engine(
