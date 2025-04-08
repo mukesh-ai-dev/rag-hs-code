@@ -38,7 +38,11 @@
                     <em class="fa fa-user-o"></em>
                 </button>
                 <ul class="dropdown-menu shadow rounded">
-                  <li><a class="dropdown-item" href="{% url 'employee_landing' %}">Profile</a></li>
+                    {% if is_employee %}
+                        <li><a class="dropdown-item" href="{% url 'employee_landing' %}">Profile</a></li>
+                    {% else %}
+                        <li><a class="dropdown-item" href="{% url 'employee_landing' %}">{{user_name}}<br/>{{user_email}}</a></li>
+                    {% endif %}
                   <li><hr class="dropdown-divider"></li>
                   <li><a class="dropdown-item" href="{% url 'delete_session' %}">Sign Out</a></li>
                 </ul>
