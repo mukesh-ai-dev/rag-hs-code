@@ -98,6 +98,7 @@ class CustomsDocumentProcessor:
             print(f"Error uploading documents for {self.rag_id}: {e}")
             return False
 
+
     def query(self, query_text: str, memory_buffer: ChatMemoryBuffer = None) -> str:
         """
         Query the knowledge base. If a memory buffer is provided, use it to maintain conversation context.
@@ -108,12 +109,7 @@ class CustomsDocumentProcessor:
                 return "No documents uploaded yet."
 
             # Clean the input query text
-            #cleaned_query = clean_text(query_text)
-            prompt = (
-                "**Note:** Please provide the answer in a clear, pointwise format using bullet points or numbered lists.\n\n"
-                f"Question: {clean_text(query_text)}"
-)
-
+            cleaned_query = clean_text(query_text)
             if memory_buffer:
                 # Use chat engine with conversation memory for contextual query
                 chat_engine = self.index.as_chat_engine(
@@ -121,18 +117,60 @@ class CustomsDocumentProcessor:
                     memory=memory_buffer,
                     chat_mode="condense_question"  # condense conversation + latest question for retrieval
                 )
-                response = chat_engine.chat(prompt)
+                response = chat_engine.chat(cleaned_query)
                 # Convert response to string if it's an object (ChatResponse)
                 answer_text = str(response) if response is not None else ""
             else:
                 # Single-turn query (no memory) using the query engine
                 query_engine = self.index.as_query_engine(
                     vector_store_query_mode="hybrid",
-                    similarity_top_k=10,
+                    similarity_top_k=5,
                     alpha=0.75,
                     enable_bm25=True
                 )
-                answer_text = str(query_engine.query(prompt))
+                answer_text = str(query_engine.query(cleaned_query))
             return answer_text if answer_text else "No relevant documents found."
         except Exception as e:
             return f"Error processing query: {e}"
+
+#     def query(self, query_text: str, memory_buffer: ChatMemoryBuffer = None) -> str:
+#         """
+#         Query the knowledge base. If a memory buffer is provided, use it to maintain conversation context.
+#         For follow-up queries, the last interactions in memory_buffer (up to its token limit) are included.
+#         """
+#         try:
+#             if not self.documents_loaded:
+#                 return "No documents uploaded yet."
+
+#             # Clean the input query text
+#             #cleaned_query = clean_text(query_text)
+#             prompt = (
+#                 "**Note:** Please provide the answer in a clear, pointwise format using bullet points or numbered lists.\n\n"
+#                 f"Question: {clean_text(query_text)}"
+# )
+
+#             if memory_buffer:
+#                 # Use chat engine with conversation memory for contextual query
+#                 chat_engine = self.index.as_chat_engine(
+#                     llm=Settings.llm,
+#                     memory=memory_buffer,
+#                     chat_mode="condense_question"  # condense conversation + latest question for retrieval
+#                 )
+#                 response = chat_engine.chat(prompt)
+#                 # Convert response to string if it's an object (ChatResponse)
+#                 answer_text = str(response) if response is not None else ""
+#             else:
+#                 # Single-turn query (no memory) using the query engine
+#                 query_engine = self.index.as_query_engine(
+#                     vector_store_query_mode="hybrid",
+#                     similarity_top_k=10,
+#                     alpha=0.75,
+#                     enable_bm25=True
+#                 )
+#                 answer_text = str(query_engine.query(prompt))
+#             return answer_text if answer_text else "No relevant documents found."
+#         except Exception as e:
+#             return f"Error processing query: {e}"
+
+
+
