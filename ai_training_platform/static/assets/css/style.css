@@ -430,6 +430,13 @@ textarea::-webkit-scrollbar-thumb {
   .user-name .profile_btn .dropdown-toggle::after{
    display: none;
   }
+  .profile_btn .dropdown-menu .fa{
+    color: rgb(86, 86, 86);
+  }
+  .user_mail{
+    font-size: 14px;
+    color: rgb(86, 86, 86);
+  }
   .signin, .signup{
     font-size: 16px;
     letter-spacing: 1px;
@@ -486,6 +493,9 @@ textarea::-webkit-scrollbar-thumb {
 .suggestion-box div:hover {
     background: #f8f9fa;
 }
+.empty-modal-promt{
+  cursor: no-drop !important;
+}
 #searchInput.form-control{
   padding: 1rem 1.1rem;
   border-top-left-radius: 25px;
@@ -503,6 +513,14 @@ textarea::-webkit-scrollbar-thumb {
 }
 #searchModal .modal-content{
   border-radius: 25px;
+}
+
+.modal-search-items a{
+  text-decoration: none;
+  color: #333;
+}
+.modal-search-items p{
+  margin-bottom: 0;
 }
 
 /* employee landing page */
@@ -860,6 +878,10 @@ color: #312F2F;
 }
 .dropdown-menu .dropdown-item{
  cursor: pointer;
+}
+.dropdown-item.active, .dropdown-item:active{
+  color: var(--bs-dropdown-link-hover-color);
+  background-color: var(--bs-dropdown-link-hover-bg) !important;
 }
 .navbar-toggler{
   border-color: #4485b7;
