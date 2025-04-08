@@ -108,7 +108,20 @@ class CustomsDocumentProcessor:
                 return "No documents uploaded yet."
 
             # Clean the input query text
-            cleaned_query = clean_text(query_text)
+            #cleaned_query = clean_text(query_text)
+            prompt = (
+                "You are a highly skilled <b>Customs Document Analysis Assistant</b>.\n\n"
+                "Your role is to carefully read and analyze the uploaded customs-related documents and provide accurate, concise, and well-structured responses in strict <b>HTML format</b>.\n\n"
+                "Please adhere to the following formatting guidelines:\n"
+                "- Begin the response with an <h2> Summary</h2> section.\n"
+                "- Use <h3> subheadings to organize key sections or topics.\n"
+                "- Present multiple items using <ul> and <li> bullet lists.\n"
+                "- Emphasize <b>important terms, figures, or insights</b> using bold tags.\n"
+                "- Structure the entire response using proper HTML tags only.\n"
+                "- <b>Do not speculate</b>—base your response strictly on the contents of the uploaded documents.\n\n"
+                "Now, based solely on the uploaded documents, provide a detailed answer to the following query in valid HTML format:\n\n"
+                f"{clean_text(query_text)}"
+            )
             if memory_buffer:
                 # Use chat engine with conversation memory for contextual query
                 chat_engine = self.index.as_chat_engine(
@@ -116,7 +129,7 @@ class CustomsDocumentProcessor:
                     memory=memory_buffer,
                     chat_mode="condense_question"  # condense conversation + latest question for retrieval
                 )
-                response = chat_engine.chat(cleaned_query)
+                response = chat_engine.chat(prompt)
                 # Convert response to string if it's an object (ChatResponse)
                 answer_text = str(response) if response is not None else ""
             else:
@@ -127,7 +140,7 @@ class CustomsDocumentProcessor:
                     alpha=0.75,
                     enable_bm25=True
                 )
-                answer_text = str(query_engine.query(cleaned_query))
+                answer_text = str(query_engine.query(prompt))
             return answer_text if answer_text else "No relevant documents found."
         except Exception as e:
             return f"Error processing query: {e}"
