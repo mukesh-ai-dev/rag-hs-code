@@ -246,7 +246,6 @@ def settings(request):
 def employee_landing(request):
     user_id = request.session.get('user_id')
     is_employee = request.session.get('is_employee')
-    is_employee = True
     if not user_id:
         return render(request, 'signin.html')
     if not is_employee:
