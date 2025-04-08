@@ -43,6 +43,7 @@ def upload_documents(request):
         session_id = request.COOKIES.get('sessionid', None)
         user_id = request.session.get('user_id')
         is_employee = request.session.get('is_employee')
+        user_email = request.session.get('email')
         is_employee = True
         user_name = request.session.get('name') or 'User'
 
@@ -56,7 +57,7 @@ def upload_documents(request):
             chats = []
         side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        return render(request, 'upload_document.html', {'user_id': user_id, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
+        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
         
     
     if request.method == 'POST':
@@ -246,6 +247,7 @@ def settings(request):
 def employee_landing(request):
     user_id = request.session.get('user_id')
     is_employee = request.session.get('is_employee')
+    is_employee = True
     if not user_id:
         return render(request, 'signin.html')
     if not is_employee:
@@ -358,9 +360,11 @@ def fetch_recent_messages(request):
 def create_new_chat(request):
     user_id = request.session.get('user_id')
     user_name = request.session.get('name')
+    user_email = request.session.get('email')
     request.session.flush()
     request.session['user_id'] = user_id
     request.session['name'] = user_name
+    request.session['email'] = user_email
     request.session.save()
     return redirect('/')
 

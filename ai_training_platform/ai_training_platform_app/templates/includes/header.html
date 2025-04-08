@@ -38,21 +38,21 @@
                     <em class="fa fa-user-o"></em>
                 </button>
                 <ul class="dropdown-menu shadow rounded">
-                  {% if user_id %} 
+                  {% if is_employee %} 
+                    <li><a class="dropdown-item" href="{% url 'employee_landing' %}"><i class="fa fa-address-book-o pe-2" aria-hidden="true"></i>Profile</a></li>
+                  {% else %}
                     <li>
-                        <a class="dropdown-item" href="#">
+                        <a class="dropdown-item" href="">
                             <div class="d-flex align-items-center user_mail_wrap">
                                 <div>
                                     <i class="fa fa-user-circle-o pe-2" aria-hidden="true"></i>
                                 </div>
                                 <div>
-                                    Ali naik <br><span class="user_mail">ali@finloge.com</span>
+                                    {{user_name}} <br><span class="user_mail">{{user_email}}</span>
                                 </div>
                             </div>
                         </a>
                     </li>
-                  {% else %}
-                   <li><a class="dropdown-item" href="{% url 'employee_landing' %}"><i class="fa fa-address-book-o pe-2" aria-hidden="true"></i>Profile</a></li>
                   {% endif %}
                   <li><hr class="dropdown-divider"></li>
                   <li><a class="dropdown-item" href="{% url 'delete_session' %}"><i class="fa fa-sign-out pe-2" aria-hidden="true"></i>Sign Out</a></li>

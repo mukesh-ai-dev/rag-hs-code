@@ -4,49 +4,42 @@
      
          
     <style>
-        /* Loader container */
-        .dot-loader {
+        .loader-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
             display: flex;
-            position: fixed;
-            top: 65%;
-            left: 25%;
-            gap: 8px;
-            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            padding-left: 10%;
         }
 
-        /* Dot styles */
-        .dot {
-            width: 12px;
-            height: 12px;
+        .circle {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid #3498db;
             border-radius: 50%;
-            background-color: black;
-            animation: dot-size 1.5s infinite ease-in-out;
+            border-top: 5px solid transparent;
+            animation: rotate 1s linear infinite;
         }
 
-        /* Staggered animation delay for each dot */
-        .dot:nth-child(1) {
-            animation-delay: 0s;
+        .logo {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            z-index: 10;
         }
 
-        .dot:nth-child(2) {
-            animation-delay: 0.3s;
+        /* Animation for the rotating circle */
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
         }
-
-        .dot:nth-child(3) {
-            animation-delay: 0.6s;
-        }
-
-        /* Fade animation */
-        @keyframes dot-size {
-        0%, 100% {
-            width: 12px;
-            height: 12px;
-        }
-        50% {
-            width: 18px;
-            height: 18px;
-        }
-    }
     </style>
     <main class="stickyContent" id="chat1-content">
     <!-- landing page text  -->
@@ -92,11 +85,15 @@
     </div>
      <!-- /chat  -->
     </main>
-    <div id="loader" class="dot-loader" style="display: none;">
+    <!-- <div id="loader" class="dot-loader" style="display: none;">
         <div class="dot"></div>
+    </div> -->
+    <div id="main_loader" class="loader-container" style="position: relative; display: none;">
+        <div class="circle"></div>
+        <img class="logo" src="{% static 'assets/media/images/theme-icon.svg' %}" alt="Logo">
     </div>
 
-    <footer class="stickyFooter"  style="position: relative;">
+    <footer class="stickyFooter"  style="position: relative; margin-top: 50px;">
     <div class="typing-container">
         <div class="typing-content">
             <div class="typing-textarea">
@@ -214,8 +211,8 @@
                     chatContainer.scrollTop = chatContainer.scrollHeight;
                 }
             }
-            scrollToBottom();
-            $("#loader").fadeIn();
+            setTimeout(scrollToBottom, 100);
+            $("#main_loader").fadeIn();
         }
     </script>
 
@@ -231,7 +228,7 @@
                 socket.on('connect_error', function(error) {
                     if (isUserSendingMessage) {
                         console.error('Socket connection failed:', error);
-                        $("#loader").fadeOut();
+                        $("#main_loader").fadeOut();
                         const chatContainer = document.querySelector(".chat-container");
                         const chatIncoming = document.createElement("div");
                         chatIncoming.classList.add("chat-incoming");
@@ -252,16 +249,17 @@
                     var socket_data = data.response;
                     if (socket_data) {
                         if(csrf_token == data.csrf_token) {
-                            $("#loader").fadeOut();
+                            $("#main_loader").fadeOut();
                             console.log('socket_data: ', socket_data)
                             console.log('socket data response: ', socket_data.response)
                             const chatContainer = document.querySelector(".chat-container");
                             const chatIncoming = document.createElement("div");
                             chatIncoming.classList.add("chat-incoming");
+                            const formattedResponse = socket_data.response.replace(/<\/p>/g, '</p><br/>');
                             chatIncoming.innerHTML = `
                                 <div class='chat-content'>
                                     <div class='chat-details'>
-                                        <p>${socket_data.response}</p>
+                                        <p>${formattedResponse}</p>
                                     </div>
                                     <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
                                 </div>
