@@ -215,7 +215,7 @@ body {
     bottom: 10%;
 } */
 .chat-container .material-symbols-rounded{
-    font-size: 16px;
+    font-size: 18px;
     color:grey;
     cursor: pointer;
 }
@@ -1180,6 +1180,18 @@ cursor: pointer;
     .sign-up-active .overlay-left {
       display: block;
     }
+}
+
+.talisman-btn{
+  font-size: 16px;
+  font-weight: 600;
+  background: #11224A;
+  border: 0px;
+  padding: 1rem 4rem;
+  letter-spacing: 1px;
+  color: #fff;
+  border-radius: 8px;
+  line-height: 22px;
 }
 
 /* ======= /Register and login ============= */
