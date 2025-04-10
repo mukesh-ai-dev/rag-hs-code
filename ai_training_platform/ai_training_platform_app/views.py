@@ -236,10 +236,41 @@ def delete_cookie(request):
 
 
 def signin(request):
-    return render(request, 'signin.html')
+    return render(request, 'new-signin.html')
 
 def signup(request):
-    return redirect(os.getenv('IME_SIGN_UP'))
+    if request.method == 'POST':
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
+        }
+
+        data = {
+            'first_name': request.POST.get('firstName'),
+            'last_name': request.POST.get('lastName'),
+            'email': request.POST.get('email'),
+            'password': request.POST.get('password'),
+            'confirm_password': request.POST.get('confirm_password'),
+            'contact_number': request.POST.get('contactNo'),
+            'country_flag': request.POST.get('countryCode'),
+            'service_name': 'OctaAI'
+        }
+
+        try:
+            REGISTER_API_URL = os.getenv('IAM_URL') + '/api/register/'
+            response = requests.post(REGISTER_API_URL, json=data, headers=headers)
+            result = response.json()
+            
+            if response.status_code == 201:
+                # return render(request, 'new-signin.html', {'sign_up': False})
+                return JsonResponse({'message': 'Registration successful'}, status=201)
+            
+            result = response.json()
+            error_message = result.get('email', ['Registration failed.'])[0]
+            return JsonResponse({'error': error_message}, status=400)
+        except Exception as exception:
+            print('got error while calling IAM register API: ', exception)
+    return render(request, 'new-signin.html', {'sign_up': True})
 
 def settings(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
@@ -310,9 +341,12 @@ def query_response(data):
     id = data['id']
     # print('session_id: ', session_id)
     # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
-    chat_data = ChatData.objects.get(user_id=user_id, id=id)
-    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
-    chat_data.save()
+    try:
+        chat_data = ChatData.objects.get(user_id=user_id, id=id)
+        chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+        chat_data.save()
+    except:
+        chat_data = []
     return JsonResponse({"message": "got the response"}, status=200)
 
 @socket_io_client.on('global_model_training')
