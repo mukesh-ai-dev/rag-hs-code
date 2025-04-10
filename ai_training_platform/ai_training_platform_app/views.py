@@ -272,6 +272,9 @@ def signup(request):
             print('got error while calling IAM register API: ', exception)
     return render(request, 'new-signin.html', {'sign_up': True})
 
+def signupsteps(request):
+    return render(request, 'signup-steps.html')
+
 def settings(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
