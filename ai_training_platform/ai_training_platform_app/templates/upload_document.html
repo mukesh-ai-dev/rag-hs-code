@@ -276,7 +276,7 @@
     </script>
     <script>
         function copyResponse(element) {
-            const chatDetails = element.closest('.chat-content').querySelector('.chat-details p');
+            const chatDetails = element.closest('.chat-content').querySelector('.chat-details');
             const textToCopy = chatDetails.innerText;
 
             navigator.clipboard.writeText(textToCopy).then(() => {

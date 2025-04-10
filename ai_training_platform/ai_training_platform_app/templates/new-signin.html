@@ -22,6 +22,13 @@
                 background-repeat: no-repeat;
                 background-position: center;
             }
+
+            .error-message {
+                width: 100% !important;
+                margin-top: .25rem !important;
+                font-size: .875em !important;
+                color: #dc3545 !important;
+            }
         </style>
 </head>
 <body>
@@ -61,10 +68,11 @@
     </div> -->
 
     <div class="auth_main d-flex justify-content-center align-items-center">
-        <div class="login-container" id="login-container">
+        <div class="login-container {% if sign_up == True %} right-panel-active {% endif %}" id="login-container">
             <div class="form_container sign-up-container col-12 col-md-6">
-                <form id="signup-form" class="row g-3 form_field needs-validation" method="post" action=""
+                <form id="signup-form" class="row g-3 form_field needs-validation" method="post" action="{% url 'signup' %}"
                 novalidate>
+                {% csrf_token %}
                 <div class="auth_header">
                     <h2 class="mt-4 mb-2 mb-xxl-4 fs-3">Sign Up</h2>
                     <p class="already_signin">
@@ -77,19 +85,20 @@
                 <div class="col-md-6">
                     <label for="firstName" class="form-label">First Name</label>
                     <input type="text" pattern="[A-Za-z\s]+" class="form-control is-invalid"
-                    id="firstName" name="first-name" placeholder="Ex:- John" value="" required>
+                    id="firstName" name="firstName" placeholder="Ex:- John" value="" required>
                 </div>
                 <div class="col-md-6">
                     <label for="lastName" class="form-label">Last Name</label>
                     <input type="text" pattern="[A-Za-z\s]+" class="form-control "
-                    id="lastName" name="last-name" placeholder="Ex:- Wright" value="" required>
+                    id="lastName" name="lastName" placeholder="Ex:- Wright" value="" required>
                 </div>
                 <div class="col-12">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control " id="email" name="email"
+                    <input type="email" class="form-control {% if email and error %}is-invalid{% endif %}" id="email" name="email"
                     placeholder="example@email.com" required>
-                    <div class="invalid-feedback"> errors.email </div>
+                    <!-- <div class="invalid-feedback"> {% if error %}{{ error }}{% else %}Please enter a valid email.{% endif %} </div> -->
                     <div class="valid-feedback">Looks good!</div>
+                    <label id="emailError" class="error error-message" for="email" style="display: none;"></label>
                 </div>
                 <div class="col-12">
                     <label for="password" class="form-label">Password</label>
@@ -118,6 +127,8 @@
                         <input type="tel" id="country-code" name="country-code"
                         class="form-control label-field bg-transparent no-border" placeholder="+xxx">
                     </span> -->
+                    <input type="tel" id="country-code" name="countryCode"
+                        class="form-control label-field bg-transparent no-border" placeholder="+xxx">
                     <input type="tel" id="contactNo" name="contactNo" class="form-control contact-input" placeholder="xxxxxxxxxx"
                         required>
                     </div>
@@ -131,8 +142,9 @@
                 </div>
                 </form>
             </div>
-            <div class="form_container sign-in-container col-12 col-md-6">
-                <form id="loginForm" method="put" class="row g-3 form_field">
+            <div class="form_container sign-in-container col-12 col-md-6 mt-4">
+                <!-- <form id="loginForm" method="put" class="row g-3 form_field"> -->
+                    
                     <div class="auth_header text-center">
                         <h2 class="mt-4 mb-3 primary-text">Sign In</h2>
                         <p class="align-middle already_signin primary-text">
@@ -164,13 +176,13 @@
    
                        <input type="hidden" name="next" value="" />
                          <p id="error-message" class="text-danger d-none"></p>    
-                       <div class="forgot_password d-flex justify-content-center">
+                       <div class="forgot_password d-flex justify-content-center mt-3">
                            <a href="" class="p-0 primary-text text-decoration-none">Forgot Password?</a>
                     </div>
                     <!-- <div class="d-flex justify-content-center">
                     <button id="signupButton" class="btn-primary border-0 signupButton text-white fs-6 my-3" type="submit">Login</button>
                     </div> -->
-                </form>
+                <!-- </form> -->
             </div>
             <div class="overlay-container">
                 <div class="overlay-login">
@@ -211,6 +223,45 @@
         </div>
     </div>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const signupForm = document.getElementById('signup-form');
+        
+            signupForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+        
+                const emailErrorLabel = document.getElementById('emailError');
+                emailErrorLabel.style.display = 'none';
+                emailErrorLabel.textContent = '';
+                const formData = new FormData(signupForm);
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+        
+                const response = await fetch("{% url 'signup' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: formData
+                });
+        
+                const result = await response.json();
+                if (response.status === 201) {
+                    console.log('insinde if 201')
+                    // Show success message
+                    // document.getElementById('signupMessage').style.display = 'block';
+                    alert('User Registration successful')
+                    window.location.href = '/signin/';
+                } else {
+                    // Display the error on the form
+                    if (result.error) {
+                        emailErrorLabel.textContent = result.error;
+                        emailErrorLabel.style.display = 'block';
+                    }
+                }
+            });
+        });
+        </script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
