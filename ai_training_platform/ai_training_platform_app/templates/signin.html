@@ -1,22 +1,54 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+    <!-- <head>
         <meta charset="UTF-8">
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
         <title>Octa AI</title>
         <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
-        <!-- General CSS Files -->
+        
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         
-        <!-- Template CSS -->
-        <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+        
         <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
         <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1.0.1">
         <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
         <style>
+            .main_wrapper{
+                background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
+                background-repeat: no-repeat;
+                background-position: center;
+            }
+
+            .error-message {
+                width: 100% !important;
+                margin-top: .25rem !important;
+                font-size: .875em !important;
+                color: #dc3545 !important;
+            }
+        </style>
+</head> -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+    <title>Octa AI</title>
+    <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+    <!-- General CSS Files -->
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Template CSS -->
+    <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=0.0.1">
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+     <style>
             .main_wrapper{
                 background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
                 background-repeat: no-repeat;
