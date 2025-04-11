@@ -7,3 +7,9 @@ psycopg2
 requests
 graphene-django
 django-graphql-jwt
+llama-index-embeddings-huggingface
+llama-index-llms-ollama
+llama-index-vector-stores-qdrant
+llama_index.embeddings.ollama
+fastembed
+websocket-client

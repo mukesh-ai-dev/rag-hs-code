@@ -23,7 +23,8 @@ body {
 }
 .sidebar {
     width: 250px;
-    background-color:#1B31AD0A;
+    /* background-color:#1B31AD0A; */
+    background-color: #f6f7fc;
     padding: 20px;
     transition: width 0.3s ease;
     overflow: hidden;
@@ -107,7 +108,16 @@ body {
     color: #1B31AD;
     width: 80%;
     margin: auto;
-    padding-top: 100px;
+    /* padding-top: 100px;
+    margin-top: 12%; */
+    height: 100%;
+    display: flex;
+    align-items: end;
+    padding-bottom: 20px;
+}
+.primary-header{
+  font-size: 32px; 
+  color: #1B31AD;
 }
 /* .main-content.default .chat-container{
     display: none;
@@ -224,6 +234,11 @@ body {
     outline: 1px solid #56565633;
     border-radius: 25px;
     background: #fff;
+}
+@media (max-width: 576px) {
+  .typing-container .typing-content {
+    max-width: 90%;
+  }
 }
 .typing-container .typing-textarea {
     width: 100%;
@@ -471,6 +486,9 @@ textarea::-webkit-scrollbar-thumb {
 .suggestion-box div:hover {
     background: #f8f9fa;
 }
+.empty-modal-promt{
+  cursor: no-drop !important;
+}
 #searchInput.form-control{
   padding: 1rem 1.1rem;
   border-top-left-radius: 25px;
@@ -488,6 +506,14 @@ textarea::-webkit-scrollbar-thumb {
 }
 #searchModal .modal-content{
   border-radius: 25px;
+}
+
+.modal-search-items a{
+  text-decoration: none;
+  color: #333;
+}
+.modal-search-items p{
+  margin-bottom: 0;
 }
 
 /* employee landing page */
@@ -525,6 +551,12 @@ textarea::-webkit-scrollbar-thumb {
 .leftsidetext{
   border-right: 1px solid #B9B9B9;
   height: 70vh;
+}
+@media (max-width: 576px) {
+  .leftsidetext{
+    border-right: 0;
+    height: 100%;
+  }
 }
 .wrapper_notfound{
   height: 44vh;
@@ -568,6 +600,9 @@ textarea::-webkit-scrollbar-thumb {
   background-color: #F5F5F5;
   border-right: 1px solid #B9B9B9;
   padding: 0;
+  width: 250px;
+  height: 100%;
+  position: absolute;
   }
   .secondary-sidebar .navbar-brand, .secondary-sidebar .menu_wrap{
     padding: 20px;
@@ -608,9 +643,14 @@ textarea::-webkit-scrollbar-thumb {
       filter: brightness(0) invert(1); /* Converts image to white */
       display: inline;
   }
+  .theme_btn:hover img{
+    filter: brightness(0) saturate(100%) invert(40%) sepia(64%) saturate(376%) hue-rotate(176deg) brightness(91%) contrast(89%);
+  }
   /* /secondry header */
 .secondary-main-wrapper{
   padding: 0;
+  height: max-content;
+  margin-left: 250px;
 }
 .secondary-main-wrapper header{
   border-bottom: 1px solid #B9B9B9;
@@ -648,6 +688,13 @@ textarea::-webkit-scrollbar-thumb {
   border-radius: 10px; /* Adjust as needed */
   overflow: hidden; /* Ensures the table corners match the card */
 }
+
+@media (max-width: 576px) {
+  .list_table_wrap{
+    width: 49%;
+  }
+}
+
 .table_status {
   /* border-radius: 10px; Adds border radius */
   overflow: hidden; /* Prevents overflow from affecting the card */
@@ -762,5 +809,77 @@ color: #312F2F;
   cursor: pointer;
   display: block;
 }
-
 /* show more less */
+
+.dropdown-theme{
+  background: #fff;
+  color: #4485b7;
+  border-color: #4485b7;
+}
+.dropdown-theme:hover, .dropdown-theme:active, .dropdown-theme:focus{
+  background: #4485b7;
+  color: #fff;
+  border-color: #4485b7;
+}
+
+.select-theme{
+  width: 125px;
+}
+
+.chart-heading{
+  font-size: 16px;
+  margin-top: 15px;
+  font-weight: 700;
+}
+.chat-currency{
+  font-size: 30px;
+}
+.chat-currency span{
+  font-size: 16px;
+}
+.sale-list{
+  border-bottom: 1px solid #B8CCD7;
+}
+.sale-list li{
+ color: #4485b7;
+}
+.sale-list li span{
+  padding-left: 6rem !important;
+}
+.view-monthly{
+  color: #333;
+  text-decoration: none;
+}
+.view-monthly-wrap{
+  background-color: #F4F2F2;
+}
+.view-monthly-wrap p{
+  font-size: 15px;
+}
+.view-monthly-wrap .fa-exclamation-circle{
+  font-size: 20px;
+}
+.chat-sub-heading{
+  font-size: 14px;
+  padding-left: 1.5rem;
+}
+.chart-top-heading{
+  font-size: 14px;
+  border-bottom: 1px solid #B8CCD7;
+  margin-top: 3.2rem;
+  padding-bottom: 10px
+}
+.dropdown-menu .dropdown-item{
+ cursor: pointer;
+}
+.navbar-toggler{
+  border-color: #4485b7;
+  background-color: #4485b7;
+  padding: 2px 6px;
+}
+.navbar-toggler:focus{
+  box-shadow: none;
+}
+.navbar-toggler .navbar-toggler-icon{
+  filter: invert(1);
+}

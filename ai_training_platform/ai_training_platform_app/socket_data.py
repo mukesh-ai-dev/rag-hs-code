@@ -1,0 +1,161 @@
+############################web socket for making RAG system based on user and employee
+import os
+import glob
+import shutil
+from class_moduless_new import CustomsDocumentProcessor
+import socketio
+import json
+from flask import Flask, request, jsonify
+def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    rags = {}
+    rag_dirs = glob.glob(f"{storage_dir}/*")
+    for rag_dir in rag_dirs:
+        rag_id = os.path.basename(rag_dir)
+        rags[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
+    return rags
+
+
+
+import re
+def replace_bullets(text):
+    # Replace * with • and ensure they are on separate lines
+    formatted_text = re.sub(r'\s*\*\s*', '\n• ', text)
+    
+    # Clean extra spaces and ensure proper formatting
+    formatted_text = re.sub(r'\n{2,}', '\n\n', formatted_text).strip()
+
+    return formatted_text
+
+
+import markdown2
+
+def get_notice_html(text: str) -> str:
+    """
+    Converts markdown-styled text to HTML for frontend display.
+
+    Args:
+        text (str): Markdown formatted text with ** for bold.
+
+    Returns:
+        str: HTML formatted string with <strong> tags.
+    """
+    return markdown2.markdown(text)
+
+rag_ids = load_existing_rags()
+from flask import Flask, request, jsonify
+def upload_documents(directory_path,rag_id,user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+  
+
+    if not directory_path or not rag_id:
+        return jsonify({"error": "Both 'directory_path' and 'rag_id' are required"}), 400
+
+    if rag_id not in rag_ids:
+        rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new")
+
+    success = rag_ids[rag_id].upload_documents(directory_path)
+
+    return "Rag Created"
+
+# Initialize SocketIO client
+sio = socketio.Client()
+sio.connect('https://websocket.finloge.com')
+@sio.on('global_model_training')
+def on_message(data):
+    print("Raw received data:", data)  # Debugging step to see what data looks like
+
+    try:
+        # Ensure data is a dictionary by parsing if necessary
+        if isinstance(data, str):  
+            data = json.loads(data)
+            # print("11111111111111111111111111111111111111111111111111111",data)
+
+        directory_path = data.get("directory_path", "")
+        user_id = data.get("user_id", "")
+        rag_id = data.get("model_type", "")
+        #rag_id = "UserTest"
+        history_id=data.get("document_id","")
+        
+        response = upload_documents(directory_path,rag_id,user_id)
+        # print("Responseoooooooooooooooooo:", response)
+
+        # Emit response back
+        sio.emit('global_model_training', {"user_id": user_id,"model_type":rag_id, "response": response,"document_id":history_id})
+
+    except json.JSONDecodeError as e:
+        print(f"JSON decode error: {e}")
+    except Exception as e:
+        print(f"Error processing message: {e}")
+
+
+def query_system(query_text, user_id,rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    """
+    Function to query the system.
+    Parameters:
+        query_text (str): The query string.
+        user_id (str): The user ID.
+    Returns:
+        dict: Response containing the query result or an error message.
+    """
+    if not query_text or not rag_id:
+        return {"error": "Both 'query_text' and 'rag_id' are required"}
+
+    if rag_id not in rag_ids:
+        rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
+
+    print(f"User ID: {rag_id} is making a query: {query_text}")
+    
+    response = rag_ids[rag_id].query(query_text)
+
+    if response:
+        return {
+            "rag_id": rag_id,
+            "user_id": user_id,
+            "query": query_text,
+            "response": response
+        }
+    else:
+        return {"error": "Failed to process query.", "user_id": user_id}
+
+
+@sio.on('model-query')
+def on_message(data):
+    print("Raw received data:", data)  # Debugging step to see what data looks like
+
+    try:
+        # Ensure data is a dictionary by parsing if necessary
+        if isinstance(data, str):  
+            data = json.loads(data)
+
+        query_text = data.get("query_text", "")
+        user_id = data.get("user_id", "")
+        rag_id = data.get("model_type", "")
+        #rag_id = "UserTest"
+        history_id=data.get("id","")
+        csrf_token=data.get("csrf_token","")
+        
+        
+
+        # Ensure required fields exist
+        if not query_text or not rag_id:
+            print("Invalid data received: Missing 'query_text' or 'rag_id'")
+            return
+
+        # Call query function
+        response = query_system(query_text,user_id,rag_id)
+        # print("Response:", response)
+        formatted_text = get_notice_html(response['response'])
+        response['response']=formatted_text
+
+        # Print the formatted output
+        print(response['response'])
+
+        # Emit response back
+        sio.emit('model-query', {"user_id":user_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token})
+
+    except json.JSONDecodeError as e:
+        print(f"JSON decode error: {e}")
+    except Exception as e:
+        print(f"Error processing message: {e}")
+        #print(f"Error processing message: {e}")
+
+sio.wait()
