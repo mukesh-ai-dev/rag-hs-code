@@ -156,7 +156,7 @@ class CustomsDocumentProcessor:
                 return "I am Dubai custom chatbot"
             if self.documents_loaded:
                 response = str(self.index.as_query_engine(vector_store_query_mode="hybrid",
-                similarity_top_k=3,
+                similarity_top_k=10,
                 alpha=0.75,
                 enable_bm25=True).query(clean_text(query_text)))
                 #return response 
