@@ -236,7 +236,7 @@ def delete_cookie(request):
 
 
 def signin(request):
-    return render(request, 'new-signin.html')
+    return render(request, 'signin.html')
 
 def signup(request):
     if request.method == 'POST':
@@ -262,7 +262,7 @@ def signup(request):
             result = response.json()
             
             if response.status_code == 201:
-                # return render(request, 'new-signin.html', {'sign_up': False})
+                # return render(request, 'signin.html', {'sign_up': False})
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
             result = response.json()
@@ -270,7 +270,7 @@ def signup(request):
             return JsonResponse({'error': error_message}, status=400)
         except Exception as exception:
             print('got error while calling IAM register API: ', exception)
-    return render(request, 'new-signin.html', {'sign_up': True})
+    return render(request, 'signin.html', {'sign_up': True})
 
 def signupsteps(request):
     return render(request, 'signup-steps.html')
