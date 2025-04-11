@@ -3,7 +3,7 @@
 {% block content %}
 
 <div class="container">
-    <section class="auth_main steps_section d-flex flex-wrap justify-content-between mt-3">
+    <section class="auth_main steps_section d-flex flex-wrap justify-content-between mb-3">
         <div class="wrapper_steppers col-12 col-md-6 col-lg-6">
             <!-- <div class="progress px-1" style="height: 3px;">
                 <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0"
@@ -96,7 +96,7 @@
         </div>
         <div class="auth_wrapper_multisteps col-12 col-md-6 col-lg-6 my-5 my-md-0">
             <div id="multi-step-form" class="multi-step-form">
-                <div id="step-1" class="step step-1" >
+                <div id="step-1" class="step step-1" style="display: none;">
                     <div class="text-center p-4">
                         <div>
                             <img src="{% static 'assets/media/images/email-otp-img.svg' %}" alt="" class="img-fluid">
@@ -219,7 +219,7 @@
                             <div class="loader-text">Wait</div>
                         </div>              
                         <div class="fs-14">
-                            <p>If you have already installed the extension, please <strong><a href="#" class="custom-link">sign in</a></strong></p>
+                            <p>If you have already installed the extension, please <strong><a href="#" class="custom-link text-decoration-none">sign in</a></strong></p>
                         </div>
                         <div class="separator">
                             <span>OR</span>
@@ -273,7 +273,7 @@
                    </div>
                 </div>
 
-                <div id="step-6" class="step step-6 text-center" style="display: none;">
+                <div id="step-6" class="step step-6 text-center">
                     <div class="p-4">
                       <div class="d-flex justify-content-center flex-column">
                           <img src="{% static 'assets/media/images/final-step.svg' %}" alt="img" style="" >
