@@ -4,7 +4,7 @@
     <head>
         <meta charset="UTF-8">
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-        <title>Upload Document</title>
+        <title>Octa AI</title>
         <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
         <!-- General CSS Files -->
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
@@ -42,7 +42,7 @@
                     <button type="button" class="btn-close searchclose" data-bs-dismiss="modal" aria-label="Close"></button>
                     <input type="text" id="searchInput" class="form-control border-0" placeholder="Search Chat...">
                     <div class="suggestion-box" id="suggestionBox">
-                       <div class="ps-3">No search found</div> 
+                       <div class="ps-2 empty-modal-promt">No search found</div> 
                     </div>
                 </div>
             </div>
@@ -114,6 +114,7 @@
         document.getElementById("sidebar")?.style.setProperty("width", "0");
         document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
         document.getElementById("sidebar")?.classList.add("p-0");
+
 
         window.openNav = function () {
             document.getElementById("sidebar")?.style.setProperty("width", "100%");
@@ -203,7 +204,7 @@
             let suggestionBox = $('#suggestionBox');
             
             if (query && filteredSuggestions.length) {
-                suggestionBox.html(filteredSuggestions.map(item => `<div class='modal-search-items'>${item}</div>`).join('')).show();
+                suggestionBox.html(filteredSuggestions.map(item => `<div class='modal-search-items d-flex align-items-center'><i class='fa fa-comments-o pe-2' aria-hidden='true'></i>${item}</div>`).join('')).show();
             } else {
                 suggestionBox.hide();
             }

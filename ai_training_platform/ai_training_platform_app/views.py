@@ -43,6 +43,8 @@ def upload_documents(request):
         session_id = request.COOKIES.get('sessionid', None)
         user_id = request.session.get('user_id')
         is_employee = request.session.get('is_employee')
+        user_email = request.session.get('email')
+        is_employee = True
         user_name = request.session.get('name') or 'User'
 
         if user_id:
@@ -55,7 +57,7 @@ def upload_documents(request):
             chats = []
         side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        return render(request, 'upload_document.html', {'user_id': user_id, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
+        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
         
     
     if request.method == 'POST':
@@ -234,17 +236,52 @@ def delete_cookie(request):
 
 
 def signin(request):
-    return render(request, 'signin.html')
+    return render(request, 'new-signin.html')
 
 def signup(request):
-    return redirect(os.getenv('IME_SIGN_UP'))
+    if request.method == 'POST':
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
+        }
+
+        data = {
+            'first_name': request.POST.get('firstName'),
+            'last_name': request.POST.get('lastName'),
+            'email': request.POST.get('email'),
+            'password': request.POST.get('password'),
+            'confirm_password': request.POST.get('confirm_password'),
+            'contact_number': request.POST.get('contactNo'),
+            'country_flag': request.POST.get('countryCode'),
+            'service_name': 'OctaAI'
+        }
+
+        try:
+            REGISTER_API_URL = os.getenv('IAM_URL') + '/api/register/'
+            response = requests.post(REGISTER_API_URL, json=data, headers=headers)
+            result = response.json()
+            
+            if response.status_code == 201:
+                # return render(request, 'new-signin.html', {'sign_up': False})
+                return JsonResponse({'message': 'Registration successful'}, status=201)
+            
+            result = response.json()
+            error_message = result.get('email', ['Registration failed.'])[0]
+            return JsonResponse({'error': error_message}, status=400)
+        except Exception as exception:
+            print('got error while calling IAM register API: ', exception)
+    return render(request, 'new-signin.html', {'sign_up': True})
+
+def signupsteps(request):
+    return render(request, 'signup-steps.html')
 
 def settings(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
 def employee_landing(request):
     user_id = request.session.get('user_id')
-    is_employee = True #request.session.get('is_employee')
+    is_employee = request.session.get('is_employee')
+    is_employee = True
     if not user_id:
         return render(request, 'signin.html')
     if not is_employee:
@@ -307,9 +344,12 @@ def query_response(data):
     id = data['id']
     # print('session_id: ', session_id)
     # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
-    chat_data = ChatData.objects.get(user_id=user_id, id=id)
-    chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
-    chat_data.save()
+    try:
+        chat_data = ChatData.objects.get(user_id=user_id, id=id)
+        chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+        chat_data.save()
+    except:
+        chat_data = []
     return JsonResponse({"message": "got the response"}, status=200)
 
 @socket_io_client.on('global_model_training')
@@ -357,12 +397,14 @@ def fetch_recent_messages(request):
 def create_new_chat(request):
     user_id = request.session.get('user_id')
     user_name = request.session.get('name')
+    user_email = request.session.get('email')
     request.session.flush()
     request.session['user_id'] = user_id
     request.session['name'] = user_name
+    request.session['email'] = user_email
     request.session.save()
     return redirect('/')
 
 
 def usage(request):
-    return render(request, 'usage.html')
+    return render(request, 'usage.html', {'sidebar_active_tab': 'usage'})
