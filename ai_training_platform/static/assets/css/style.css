@@ -991,7 +991,7 @@ transform: translateX(-100%);
 }
 
 .overlay-login {
-background-color: #193579;
+background-color: var(--primary-bg-color);
 color: #FFFFFF;
 position: relative;
 left: -100%;
@@ -1032,8 +1032,29 @@ transform: translateX(0);
 }
 
 .overlay-right {
-right: 0;
-transform: translateX(0);
+  right: 0;
+  transform: translateX(0);
+}
+.overlay-right h2, .overlay-left h2{
+  font-size: 22px;
+}
+.overlay-right, .overlay-left{
+  background-image: url(../media/images/ai-bg.png) !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  
+}
+.overlay-left{
+  position: relative;
+}
+.ai-curve{
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+}
+.ai-curve img{
+ width: 100%;
 }
 
 .login-container.right-panel-active .overlay-right {
@@ -1079,14 +1100,14 @@ border-color: var(--primary-bg-color);
   padding: 12px;
   width: 40%;
   font-size: 18px;
-  border-radius: 4px;
-  background-color: #0c1d46;
+  border-radius: 40px;
+  background-color: var(--primary-text-color);
 }
 .main-content-wrapper{
 height: 100px;
 }
 .auth_main .auth_header h2, .auth_main .auth_header p, .auth_main .auth_header a, .forgot_password a{
-  color: #0C1D46;
+  color: var(--primary-text-color);
 }
 .auth_main .auth_header h3{
   color: var(--primary-text-color);
@@ -1397,12 +1418,12 @@ animation: spin 1.5s linear infinite;
 .talisman-btn{
   font-size: 16px;
   font-weight: 600;
-  background: #11224A;
+  background: var(--primary-text-color);
   border: 0px;
   padding: 1rem 4rem;
   letter-spacing: 1px;
   color: #fff;
-  border-radius: 8px;
+  border-radius: 40px;
   line-height: 22px;
 }
 
