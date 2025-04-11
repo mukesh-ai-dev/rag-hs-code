@@ -29,7 +29,7 @@ class Document(models.Model):
 class ChatData(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user_id = models.UUIDField(default=uuid.uuid4, editable=False)
-    session_id = models.CharField(max_length=255)
+    session_id = models.CharField(max_length=255, null=True, blank=True)
     chats = models.JSONField(default=list)
     timestamp = models.DateTimeField(auto_now_add=True)
     created_at = models.DateTimeField(auto_now_add=True)
