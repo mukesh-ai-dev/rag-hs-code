@@ -273,7 +273,6 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const downloadButton = document.getElementById("download_extension");
-            console.log('button: {{extension_url}}/{{ extension_id }}')
             downloadButton.addEventListener("click", function () {
                 window.open("{{extension_url}}/{{ extension_id }}", "_blank");
             });
@@ -283,115 +282,128 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const signupForm = document.getElementById('signup-form');
+            const signupButton = document.getElementById('signupButton');
+            const emailErrorLabel = document.getElementById('emailError');
         
+            const fields = {
+                firstName: {
+                    element: document.getElementById('firstName'),
+                    errorLabel: document.getElementById('firstNameError'),
+                    validate: (value) => /^[A-Za-z\s]+$/.test(value),
+                    message: 'Please enter a valid first name.'
+                },
+                lastName: {
+                    element: document.getElementById('lastName'),
+                    errorLabel: document.getElementById('lastNameError'),
+                    validate: (value) => /^[A-Za-z\s]+$/.test(value),
+                    message: 'Please enter a valid last name.'
+                },
+                email: {
+                    element: document.getElementById('email'),
+                    errorLabel: document.getElementById('emailError'),
+                    validate: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+                    message: 'Please enter a valid email address.'
+                },
+                password: {
+                    element: document.getElementById('password'),
+                    errorLabel: document.getElementById('passwordError'),
+                    validate: (value) => value.length > 0,
+                    message: 'Please enter a password.'
+                },
+                confirmPassword: {
+                    element: document.getElementById('confirmPassword'),
+                    errorLabel: document.getElementById('confirmPasswordError'),
+                    validate: () => document.getElementById('confirmPassword').value === document.getElementById('password').value,
+                    message: 'Passwords do not match.'
+                },
+                contactNo: {
+                    element: document.getElementById('contactNo'),
+                    errorLabel: document.getElementById('contactNoError'),
+                    validate: (value) => /^\d{10}$/.test(value),
+                    message: 'Contact Number must be exactly 10 digits.'
+                }
+            };
+
+            function validateField(fieldKey) {
+                const { element, errorLabel, validate, message } = fields[fieldKey];
+                const value = element.value.trim();
+                const isValid = fieldKey === 'confirmPassword' ? validate() : validate(value);
+                if (!isValid) {
+                    errorLabel.textContent = message;
+                    errorLabel.style.display = 'block';
+                    return false;
+                } else {
+                    errorLabel.textContent = '';
+                    errorLabel.style.display = 'none';
+                    return true;
+                }
+            }
+
+            Object.keys(fields).forEach(key => {
+                fields[key].element.addEventListener('keyup', () => {
+                    validateField(key);
+                    // Revalidate confirm password on both password and confirm fields
+                    if (key === 'password' || key === 'confirmPassword') {
+                        validateField('confirmPassword');
+                    }
+                });
+            });
+        
+            // On form submit
             signupForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
-                document.getElementById('signupButton').disabled = true;
-                document.getElementById('signupButton').innerText = 'Signing Up...';
-        
-                const emailErrorLabel = document.getElementById('emailError');
-                // emailErrorLabel.style.display = 'none';
-                // emailErrorLabel.textContent = '';
+                let isFormValid = true;
+
+                Object.keys(fields).forEach(key => {
+                    if (!validateField(key)) {
+                        isFormValid = false;
+                    }
+                });
+
+                if (!isFormValid) {
+                    return;
+                }
+
+                signupButton.disabled = true;
+                signupButton.innerText = 'Signing Up...';
+
                 const formData = new FormData(signupForm);
                 const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
 
-                const response = await fetch("{% url 'signup' %}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: formData
-                });
-        
-                const result = await response.json();
-                if (response.status === 201) {
-                    console.log('insinde if 201')
-                    // Show success message
-                    // document.getElementById('signupMessage').style.display = 'block';
-                    alert('User Registration successful')
-                    window.location.href = '/signin/';
-                } else {
-                    // Display the error on the form
-                    if (result.error) {
-                        document.getElementById('signupButton').disabled = false;
-                        document.getElementById('signupButton').innerText = 'Sign Up';
-                        emailErrorLabel.textContent = result.error;
-                        emailErrorLabel.style.display = 'block';
+                try {
+                    const response = await fetch("{% url 'signup' %}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (response.status === 201) {
+                        alert('User Registration successful');
+                        window.location.href = '/signin/';
+                    } else {
+                        if (result) {
+                            for (const key in result) {
+                                if (result.hasOwnProperty(key) && fields[key]) {
+                                    const errorText = Array.isArray(result[key]) ? result[key].join(', ') : result[key];
+                                    fields[key].errorLabel.textContent = errorText;
+                                    fields[key].errorLabel.style.display = 'block';
+                                }
+                            }
+                        }
+                        signupButton.disabled = false;
+                        signupButton.innerText = 'Sign Up';
                     }
+                } catch (error) {
+                    console.error('Submission error:', error);
+                    signupButton.disabled = false;
+                    signupButton.innerText = 'Sign Up';
                 }
             });
-        });
-        </script>
-
-    <script>
-        document.getElementById('signup-form').addEventListener('submit', function(e) {
-            let isValid = true;
-
-            document.querySelectorAll('.error-message').forEach(function(label) {
-                label.style.display = 'none';
-                label.textContent = '';
-            });
-
-            // First Name Validation
-            const firstName = document.getElementById('firstName').value.trim();
-            console.log('firstName: ', firstName)
-            if (!firstName || !/^[A-Za-z\s]+$/.test(firstName)) {
-                console.log('inside firstname')
-                isValid = false;
-                document.getElementById('firstNameError').textContent = 'Please enter a valid first name.';
-                document.getElementById('firstNameError').style.display = 'block';
-            }
-
-            // Last Name Validation
-            const lastName = document.getElementById('lastName').value.trim();
-            if (!lastName || !/^[A-Za-z\s]+$/.test(lastName)) {
-                isValid = false;
-                document.getElementById('lastNameError').textContent = 'Please enter a valid last name.';
-                document.getElementById('lastNameError').style.display = 'block';
-            }
-
-            // Email Validation
-            const email = document.getElementById('email').value.trim();
-            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            console.log('email: ', email);
-            if (!email || !emailPattern.test(email)) {
-                console.log('inside email')
-                isValid = false;
-                document.getElementById('emailError').textContent = 'Please enter a valid email address.';
-                document.getElementById('emailError').style.display = 'block';
-            }
-
-            // Password and Confirm Password Validation
-            const password = document.getElementById('password').value;
-            const confirmPassword = document.getElementById('confirmPassword').value;
-
-            if (!password) {
-                isValid = false;
-                document.getElementById('passwordError').textContent = 'Please enter a password.';
-                document.getElementById('passwordError').style.display = 'block';
-            }
-            if (!confirmPassword) {
-                isValid = false;
-                document.getElementById('confirmPasswordError').textContent = 'Please confirm your password.';
-                document.getElementById('confirmPasswordError').style.display = 'block';
-            } else if (password !== confirmPassword) {
-                isValid = false;
-                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match.';
-                document.getElementById('confirmPasswordError').style.display = 'block';
-            }
-
-            // Contact Number Validation
-            const contactNo = document.getElementById('contactNo').value.trim();
-            if (!/^\d{10}$/.test(contactNo)) {
-                isValid = false;
-                document.getElementById('contactNoError').textContent = 'Contact Number must be exactly 10 digits.';
-                document.getElementById('contactNoError').style.display = 'block';
-            }
-
-            if (!isValid) {
-                e.preventDefault();
-            }
         });
     </script>
 
