@@ -156,11 +156,11 @@ class CustomsDocumentProcessor:
                 return "I am Dubai custom chatbot"
             if self.documents_loaded:
                 response = str(self.index.as_query_engine(vector_store_query_mode="hybrid",
-                similarity_top_k=10,
+                similarity_top_k=3,
                 alpha=0.75,
                 enable_bm25=True).query(clean_text(query_text)))
                 #return response 
-                if "no mention" in response.lower() or "not aware" in response.lower() or "I'm unable to verify" in response.lower():
+                if "no mention" in response.lower() or "not aware" in response.lower() or "i'm unable to verify" in response.lower() or "cannot provide" in response.lower() or "couldn't find any mention" in response.lower() or "unable to determine " in response.lower() or "i'm not able to" in response.lower():
                     return self._direct_llm_query(query_text)
                 return response
             return "No documents uploaded yet."
