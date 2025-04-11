@@ -14,8 +14,9 @@ except Exception as e:
     print(f"Error connecting to Socket.IO server: {e}")
     
 def get_extension_id(request):
+    extension_url = settings.EXTENSTION_URL
     extension_id = settings.EXTENSION_ID
     iam_url = settings.IAM_URL
     socket_io_server = settings.SOCKET_IO_SERVER
     
-    return {'extension_id': extension_id, 'iam_url' : iam_url, 'socket_io_server': socket_io_server}
+    return { 'extension_url': extension_url, 'extension_id': extension_id, 'iam_url' : iam_url, 'socket_io_server': socket_io_server}
