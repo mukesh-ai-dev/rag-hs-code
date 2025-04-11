@@ -84,20 +84,22 @@
                 <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
                 <div class="col-md-6">
                     <label for="firstName" class="form-label">First Name</label>
-                    <input type="text" pattern="[A-Za-z\s]+" class="form-control is-invalid"
+                    <input type="text" pattern="[A-Za-z\s]+" class="form-control"
                     id="firstName" name="firstName" placeholder="Ex:- John" value="" required>
+                    <label id="firstNameError" class="error error-message" for="firstName" style="display: none;"></label>
                 </div>
                 <div class="col-md-6">
                     <label for="lastName" class="form-label">Last Name</label>
                     <input type="text" pattern="[A-Za-z\s]+" class="form-control "
                     id="lastName" name="lastName" placeholder="Ex:- Wright" value="" required>
+                    <label id="lastNameError" class="error error-message" for="lastName" style="display: none;"></label>
                 </div>
                 <div class="col-12">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control {% if email and error %}is-invalid{% endif %}" id="email" name="email"
+                    <input type="email" class="form-control" id="email" name="email"
                     placeholder="example@email.com" required>
                     <!-- <div class="invalid-feedback"> {% if error %}{{ error }}{% else %}Please enter a valid email.{% endif %} </div> -->
-                    <div class="valid-feedback">Looks good!</div>
+                    <!-- <div class="valid-feedback">Looks good!</div> -->
                     <label id="emailError" class="error error-message" for="email" style="display: none;"></label>
                 </div>
                 <div class="col-12">
@@ -109,16 +111,18 @@
                         <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
                     </div>
                     </div>
+                    <label id="passwordError" class="error error-message" for="password" style="display: none;"></label>
                 </div>
                 <div class="col-12">
                     <label for="confirmPassword" class="form-label">Confirm Password</label>
                     <div class="position-relative password_wrapper">
-                    <input type="password" class="form-control {% if errors.confirm_password %}is-invalid{% endif %}" 
+                    <input type="password" class="form-control" 
                         id="confirmPassword" name="confirm_password" placeholder="xxxxxxxxxx" required>
                     <div class="input-group-append toggle-password position-absolute top-0 end-0">
                         <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
                     </div>
                     </div>
+                    <label id="confirmPasswordError" class="error error-message" for="confirmPassword" style="display: none;"></label>
                 </div>
                 <div class="col-lg-12 col-12">
                     <label for="contactNo" class="label-name mb-2">Contact no</label>
@@ -132,7 +136,7 @@
                     <input type="tel" id="contactNo" name="contactNo" class="form-control contact-input" placeholder="xxxxxxxxxx"
                         required>
                     </div>
-                    <div class="invalid-feedback invalid_phone" style="display: none;"> errors.phonenumber </div>
+                    <label id="contactNoError" class="error error-message" for="contactNo" style="display: none;"></label>
                 </div>
                
                 <div id="signupMessage" class="text-center mt-2 profile_process" style="display:none;">Your profile is under
@@ -229,13 +233,15 @@
         
             signupForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
+                document.getElementById('signupButton').disabled = true;
+                // document.getElementById('signupButton').innerText = 'Signing Up...';
         
                 const emailErrorLabel = document.getElementById('emailError');
-                emailErrorLabel.style.display = 'none';
-                emailErrorLabel.textContent = '';
+                // emailErrorLabel.style.display = 'none';
+                // emailErrorLabel.textContent = '';
                 const formData = new FormData(signupForm);
                 const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        
+
                 const response = await fetch("{% url 'signup' %}", {
                     method: 'POST',
                     headers: {
@@ -255,6 +261,8 @@
                 } else {
                     // Display the error on the form
                     if (result.error) {
+                        document.getElementById('signupButton').disabled = false;
+                        // document.getElementById('signupButton').innerText = 'Sign Up';
                         emailErrorLabel.textContent = result.error;
                         emailErrorLabel.style.display = 'block';
                     }
@@ -262,6 +270,77 @@
             });
         });
         </script>
+
+    <script>
+        document.getElementById('signup-form').addEventListener('submit', function(e) {
+            let isValid = true;
+
+            document.querySelectorAll('.error-message').forEach(function(label) {
+                label.style.display = 'none';
+                label.textContent = '';
+            });
+
+            // First Name Validation
+            const firstName = document.getElementById('firstName').value.trim();
+            console.log('firstName: ', firstName)
+            if (!firstName || !/^[A-Za-z\s]+$/.test(firstName)) {
+                console.log('inside firstname')
+                isValid = false;
+                document.getElementById('firstNameError').textContent = 'Please enter a valid first name.';
+                document.getElementById('firstNameError').style.display = 'block';
+            }
+
+            // Last Name Validation
+            const lastName = document.getElementById('lastName').value.trim();
+            if (!lastName || !/^[A-Za-z\s]+$/.test(lastName)) {
+                isValid = false;
+                document.getElementById('lastNameError').textContent = 'Please enter a valid last name.';
+                document.getElementById('lastNameError').style.display = 'block';
+            }
+
+            // Email Validation
+            const email = document.getElementById('email').value.trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            console.log('email: ', email);
+            if (!email || !emailPattern.test(email)) {
+                console.log('inside email')
+                isValid = false;
+                document.getElementById('emailError').textContent = 'Please enter a valid email address.';
+                document.getElementById('emailError').style.display = 'block';
+            }
+
+            // Password and Confirm Password Validation
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!password) {
+                isValid = false;
+                document.getElementById('passwordError').textContent = 'Please enter a password.';
+                document.getElementById('passwordError').style.display = 'block';
+            }
+            if (!confirmPassword) {
+                isValid = false;
+                document.getElementById('confirmPasswordError').textContent = 'Please confirm your password.';
+                document.getElementById('confirmPasswordError').style.display = 'block';
+            } else if (password !== confirmPassword) {
+                isValid = false;
+                document.getElementById('confirmPasswordError').textContent = 'Passwords do not match.';
+                document.getElementById('confirmPasswordError').style.display = 'block';
+            }
+
+            // Contact Number Validation
+            const contactNo = document.getElementById('contactNo').value.trim();
+            if (!/^\d{10}$/.test(contactNo)) {
+                isValid = false;
+                document.getElementById('contactNoError').textContent = 'Contact Number must be exactly 10 digits.';
+                document.getElementById('contactNoError').style.display = 'block';
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+            }
+        });
+    </script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
