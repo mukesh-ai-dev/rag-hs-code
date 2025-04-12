@@ -1448,6 +1448,87 @@ animation: spin 1.5s linear infinite;
   border-radius: 25px;
   padding: .6rem 1.3rem;
 }
+.mdi-eye-outline::before {
+  content: "\F6CF";
+}
+.mdi:before, .mdi-set {
+  display: inline-block;
+  font: normal normal normal 24px / 1 "Material Design Icons";
+  font-size: inherit;
+  text-rendering: auto;
+  line-height: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.toggle-password{
+  cursor: pointer;
+}
 
+/* country select dropdown */
+.countrycode-wrap .dropdown {
+  position: relative;
+  width: 100px;
+  user-select: none;
+  }
+
+  .countrycode-wrap .dropdown-toggle {
+  padding: 10px;
+  border-bottom: 1px solid #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  }
+
+  .countrycode-wrap .dropdown-toggle img {
+  width: 20px;
+  height: 14px;
+  margin-right: 10px;
+  }
+
+  .countrycode-wrap .dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  border: 1px solid #ccc;
+  background: white;
+  max-height: 180px;
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+  }
+
+  .countrycode-wrap .dropdown.open .dropdown-menu {
+  display: block;
+  }
+
+  .countrycode-wrap .search-input {
+  padding: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  font-size: 14px;
+  }
+
+  .countrycode-wrap .option {
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  }
+
+  .countrycode-wrap .option img {
+  width: 20px;
+  height: 14px;
+  }
+
+  .countrycode-wrap .option:hover {
+  background: #f0f0f0;
+  }
+/* /country select dropdown */
 
 /* ======= /Register and login ============= */

@@ -8,6 +8,12 @@ from llama_index.core import (
     StorageContext,
     Document,
     load_index_from_storage
+    SimpleDirectoryReader,
+    Settings,
+    VectorStoreIndex,
+    StorageContext,
+    Document,
+    load_index_from_storage
 )
 from llama_index.llms.ollama import Ollama
 from llama_index.vector_stores.qdrant import QdrantVectorStore
@@ -15,6 +21,7 @@ from qdrant_client import QdrantClient
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.core.node_parser import SentenceSplitter, SemanticSplitterNodeParser
 
+# Initialize LLM and Embedding
 # Initialize LLM and Embedding
 llm = Ollama(model="llama3.1:8b", request_timeout=2400.0, generate_kwargs={"temperature": 0.0})
 Settings.llm = llm
@@ -47,6 +54,13 @@ class CustomsDocumentProcessor:
 
         # Initialize Qdrant
         self.qdrant_client = QdrantClient(url="http://localhost:6333") 
+        self.vector_store = None
+        self.index = None
+        self.documents_loaded = False
+        self.storage_context = None
+
+        # Initialize Qdrant
+        self.qdrant_client = QdrantClient(url="http://localhost:6333") 
         self.vector_store = QdrantVectorStore(
             client=self.qdrant_client,
             collection_name=f"paper_{self.rag_id}",
@@ -54,6 +68,7 @@ class CustomsDocumentProcessor:
             batch_size=20,
         )
 
+        # Load existing index
         # Load existing index
         self._load_existing_index()
 
@@ -63,13 +78,14 @@ class CustomsDocumentProcessor:
                                                            persist_dir=self.storage_dir)
             self.index = load_index_from_storage(self.storage_context)
             
+            
             self.documents_loaded = True
             print(f"✅ Index loaded for user {self.rag_id}.")
         except FileNotFoundError:
             print(f"⚠️ No existing index for user {self.rag_id}. A new index will be created.")
             self.documents_loaded = False
         except Exception as e:
-            print(f"❌ Error loading index for {self.rag_id}: {e}")
+            print(f"Error loading index for {self.rag_id}: {e}")
             self.documents_loaded = False
 
     def upload_documents(self, directory_path: str, update_global=True) -> bool:
