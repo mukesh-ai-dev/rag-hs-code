@@ -8,6 +8,22 @@
     --incoming-chat-bg: #F7F7F8;
     --outgoing-chat-border: #FFFFFF;
     --incoming-chat-border: #D9D9E3;
+    --primary-text-color: #1b31ad;
+    --primary-bg-color: #1b31ad;
+    --secondary-text-color: #222222;
+    --bg-custom: #F2F6FF;
+    --border-color: #D9E5FF;
+    --dark-footer-color :#071027;
+}
+
+.primary-text{
+  color:var(--primary-text-color);
+}
+.secondary-text{
+  color:var(--secondary-text-color);
+}
+.footer-dark{
+  background-color: var(--dark-footer-color);
 }
 html,
 body {
@@ -18,6 +34,7 @@ body {
     box-sizing: border-box;
     font-family: "Source Sans 3", sans-serif;
 }
+
 .main-wrapper{
     height: 100vh;
 }
@@ -215,7 +232,7 @@ body {
     bottom: 10%;
 } */
 .chat-container .material-symbols-rounded{
-    font-size: 16px;
+    font-size: 18px;
     color:grey;
     cursor: pointer;
 }
@@ -429,6 +446,13 @@ textarea::-webkit-scrollbar-thumb {
   }
   .user-name .profile_btn .dropdown-toggle::after{
    display: none;
+  }
+  .profile_btn .dropdown-menu .fa{
+    color: rgb(86, 86, 86);
+  }
+  .user_mail{
+    font-size: 14px;
+    color: rgb(86, 86, 86);
   }
   .signin, .signup{
     font-size: 16px;
@@ -871,6 +895,10 @@ color: #312F2F;
 }
 .dropdown-menu .dropdown-item{
  cursor: pointer;
+}
+.dropdown-item.active, .dropdown-item:active{
+  color: var(--bs-dropdown-link-hover-color);
+  background-color: var(--bs-dropdown-link-hover-bg) !important;
 }
 .navbar-toggler{
   border-color: #4485b7;
