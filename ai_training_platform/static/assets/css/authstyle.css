@@ -1,3 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap');
+:root {
+    --text-color: #343541;
+    --icon-color: #a9a9bc;
+    --icon-hover-bg: #f1f1f3;
+    --placeholder-color: #6c6c6c;
+    --outgoing-chat-bg: #FFFFFF;
+    --incoming-chat-bg: #F7F7F8;
+    --outgoing-chat-border: #FFFFFF;
+    --incoming-chat-border: #D9D9E3;
+    --primary-text-color: #1b31ad;
+    --primary-bg-color: #1b31ad;
+    --secondary-text-color: #222222;
+    --bg-custom: #F2F6FF;
+    --border-color: #D9E5FF;
+    --dark-footer-color :#071027;
+}
+
+.primary-text{
+  color:var(--primary-text-color);
+}
+.secondary-text{
+  color:var(--secondary-text-color);
+}
+.footer-dark{
+  background-color: var(--dark-footer-color);
+}
+
 /* ======= Register and login ============= */
 
 .login-container {
