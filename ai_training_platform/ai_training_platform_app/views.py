@@ -266,8 +266,11 @@ def signup(request):
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
             result = response.json()
-            error_message = result.get('email', ['Registration failed.'])[0]
-            return JsonResponse({'error': error_message}, status=400)
+            error_messages = {}
+            for field in data.keys():
+                if field in result:
+                    error_messages[field] = result[field][0]
+            return JsonResponse(error_messages, status=400)
         except Exception as exception:
             print('got error while calling IAM register API: ', exception)
     return render(request, 'signin.html', {'sign_up': True})

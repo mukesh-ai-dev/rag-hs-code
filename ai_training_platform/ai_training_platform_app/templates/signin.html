@@ -1,22 +1,58 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-    <head>
+    <!-- <head>
         <meta charset="UTF-8">
         <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
         <title>Octa AI</title>
         <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
-        <!-- General CSS Files -->
+        
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
         
-        <!-- Template CSS -->
-        <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+        
         <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
         <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1.0.1">
         <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
         <style>
+            .main_wrapper{
+                background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
+                background-repeat: no-repeat;
+                background-position: center;
+            }
+
+            .error-message {
+                width: 100% !important;
+                margin-top: .25rem !important;
+                font-size: .875em !important;
+                color: #dc3545 !important;
+            }
+        </style>
+</head> -->
+
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+    <title>Octa AI</title>
+    <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+    <!-- General CSS Files -->
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <!-- Template CSS -->
+    <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/4.7.95/css/materialdesignicons.css"
+    rel="stylesheet" />
+    <!-- <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet"> -->
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=0.0.1">
+    <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=0.0.1">
+    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+     <style>
             .main_wrapper{
                 background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
                 background-repeat: no-repeat;
@@ -66,7 +102,7 @@
             
         </div>
     </div> -->
-
+    <div class="container-xxl h-100">
     <div class="auth_main d-flex justify-content-center align-items-center">
         <div class="login-container {% if sign_up == True %} right-panel-active {% endif %}" id="login-container">
             <div class="form_container sign-up-container col-12 col-md-6">
@@ -86,18 +122,20 @@
                     <label for="firstName" class="form-label">First Name</label>
                     <input type="text" pattern="[A-Za-z\s]+" class="form-control"
                     id="firstName" name="firstName" placeholder="Ex:- John" value="" required>
+                    <label id="firstNameError" class="error error-message" for="firstName" style="display: none;"></label>
                 </div>
                 <div class="col-md-6">
                     <label for="lastName" class="form-label">Last Name</label>
                     <input type="text" pattern="[A-Za-z\s]+" class="form-control "
                     id="lastName" name="lastName" placeholder="Ex:- Wright" value="" required>
+                    <label id="lastNameError" class="error error-message" for="lastName" style="display: none;"></label>
                 </div>
                 <div class="col-12">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control {% if email and error %}is-invalid{% endif %}" id="email" name="email"
+                    <input type="email" class="form-control" id="email" name="email"
                     placeholder="example@email.com" required>
                     <!-- <div class="invalid-feedback"> {% if error %}{{ error }}{% else %}Please enter a valid email.{% endif %} </div> -->
-                    <div class="valid-feedback">Looks good!</div>
+                    <!-- <div class="valid-feedback">Looks good!</div> -->
                     <label id="emailError" class="error error-message" for="email" style="display: none;"></label>
                 </div>
                 <div class="col-12">
@@ -109,17 +147,21 @@
                         <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
                     </div>
                     </div>
+                    <label id="passwordError" class="error error-message" for="password" style="display: none;"></label>
                 </div>
                 <div class="col-12">
                     <label for="confirmPassword" class="form-label">Confirm Password</label>
                     <div class="position-relative password_wrapper">
-                    <input type="password" class="form-control {% if errors.confirm_password %}is-invalid{% endif %}" 
+                    <input type="password" class="form-control" 
                         id="confirmPassword" name="confirm_password" placeholder="xxxxxxxxxx" required>
                     <div class="input-group-append toggle-password position-absolute top-0 end-0">
                         <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
                     </div>
                     </div>
+                    <label id="confirmPasswordError" class="error error-message" for="confirmPassword" style="display: none;"></label>
                 </div>
+
+                
                 <div class="col-lg-12 col-12">
                     <label for="contactNo" class="label-name mb-2">Contact no</label>
                     <div class="input-group gap-2">
@@ -127,12 +169,21 @@
                         <input type="tel" id="country-code" name="country-code"
                         class="form-control label-field bg-transparent no-border" placeholder="+xxx">
                     </span> -->
-                    <input type="tel" id="country-code" name="countryCode"
-                        class="form-control label-field bg-transparent no-border" placeholder="+xxx">
+                    <!-- <input type="tel" id="country-code" name="countryCode"
+                        class="form-control label-field bg-transparent no-border" placeholder="+xxx"> -->
+                    <div class="countrycode-wrap">
+                        <div class="dropdown" id="countryDropdown">
+                            <div class="dropdown-toggle" id="selectedCountry">Select a country</div>
+                            <div class="dropdown-menu">
+                              <input type="text" class="search-input" placeholder="Search countries..." oninput="filterOptions(event)">
+                              <div id="optionsContainer"></div>
+                            </div>
+                        </div>
+                    </div>
                     <input type="tel" id="contactNo" name="contactNo" class="form-control contact-input" placeholder="xxxxxxxxxx"
                         required>
                     </div>
-                    <div class="invalid-feedback invalid_phone" style="display: none;"> errors.phonenumber </div>
+                    <label id="contactNoError" class="error error-message" for="contactNo" style="display: none;"></label>
                 </div>
                
                 <div id="signupMessage" class="text-center mt-2 profile_process" style="display:none;">Your profile is under
@@ -173,6 +224,10 @@
                     <div class="gap-2 d-flex justify-content-center">
                         <button class="btn-primary border-0 talisman-btn" id="connect_wallet" >SignIn With Wallet</button>
                        </div>
+
+                       <div class="gap-2 d-flex justify-content-center mt-4">
+                        <button class="btn-primary border-0 talisman-btn" style="padding: 1rem 3.5rem;" id="download_extension" >Download Extension</button>
+                       </div>
    
                        <input type="hidden" name="next" value="" />
                          <p id="error-message" class="text-danger d-none"></p>    
@@ -187,11 +242,11 @@
             <div class="overlay-container">
                 <div class="overlay-login">
                     <div class="overlay-panel overlay-left">
-                        <h2 class="mb-2">Welcome Back</h2>
-                        <p class="mb-0">Invest in your future-start your journey as a<br />
-                        warehouse owner</p>
+                        <h2 class="mb-2">welcome to the world of intelligent innovation</h2>
+                        <!-- <p class="mb-0">Invest in your future-start your journey as a<br />
+                        warehouse owner</p> -->
                         <div class="form-img-wrapper p-5">
-                            <img src="{% static 'assets/media/images/ai.svg' %}" alt="" class="img-fluid">
+                            <img src="{% static 'assets/media/images/ai.svg' %}" alt="" class="img-fluid" style="height: 232px; width: auto;">
                         </div>
                         <div class="text-center">
                             <p class="already_signin">
@@ -200,13 +255,16 @@
                             </p>
                             <button class="toggle-form mt-2 signIn" id="signIn"><img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid"></button>
                         </div>
+                        <div class="ai-curve z-n1">
+                            <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
+                        </div>
                     </div>
                     <div class="overlay-panel overlay-right">
-                        <h2 class="mb-2">Welcome Back</h2>
-                        <p class="mb-0">Invest in your future-start your journey as a <br />
-                        warehouse owner</p>
+                        <h2 class="mb-2">welcome to the world of intelligent innovation</h2>
+                        <!-- <p class="mb-0">Invest in your future-start your journey as a <br /> 
+                        warehouse owner</p> -->
                         <div class="form-img-wrapper p-5">
-                            <img src="{% static 'assets/media/images/ai.svg' %}" alt="img" class="img-fluid">
+                            <img src="{% static 'assets/media/images/ai.svg' %}" alt="img" class="img-fluid" style="height: 232px; width: auto;">
                         </div>
                         <div class="text-center">
                             <p class="already_signin">
@@ -217,51 +275,152 @@
                                 <img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid">
                             </button>
                         </div> 
+                        <div class="ai-curve z-n1">
+                            <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const downloadButton = document.getElementById("download_extension");
+            downloadButton.addEventListener("click", function () {
+                window.open("{{extension_url}}/{{ extension_id }}", "_blank");
+            });
+        });
+    </script>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const signupForm = document.getElementById('signup-form');
+            const signupButton = document.getElementById('signupButton');
+            const emailErrorLabel = document.getElementById('emailError');
         
+            const fields = {
+                firstName: {
+                    element: document.getElementById('firstName'),
+                    errorLabel: document.getElementById('firstNameError'),
+                    validate: (value) => /^[A-Za-z\s]+$/.test(value),
+                    message: 'Please enter a valid first name.'
+                },
+                lastName: {
+                    element: document.getElementById('lastName'),
+                    errorLabel: document.getElementById('lastNameError'),
+                    validate: (value) => /^[A-Za-z\s]+$/.test(value),
+                    message: 'Please enter a valid last name.'
+                },
+                email: {
+                    element: document.getElementById('email'),
+                    errorLabel: document.getElementById('emailError'),
+                    validate: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
+                    message: 'Please enter a valid email address.'
+                },
+                password: {
+                    element: document.getElementById('password'),
+                    errorLabel: document.getElementById('passwordError'),
+                    validate: (value) => value.length > 0,
+                    message: 'Please enter a password.'
+                },
+                confirmPassword: {
+                    element: document.getElementById('confirmPassword'),
+                    errorLabel: document.getElementById('confirmPasswordError'),
+                    validate: () => document.getElementById('confirmPassword').value === document.getElementById('password').value,
+                    message: 'Passwords do not match.'
+                },
+                contactNo: {
+                    element: document.getElementById('contactNo'),
+                    errorLabel: document.getElementById('contactNoError'),
+                    validate: (value) => /^\d{10}$/.test(value),
+                    message: 'Contact Number must be exactly 10 digits.'
+                }
+            };
+
+            function validateField(fieldKey) {
+                const { element, errorLabel, validate, message } = fields[fieldKey];
+                const value = element.value.trim();
+                const isValid = fieldKey === 'confirmPassword' ? validate() : validate(value);
+                if (!isValid) {
+                    errorLabel.textContent = message;
+                    errorLabel.style.display = 'block';
+                    return false;
+                } else {
+                    errorLabel.textContent = '';
+                    errorLabel.style.display = 'none';
+                    return true;
+                }
+            }
+
+            Object.keys(fields).forEach(key => {
+                fields[key].element.addEventListener('keyup', () => {
+                    validateField(key);
+                    // Revalidate confirm password on both password and confirm fields
+                    if (key === 'password' || key === 'confirmPassword') {
+                        validateField('confirmPassword');
+                    }
+                });
+            });
+        
+            // On form submit
             signupForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
-        
-                const emailErrorLabel = document.getElementById('emailError');
-                emailErrorLabel.style.display = 'none';
-                emailErrorLabel.textContent = '';
+                let isFormValid = true;
+
+                Object.keys(fields).forEach(key => {
+                    if (!validateField(key)) {
+                        isFormValid = false;
+                    }
+                });
+
+                if (!isFormValid) {
+                    return;
+                }
+
+                signupButton.disabled = true;
+                signupButton.innerText = 'Signing Up...';
+
                 const formData = new FormData(signupForm);
                 const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        
-                const response = await fetch("{% url 'signup' %}", {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRFToken': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: formData
-                });
-        
-                const result = await response.json();
-                if (response.status === 201) {
-                    console.log('insinde if 201')
-                    // Show success message
-                    // document.getElementById('signupMessage').style.display = 'block';
-                    alert('User Registration successful')
-                    window.location.href = '/signin/';
-                } else {
-                    // Display the error on the form
-                    if (result.error) {
-                        emailErrorLabel.textContent = result.error;
-                        emailErrorLabel.style.display = 'block';
+
+                try {
+                    const response = await fetch("{% url 'signup' %}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Accept': 'application/json'
+                        },
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (response.status === 201) {
+                        alert('User Registration successful');
+                        window.location.href = '/signin/';
+                    } else {
+                        if (result) {
+                            for (const key in result) {
+                                if (result.hasOwnProperty(key) && fields[key]) {
+                                    const errorText = Array.isArray(result[key]) ? result[key].join(', ') : result[key];
+                                    fields[key].errorLabel.textContent = errorText;
+                                    fields[key].errorLabel.style.display = 'block';
+                                }
+                            }
+                        }
+                        signupButton.disabled = false;
+                        signupButton.innerText = 'Sign Up';
                     }
+                } catch (error) {
+                    console.error('Submission error:', error);
+                    signupButton.disabled = false;
+                    signupButton.innerText = 'Sign Up';
                 }
             });
         });
-        </script>
+    </script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
@@ -448,6 +607,88 @@
         });
     });
     </script>
+
+    <script>
+        // Toggle password visibility
+        document.querySelectorAll('.toggle-password').forEach(function (toggle) {
+        toggle.addEventListener('click', function () {
+            const passwordInput = this.closest('.password_wrapper').querySelector('input');
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            this.querySelector('.mdi').classList.toggle('mdi-eye-outline');
+            this.querySelector('.mdi').classList.toggle('mdi-eye-off-outline');
+        });
+        });
+    </script>
+
+<script>
+    const getFlagEmoji = (countryCode) => {
+    return countryCode
+        .toUpperCase()
+        .split('')
+        .map(char => String.fromCodePoint(127397 + char.charCodeAt()))
+        .join('');
+    };
+
+    const countries = [
+    { name: "United Arab Emirates", code: "ae", phone: 971 },
+    { name: "United States", code: "us", phone: '1' },
+    { name: "India", code: "in", phone: '91' },
+    { name: "United Kingdom", code: "gb", phone: '44' },
+    { name: "Canada", code: "ca", phone: '1' },
+    { name: "Germany", code: "de", phone: '49' },
+    { name: "France", code: "fr", phone: '33' },
+    { name: "Japan", code: "jp", phone: '81' },
+    { name: "China", code: "cn", phone: '86' },
+    { name: "Brazil", code: "br", phone: '55' },
+    { name: "Australia", code: "au", phone: '61' }
+    ].map(country => ({
+    ...country,
+    flag: getFlagEmoji(country.code)
+    }));
+    const dropdown = document.getElementById('countryDropdown');
+    const selected = document.getElementById('selectedCountry');
+    const optionsContainer = document.getElementById('optionsContainer');
+
+    // Set default country (e.g., India)
+    const defaultCountry = countries.find(c => c.code === "ae");
+    if (defaultCountry) {
+    selected.innerHTML = `<img src="https://flagcdn.com/w40/${defaultCountry.code}.png"> +${defaultCountry.phone}`;
+    }
+  
+    function renderOptions(filter = "") {
+      optionsContainer.innerHTML = "";
+      countries
+        .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+        .forEach(c => {
+          const option = document.createElement('div');
+          option.className = 'option';
+          option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code}.png"> ${c.name}`;
+          option.onclick = () => {
+            selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code}.png"> +${c.phone}`;
+            dropdown.classList.remove('open');
+          };
+          optionsContainer.appendChild(option);
+        });
+    }
+  
+    function filterOptions(e) {
+      renderOptions(e.target.value);
+    }
+  
+    selected.addEventListener('click', () => {
+      dropdown.classList.toggle('open');
+    });
+  
+    document.addEventListener('click', (e) => {
+      if (!dropdown.contains(e.target)) {
+        dropdown.classList.remove('open');
+      }
+    });
+  
+    renderOptions();
+  </script>
+  
 
 </body>
 </html>

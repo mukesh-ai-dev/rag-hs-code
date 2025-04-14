@@ -1,9 +1,9 @@
-############################web socket for making RAG system based on user and employee
 import os
 import glob
 import shutil
 from class_moduless_new import CustomsDocumentProcessor
 import socketio
+
 import json
 from flask import Flask, request, jsonify
 def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
@@ -43,18 +43,15 @@ def get_notice_html(text: str) -> str:
 
 rag_ids = load_existing_rags()
 from flask import Flask, request, jsonify
-def upload_documents(directory_path,rag_id,user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
-  
-
+def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
     if not directory_path or not rag_id:
-        return jsonify({"error": "Both 'directory_path' and 'rag_id' are required"}), 400
+        return {"error": "Both 'directory_path' and 'rag_id' are required"}
 
     if rag_id not in rag_ids:
-        rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new")
+        rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
 
     success = rag_ids[rag_id].upload_documents(directory_path)
-
-    return "Rag Created"
+    return "Rag Created" if success else {"error": "Failed to upload documents."}
 
 # Initialize SocketIO client
 sio = socketio.Client()
@@ -147,7 +144,7 @@ def on_message(data):
         response['response']=formatted_text
 
         # Print the formatted output
-        print(response['response'])
+        #print("Response3333333333333333333:",response['response'])
 
         # Emit response back
         sio.emit('model-query', {"user_id":user_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token})

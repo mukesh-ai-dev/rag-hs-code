@@ -34,6 +34,7 @@ body {
     box-sizing: border-box;
     font-family: "Source Sans 3", sans-serif;
 }
+
 .main-wrapper{
     height: 100vh;
 }
@@ -991,7 +992,7 @@ transform: translateX(-100%);
 }
 
 .overlay-login {
-background-color: #193579;
+background-color: var(--primary-bg-color);
 color: #FFFFFF;
 position: relative;
 left: -100%;
@@ -1032,8 +1033,29 @@ transform: translateX(0);
 }
 
 .overlay-right {
-right: 0;
-transform: translateX(0);
+  right: 0;
+  transform: translateX(0);
+}
+.overlay-right h2, .overlay-left h2{
+  font-size: 22px;
+}
+.overlay-right, .overlay-left{
+  background-image: url(../media/images/ai-bg.png) !important;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  
+}
+.overlay-left{
+  position: relative;
+}
+.ai-curve{
+  width: 100%;
+  position: absolute;
+  bottom: 0;
+}
+.ai-curve img{
+ width: 100%;
 }
 
 .login-container.right-panel-active .overlay-right {
@@ -1079,14 +1101,14 @@ border-color: var(--primary-bg-color);
   padding: 12px;
   width: 40%;
   font-size: 18px;
-  border-radius: 4px;
-  background-color: #0c1d46;
+  border-radius: 40px;
+  background-color: var(--primary-text-color);
 }
 .main-content-wrapper{
 height: 100px;
 }
 .auth_main .auth_header h2, .auth_main .auth_header p, .auth_main .auth_header a, .forgot_password a{
-  color: #0C1D46;
+  color: var(--primary-text-color);
 }
 .auth_main .auth_header h3{
   color: var(--primary-text-color);
@@ -1266,6 +1288,11 @@ cursor: pointer;
 .digit-group {
   padding: 0 4rem;
 }
+@media(max-width:992px){
+  .digit-group {
+    padding: 0;
+  }
+}
 .digit-group .form-control {
   border-color: var(--primary-bg-color);
   height: 50px;
@@ -1397,12 +1424,12 @@ animation: spin 1.5s linear infinite;
 .talisman-btn{
   font-size: 16px;
   font-weight: 600;
-  background: #11224A;
+  background: var(--primary-text-color);
   border: 0px;
   padding: 1rem 4rem;
   letter-spacing: 1px;
   color: #fff;
-  border-radius: 8px;
+  border-radius: 40px;
   line-height: 22px;
 }
 
@@ -1422,6 +1449,87 @@ animation: spin 1.5s linear infinite;
   border-radius: 25px;
   padding: .6rem 1.3rem;
 }
+.mdi-eye-outline::before {
+  content: "\F6CF";
+}
+.mdi:before, .mdi-set {
+  display: inline-block;
+  font: normal normal normal 24px / 1 "Material Design Icons";
+  font-size: inherit;
+  text-rendering: auto;
+  line-height: inherit;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.toggle-password{
+  cursor: pointer;
+}
 
+/* country select dropdown */
+.countrycode-wrap .dropdown {
+  position: relative;
+  width: 100px;
+  user-select: none;
+  }
+
+  .countrycode-wrap .dropdown-toggle {
+  padding: 10px;
+  border-bottom: 1px solid #333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  }
+
+  .countrycode-wrap .dropdown-toggle img {
+  width: 20px;
+  height: 14px;
+  margin-right: 10px;
+  }
+
+  .countrycode-wrap .dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  border: 1px solid #ccc;
+  background: white;
+  max-height: 180px;
+  overflow-y: auto;
+  z-index: 1000;
+  display: none;
+  }
+
+  .countrycode-wrap .dropdown.open .dropdown-menu {
+  display: block;
+  }
+
+  .countrycode-wrap .search-input {
+  padding: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  font-size: 14px;
+  }
+
+  .countrycode-wrap .option {
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  }
+
+  .countrycode-wrap .option img {
+  width: 20px;
+  height: 14px;
+  }
+
+  .countrycode-wrap .option:hover {
+  background: #f0f0f0;
+  }
+/* /country select dropdown */
 
 /* ======= /Register and login ============= */

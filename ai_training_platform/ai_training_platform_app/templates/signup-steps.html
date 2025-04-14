@@ -1,359 +1,361 @@
-{% extends "base.html" %}
+{% extends "auth-base.html" %}
 {% load static %}
 {% block content %}
 
-<div class="container">
-    <section class="auth_main steps_section d-flex flex-wrap justify-content-between mb-3">
-        <div class="wrapper_steppers col-12 col-md-6 col-lg-6">
-            <!-- <div class="progress px-1" style="height: 3px;">
-                <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0"
-                    aria-valuemax="100"></div>
-            </div> -->
-            <div class="pe-4">
-                <h3 class="mb-4">You’re just one step away to your<br /> account..!</h3>
-                <div class="step-container d-flex justify-content-between flex-column gap-4">
-                    <div class="d-flex gap-3 align-items-center">
-                        <div class="step-circle mb-0 active" id="icon-1">
-                            <span class="step-count">1</span>
-                            <span class="success-icon">
-                                <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
-                            </span>
+<div class="container h-100">
+    <div class="h-100 ps-md-2 pe-md-1 d-lg-flex justify-content-lg-center align-items-lg-center">
+        <section class="auth_main steps_section d-flex flex-wrap justify-content-between mb-3">
+            <div class="wrapper_steppers col-12 col-md-6 col-lg-6">
+                <!-- <div class="progress px-1" style="height: 3px;">
+                    <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0"
+                        aria-valuemax="100"></div>
+                </div> -->
+                <div class="pe-4">
+                    <h3 class="mb-4">You’re just one step away to your<br /> account..!</h3>
+                    <div class="step-container d-flex justify-content-between flex-column gap-4">
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="step-circle mb-0 active" id="icon-1">
+                                <span class="step-count">1</span>
+                                <span class="success-icon">
+                                    <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
+                                </span>
+                            </div>
+                            <div class="d-flex flex-column justify-content-between gap-2">
+                                <h6 class="primary-text mb-0">Verify your Email OTP</h6>
+                                <p class="fs-12 text-process mb-0" id="step-1-processing">Processing</p>
+                                <p class="fs-12 text-success mb-0 d-none" id="step-1-complete">Complete</p>
+                            </div>
                         </div>
-                        <div class="d-flex flex-column justify-content-between gap-2">
-                            <h6 class="primary-text mb-0">Verify your Email OTP</h6>
-                            <p class="fs-12 text-process mb-0" id="step-1-processing">Processing</p>
-                            <p class="fs-12 text-success mb-0 d-none" id="step-1-complete">Complete</p>
-                        </div>
-                    </div>
 
-                    <!-- <div class="d-flex gap-3 align-items-center">
-                        <div class="step-circle mb-0" id="icon-2">
-                            <span class="step-count">2</span>
-                            <span class="pt-2 success-icon">
-                                <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
-                            </span>
-                        </div>
-                        <div class="d-flex flex-column justify-content-between gap-2">
-                            <h6 class="primary-text">Wallet configuration</h6>
-                            <p class="fs-12 text-process d-none" id="step-2-processing">Processing</p>
-                            <p class="fs-12 text-success d-none" id="step-2-complete">Complete</p>
-                        </div>
-                    </div> -->
+                        <!-- <div class="d-flex gap-3 align-items-center">
+                            <div class="step-circle mb-0" id="icon-2">
+                                <span class="step-count">2</span>
+                                <span class="pt-2 success-icon">
+                                    <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
+                                </span>
+                            </div>
+                            <div class="d-flex flex-column justify-content-between gap-2">
+                                <h6 class="primary-text">Wallet configuration</h6>
+                                <p class="fs-12 text-process d-none" id="step-2-processing">Processing</p>
+                                <p class="fs-12 text-success d-none" id="step-2-complete">Complete</p>
+                            </div>
+                        </div> -->
 
-                    
-                    <div class="d-flex gap-3 align-items-center">
-                        <div class="step-circle mb-0" id="icon-3">
-                            <span class="step-count">2</span>
-                            <span class="pt-2 success-icon">
-                                <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
-                            </span>
+                        
+                        <div class="d-flex gap-3 align-items-center">
+                            <div class="step-circle mb-0" id="icon-3">
+                                <span class="step-count">2</span>
+                                <span class="pt-2 success-icon">
+                                    <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
+                                </span>
+                            </div>
+                            <div class="d-flex flex-column justify-content-between gap-2">
+                                <h6 class="primary-text">Wallet configuration</h6>
+                                <p class="fs-12 text-process d-none" id="step-3-processing">Processing</p>
+                                <p class="fs-12 text-success d-none" id="step-3-complete">Complete</p>
+                            </div>
+                        </div>                    
+                        <div class="d-flex gap-3 align-items-center" style="display: none;">
+                            <div class="step-circle mb-0" id="icon-4">
+                                <span class="step-count">3</span>
+                                <span class="pt-2 success-icon">
+                                    <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
+                                </span>
+                            </div>
+                            <div class="d-flex flex-column justify-content-between gap-2">
+                                <h6 class="primary-text">Wallet connecting with account</h6>
+                                <p class="fs-12 text-process d-none" id="step-4-processing">Processing</p>
+                                <p class="fs-12 text-success d-none" id="step-4-complete">Complete</p>
+                            </div>
                         </div>
-                        <div class="d-flex flex-column justify-content-between gap-2">
-                            <h6 class="primary-text">Wallet configuration</h6>
-                            <p class="fs-12 text-process d-none" id="step-3-processing">Processing</p>
-                            <p class="fs-12 text-success d-none" id="step-3-complete">Complete</p>
+                        
+                        <div class="d-flex gap-3 align-items-center" style="display: none;">
+                            <div class="step-circle mb-0" id="icon-5">
+                                <span class="step-count">4</span>
+                                <span class="pt-2 success-icon">
+                                    <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
+                                </span>
+                            </div>
+                            <div class="d-flex flex-column justify-content-between gap-2">
+                                <h6 class="primary-text">Avail Octa AI service</h6>
+                                <p class="fs-12 text-process d-none" id="step-5-processing">Processing</p>
+                                <p class="fs-12 text-success d-none" id="step-5-complete">Complete</p>
+                            </div>
                         </div>
-                    </div>                    
-                    <div class="d-flex gap-3 align-items-center" style="display: none;">
-                        <div class="step-circle mb-0" id="icon-4">
-                            <span class="step-count">3</span>
-                            <span class="pt-2 success-icon">
-                                <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
-                            </span>
-                        </div>
-                        <div class="d-flex flex-column justify-content-between gap-2">
-                            <h6 class="primary-text">Wallet connecting with account</h6>
-                            <p class="fs-12 text-process d-none" id="step-4-processing">Processing</p>
-                            <p class="fs-12 text-success d-none" id="step-4-complete">Complete</p>
-                        </div>
+                        <!-- <div class="d-flex gap-3 align-items-center">
+                            <div class="step-circle mb-0" id="icon-6">
+                            <span class="step-count">6</span>
+                                <span class="pt-2 success-icon"><img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon"></span>
+                            </div>
+                            <div class="d-flex flex-column justify-content-between gap-2">
+                                <h6 class="primary-text">Activate your wallet in our mobile app</h6>
+                                <p class="fs-12 text-process d-none">Processing</p>
+                            </div>
+                        </div> -->
                     </div>
-                    
-                    <div class="d-flex gap-3 align-items-center" style="display: none;">
-                        <div class="step-circle mb-0" id="icon-5">
-                            <span class="step-count">4</span>
-                            <span class="pt-2 success-icon">
-                                <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
-                            </span>
-                        </div>
-                        <div class="d-flex flex-column justify-content-between gap-2">
-                            <h6 class="primary-text">Avail Octa AI service</h6>
-                            <p class="fs-12 text-process d-none" id="step-5-processing">Processing</p>
-                            <p class="fs-12 text-success d-none" id="step-5-complete">Complete</p>
-                        </div>
-                    </div>
-                    <!-- <div class="d-flex gap-3 align-items-center">
-                        <div class="step-circle mb-0" id="icon-6">
-                           <span class="step-count">6</span>
-                             <span class="pt-2 success-icon"><img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon"></span>
-                        </div>
-                        <div class="d-flex flex-column justify-content-between gap-2">
-                            <h6 class="primary-text">Activate your wallet in our mobile app</h6>
-                            <p class="fs-12 text-process d-none">Processing</p>
-                        </div>
-                    </div> -->
                 </div>
             </div>
-        </div>
-        <div class="auth_wrapper_multisteps col-12 col-md-6 col-lg-6 my-5 my-md-0">
-            <div id="multi-step-form" class="multi-step-form">
-                <div id="step-1" class="step step-1" style="display: none;">
-                    <div class="text-center p-4">
-                        <div>
-                            <img src="{% static 'assets/media/images/email-otp-img.svg' %}" alt="" class="img-fluid">
-                        </div>
-                        <div class="auth_header">
-                            <h3>Verify your Email address </h3>
-                        </div>
-                        <div class="reg-download-content my-4">
-                            <p class="fs-14">An OTP has been sent to your email <br>
-                                Please enter the code to verify your account.</p>
-                            <p class="fs-14 fw-bold mt-2">adam.smith21@gmail.com</p>
-                        </div>
-    
-                        <form id="otpForm" method="POST" action="?email={{ email }}">
-                            {% csrf_token %}
-                            <input type="hidden" name="email" value="{{ email }}">
-                            <div class="">
-                                <div class="digit-group row g-2" data-group-name="digits" data-autosubmit="false"
-                                    autocomplete="off">
-                                    <input class="form-control text-center col mx-2" type="text" id="digit-1" name="digit-1"
-                                        data-next="digit-2" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="digit-2" name="digit-2"
-                                        data-next="digit-3" data-previous="digit-1" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="digit-3" name="digit-3"
-                                        data-next="digit-4" data-previous="digit-2" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="digit-4" name="digit-4"
-                                        data-next="digit-5" data-previous="digit-3" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="digit-5" name="digit-5"
-                                        data-next="digit-6" data-previous="digit-4" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="digit-6" name="digit-6"
-                                        data-previous="digit-5" maxlength="1" />
-                                </div>
-                                <div id="error-message" class="text-danger text-center fs-6 mt-3"></div>
-                                {% if error %}
-                                <p class="text-danger text-center fs-6 mt-3">{{ error }}</p>
-                                {% endif %}
+            <div class="auth_wrapper_multisteps col-12 col-md-6 col-lg-6 my-5 my-md-0">
+                <div id="multi-step-form" class="multi-step-form">
+                    <div id="step-1" class="step step-1">
+                        <div class="text-center p-4">
+                            <div>
+                                <img src="{% static 'assets/media/images/email-otp-img.svg' %}" alt="" class="img-fluid">
                             </div>
-
+                            <div class="auth_header">
+                                <h3>Verify your Email address </h3>
+                            </div>
                             <div class="reg-download-content my-4">
-                                <p class="fs-14">Want to change your Email address? <strong><a href="#" class="custom-link">Change here</a></strong> </p>
+                                <p class="fs-14">An OTP has been sent to your email <br>
+                                    Please enter the code to verify your account.</p>
+                                <p class="fs-14 fw-bold mt-2">adam.smith21@gmail.com</p>
                             </div>
-                            <div class="d-flex justify-content-center step-buttons-section mb-4">
-                                <button type="button" id="" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Verify Email</span></button>
-                            </div>
-                            <div class="resend-otp-container text-center">  
-                                <a id="actionTimer" class="actionTimerbtn text-decoration-none">
-                                    <span id="otpText">Resend OTP</span>
-                                    <div id="resetTimerWrapper" class="resetTimerWrapper">
-                                        <span id="resetTimer" class="resetTimer"></span>
-                                        <span class="primary-text fs-12">Sec</span>
+        
+                            <form id="otpForm" method="POST" action="?email={{ email }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="email" value="{{ email }}">
+                                <div class="">
+                                    <div class="digit-group row g-2" data-group-name="digits" data-autosubmit="false"
+                                        autocomplete="off">
+                                        <input class="form-control text-center col mx-2" type="text" id="digit-1" name="digit-1"
+                                            data-next="digit-2" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="digit-2" name="digit-2"
+                                            data-next="digit-3" data-previous="digit-1" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="digit-3" name="digit-3"
+                                            data-next="digit-4" data-previous="digit-2" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="digit-4" name="digit-4"
+                                            data-next="digit-5" data-previous="digit-3" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="digit-5" name="digit-5"
+                                            data-next="digit-6" data-previous="digit-4" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="digit-6" name="digit-6"
+                                            data-previous="digit-5" maxlength="1" />
                                     </div>
-                                </a>
-                                <br>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- <div id="step-2" class="step step-2" style="display: none;">
-                    <div class="text-center p-4">
-                        <div>
-                            <img src="{% static 'assets/images/email-otp-img.svg' %}" alt="" class="img-fluid">
-                        </div>
-                        <div class="auth_header">
-                            <h3>Verify your Phone Number </h3>
-                        </div>
-                        <div class="reg-download-content my-4">
-                            <p class="fs-14">An OTP has been sent to your Phone Number <br>
-                                Please enter the code to verify your account.</p>
-                            <p class="fs-14 fw-bold mt-2">{{ contact_number }}</p>
-                        </div>
-                
-                        <form id="otpForm" method="POST" action="?email={{ contact_number }}">
-                            {% csrf_token %}
-                            <input type="hidden" name="email" value="{{ contact_number }}">
-                            <div class="">
-                                <div class="digit-group row g-2" data-group-name="digits" data-autosubmit="false" autocomplete="off">
-                                    <input class="form-control text-center col mx-2" type="text" id="phone-digit-1" name="digit-1"
-                                        data-next="phone-digit-2" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="phone-digit-2" name="digit-2"
-                                        data-next="phone-digit-3" data-previous="phone-digit-1" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="phone-digit-3" name="digit-3"
-                                        data-next="phone-digit-4" data-previous="phone-digit-2" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="phone-digit-4" name="digit-4"
-                                        data-next="phone-digit-5" data-previous="phone-digit-3" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="phone-digit-5" name="digit-5"
-                                        data-next="phone-digit-6" data-previous="phone-digit-4" maxlength="1" />
-                                    <input class="form-control text-center col mx-2" type="text" id="phone-digit-6" name="digit-6"
-                                        data-previous="phone-digit-5" maxlength="1" />
+                                    <div id="error-message" class="text-danger text-center fs-6 mt-3"></div>
+                                    {% if error %}
+                                    <p class="text-danger text-center fs-6 mt-3">{{ error }}</p>
+                                    {% endif %}
                                 </div>
-                                <div id="error-message" class="text-danger text-center fs-6 mt-3"></div>
-                                {% if error %}
-                                <p class="text-danger text-center fs-6 mt-3">{{ error }}</p>
-                                {% endif %}
+
+                                <div class="reg-download-content my-4">
+                                    <p class="fs-14">Want to change your Email address? <strong><a href="#" class="custom-link">Change here</a></strong> </p>
+                                </div>
+                                <div class="d-flex justify-content-center step-buttons-section mb-4">
+                                    <button type="button" id="" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Verify Email</span></button>
+                                </div>
+                                <div class="resend-otp-container text-center">  
+                                    <a id="actionTimer" class="actionTimerbtn text-decoration-none">
+                                        <span id="otpText">Resend OTP</span>
+                                        <div id="resetTimerWrapper" class="resetTimerWrapper">
+                                            <span id="resetTimer" class="resetTimer"></span>
+                                            <span class="primary-text fs-12">Sec</span>
+                                        </div>
+                                    </a>
+                                    <br>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- <div id="step-2" class="step step-2" style="display: none;">
+                        <div class="text-center p-4">
+                            <div>
+                                <img src="{% static 'assets/images/email-otp-img.svg' %}" alt="" class="img-fluid">
                             </div>
-                            <div class="resend-otp-container text-center">  
-                                <a id="actionTimer" class="actionTimerbtn">
-                                    <span id="otpText">Resend OTP</span>
-                                    <div id="resetTimerWrapper" class="resetTimerWrapper">
-                                        <span id="resetTimer" class="resetTimer"></span>
-                                        <span class="primary-text fs-12">Sec</span>
+                            <div class="auth_header">
+                                <h3>Verify your Phone Number </h3>
+                            </div>
+                            <div class="reg-download-content my-4">
+                                <p class="fs-14">An OTP has been sent to your Phone Number <br>
+                                    Please enter the code to verify your account.</p>
+                                <p class="fs-14 fw-bold mt-2">{{ contact_number }}</p>
+                            </div>
+                    
+                            <form id="otpForm" method="POST" action="?email={{ contact_number }}">
+                                {% csrf_token %}
+                                <input type="hidden" name="email" value="{{ contact_number }}">
+                                <div class="">
+                                    <div class="digit-group row g-2" data-group-name="digits" data-autosubmit="false" autocomplete="off">
+                                        <input class="form-control text-center col mx-2" type="text" id="phone-digit-1" name="digit-1"
+                                            data-next="phone-digit-2" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="phone-digit-2" name="digit-2"
+                                            data-next="phone-digit-3" data-previous="phone-digit-1" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="phone-digit-3" name="digit-3"
+                                            data-next="phone-digit-4" data-previous="phone-digit-2" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="phone-digit-4" name="digit-4"
+                                            data-next="phone-digit-5" data-previous="phone-digit-3" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="phone-digit-5" name="digit-5"
+                                            data-next="phone-digit-6" data-previous="phone-digit-4" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="phone-digit-6" name="digit-6"
+                                            data-previous="phone-digit-5" maxlength="1" />
                                     </div>
+                                    <div id="error-message" class="text-danger text-center fs-6 mt-3"></div>
+                                    {% if error %}
+                                    <p class="text-danger text-center fs-6 mt-3">{{ error }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="resend-otp-container text-center">  
+                                    <a id="actionTimer" class="actionTimerbtn">
+                                        <span id="otpText">Resend OTP</span>
+                                        <div id="resetTimerWrapper" class="resetTimerWrapper">
+                                            <span id="resetTimer" class="resetTimer"></span>
+                                            <span class="primary-text fs-12">Sec</span>
+                                        </div>
+                                    </a>
+                                    <br>
+                                </div>
+                            </form>
+                        </div>
+                    </div> -->
+                    
+                    <div id="step-3" class="step step-3 text-center" style="display: none;">
+                        <div class="p-5">
+                            <div class="auth_header text-center">
+                                <h3 class="">Checking Wallet Configuration</h3>
+                            </div>
+                            <!-- <div class="loader-steps d-flex justify-content-center">
+                                <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
+                            </div>  -->
+                            <div class="loader-container">
+                                <div class="extension-loader"></div>
+                                <div class="loader-text">Wait</div>
+                            </div>              
+                            <div class="fs-14">
+                                <p>If you have already installed the extension, please <strong><a href="#" class="custom-link text-decoration-none">sign in</a></strong></p>
+                            </div>
+                            <div class="separator">
+                                <span>OR</span>
+                            </div>
+                            <div class="reg-download-content mb-5">
+                                <p>If you haven't downloaded the extension yet, please click here to download and install it in your browser.</p>
+                            </div>
+                            <div class="d-flex justify-content-center step-buttons-section d-none">
+                                <button type="button" class="btn btn-secondary checktalismanwallet-btn next-step"></button>
+                            </div>
+                            <p class="py-1 text-danger text-center d-none" id="checktalismanerror" style="margin-top: -2rem; margin-bottom: 2rem;"></p>
+                            <p class="py-1 text-center text-center d-none" id="checktalismanwalleterror" style="color: black;">Please wait wallet is generating.</p>
+                            <button class="blue-btn">
+                                <a class="extension-btn text-decoration-none" 
+                                href="{{extension_url}}/{{extension_id}}" 
+                                target="_blank"><img src="{% static 'assets/media/images/download_icon.svg' %}" class="img-fluid" alt="icon"><span>Extension</span>
                                 </a>
-                                <br>
-                            </div>
-                        </form>
+                            </button>
                     </div>
-                </div> -->
-                
-                <div id="step-3" class="step step-3 text-center" style="display: none;">
-                    <div class="p-5">
-                        <div class="auth_header text-center">
-                            <h3 class="">Checking Wallet Configuration</h3>
-                        </div>
-                        <!-- <div class="loader-steps d-flex justify-content-center">
-                            <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
-                        </div>  -->
-                        <div class="loader-container">
-                            <div class="extension-loader"></div>
-                            <div class="loader-text">Wait</div>
-                        </div>              
-                        <div class="fs-14">
-                            <p>If you have already installed the extension, please <strong><a href="#" class="custom-link text-decoration-none">sign in</a></strong></p>
-                        </div>
-                        <div class="separator">
-                            <span>OR</span>
-                        </div>
-                        <div class="reg-download-content mb-5">
-                            <p>If you haven't downloaded the extension yet, please click here to download and install it in your browser.</p>
-                        </div>
-                        <div class="d-flex justify-content-center step-buttons-section d-none">
-                            <button type="button" class="btn btn-secondary checktalismanwallet-btn next-step"></button>
-                        </div>
-                        <p class="py-1 text-danger text-center d-none" id="checktalismanerror" style="margin-top: -2rem; margin-bottom: 2rem;"></p>
-                        <p class="py-1 text-center text-center d-none" id="checktalismanwalleterror" style="color: black;">Please wait wallet is generating.</p>
-                        <button class="blue-btn">
-                            <a class="extension-btn text-decoration-none" 
-                            href="{{extension_url}}/{{extension_id}}" 
-                            target="_blank"><img src="{% static 'assets/media/images/download_icon.svg' %}" class="img-fluid" alt="icon"><span>Extension</span>
-                            </a>
-                        </button>
-                   </div>
-                </div>
-    
-                <div id="step-4" class="step step-4 text-center"  style="display: none;">
-                  <div class="p-4">
-                    <div class="d-flex justify-content-center flex-column">
-                        <div class="auth_header">
-                            <h3 class="mt-3">Connecting wallet with your account</h3>
-                        </div>
                     </div>
-                    <div class="d-flex justify-content-center reg-download-content mt-4">
-                        <p>Please connect your wallet to your account. This will allow you to access all the features linked to your account.</p>
-                    </div>               
-                    <div class="d-flex justify-content-center step-buttons-section">
-                        <button type="button" id="connectwallet-btn" class="d-flex align-items-center btn-primary blue-btn gap-2" onclick="walletconnect()"><img src="{% static 'assets/media/images/connect-icon.svg' %}" class="img-fluid" alt="icon"><span>Connect account</span></button>
-                    </div>
-                    <p class="py-1 text-danger text-center d-none" id="connectwalleterror"></p>
-                 </div>
-                </div>
-                     
-                <div id="step-5" class="step step-5 text-center" style="display: none;">
+        
+                    <div id="step-4" class="step step-4 text-center"  style="display: none;">
                     <div class="p-4">
-                      <div class="d-flex justify-content-center flex-column">
-                          <img src="{% static 'assets/media/images/avail-service.svg' %}" alt="img" style="height:332px; width: auto;" >
-                      </div>
-                      <div class="d-flex justify-content-center reg-download-content mt-4">
-                          <p>Click the <strong>'Avail Service'</strong> button to access Octa AI services.</p>
-                      </div>               
-                      <div class="d-flex justify-content-center step-buttons-section">
-                          <button type="button" id="" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Avail service</span></button>
-                      </div>
-                      <p class="py-1 text-danger text-center d-none" id=""></p>
-                   </div>
-                </div>
-
-                <div id="step-6" class="step step-6 text-center">
-                    <div class="p-4">
-                      <div class="d-flex justify-content-center flex-column">
-                          <img src="{% static 'assets/media/images/final-step.svg' %}" alt="img" style="" >
-                      </div>
-                      <div class="d-flex justify-content-center reg-download-content mt-4">
-                          <p><span class="text-success"> <strong>Congratulations!</strong> </span> Your signup process has been successfully completed. Please click below to log in to Octa AI.</p>
-                      </div>               
-                      <div class="d-flex justify-content-center step-buttons-section">
-                          <button type="button" id="" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Log in Now</span></button>
-                      </div>
-                      <p class="py-1 text-danger text-center d-none" id=""></p>
-                   </div>
-                </div>
-
-                <!-- <div id="step-5" class="step step-5 text-center" style="display: none;">
-                    <div class="wallet-steps-wrapper p-4 px-5">
-                        <div>
-                            <h1>Download our IAM mobile app</h1>
-                        </div>
-                        <div class="reg-download-content mt-4">
-                            <p class="fs-14">Simply scan the QR code to download our mobile app. Get started in seconds and enjoy a seamless experience!</p>
-                        </div> 
-                        <div class="my-5">
-                            <div class="qrcodeWrapper">
-                                <span class="corner-border-left"></span>
-                                <img src="{% static 'assets/images/app.png' %}" alt="QR-Code" class="img-fluid">
-                                <span class="corner-border-right"></span>
+                        <div class="d-flex justify-content-center flex-column">
+                            <div class="auth_header">
+                                <h3 class="mt-3">Connecting wallet with your account</h3>
                             </div>
-                        </div>   
-                        <div class="mb-3">
-                            <p class="fs-14 fw-bold">Scan the QR code to download our app from the Play Store.</p>
                         </div>
+                        <div class="d-flex justify-content-center reg-download-content mt-4">
+                            <p>Please connect your wallet to your account. This will allow you to access all the features linked to your account.</p>
+                        </div>               
                         <div class="d-flex justify-content-center step-buttons-section">
-                            <button type="button" id="step-5-next" class="checkotp-btn">Next</button>
+                            <button type="button" id="connectwallet-btn" class="d-flex align-items-center btn-primary blue-btn gap-2" onclick="walletconnect()"><img src="{% static 'assets/media/images/connect-icon.svg' %}" class="img-fluid" alt="icon"><span>Connect account</span></button>
                         </div>
+                        <p class="py-1 text-danger text-center d-none" id="connectwalleterror"></p>
                     </div>
-                </div>
-    
-                <div id="step-6" class="step step-6 text-center" style="display: none;">
-                    <div class="wallet-steps-wrapper p-4 px-5">
-                        <div class="mb-3">
-                            <h1>Sign in using mobile app</h1>
+                    </div>
+                        
+                    <div id="step-5" class="step step-5 text-center" style="display: none;">
+                        <div class="p-4">
+                        <div class="d-flex justify-content-center flex-column">
+                            <img src="{% static 'assets/media/images/avail-service.svg' %}" alt="img" style="height:332px; width: auto;" >
                         </div>
-                        <div class="reg-download-content mt-4">
-                            <p class="fs-14">Log in easily through our mobile app for quick access to your account. Stay connected anytime, anywhere!</p>
+                        <div class="d-flex justify-content-center reg-download-content mt-4">
+                            <p>Click the <strong>'Avail Service'</strong> button to access Octa AI services.</p>
+                        </div>               
+                        <div class="d-flex justify-content-center step-buttons-section">
+                            <button type="button" id="" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Avail service</span></button>
                         </div>
+                        <p class="py-1 text-danger text-center d-none" id=""></p>
+                    </div>
+                    </div>
 
-                       
-                        <div class="my-5">
-                            <div class="qrcodeWrapper">
-                                <span class="corner-border-left"></span>
-                                <img id="qr-code-image" src="" alt="QR-Code" class="img-fluid">
-                                <span class="corner-border-right"></span>
-                                <p id="qr-error-msg" class="text-danger mt-3"></p>
+                    <div id="step-6" class="step step-6 text-center" style="display: none;">
+                        <div class="p-4">
+                        <div class="d-flex justify-content-center flex-column">
+                            <img src="{% static 'assets/media/images/final-step.svg' %}" alt="img" style="" >
+                        </div>
+                        <div class="d-flex justify-content-center reg-download-content mt-4">
+                            <p><span class="text-success"> <strong>Congratulations!</strong> </span> Your signup process has been successfully completed. Please click below to log in to Octa AI.</p>
+                        </div>               
+                        <div class="d-flex justify-content-center step-buttons-section">
+                            <button type="button" id="" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Log in Now</span></button>
+                        </div>
+                        <p class="py-1 text-danger text-center d-none" id=""></p>
+                    </div>
+                    </div>
+
+                    <!-- <div id="step-5" class="step step-5 text-center" style="display: none;">
+                        <div class="wallet-steps-wrapper p-4 px-5">
+                            <div>
+                                <h1>Download our IAM mobile app</h1>
+                            </div>
+                            <div class="reg-download-content mt-4">
+                                <p class="fs-14">Simply scan the QR code to download our mobile app. Get started in seconds and enjoy a seamless experience!</p>
+                            </div> 
+                            <div class="my-5">
+                                <div class="qrcodeWrapper">
+                                    <span class="corner-border-left"></span>
+                                    <img src="{% static 'assets/images/app.png' %}" alt="QR-Code" class="img-fluid">
+                                    <span class="corner-border-right"></span>
+                                </div>
+                            </div>   
+                            <div class="mb-3">
+                                <p class="fs-14 fw-bold">Scan the QR code to download our app from the Play Store.</p>
+                            </div>
+                            <div class="d-flex justify-content-center step-buttons-section">
+                                <button type="button" id="step-5-next" class="checkotp-btn">Next</button>
                             </div>
                         </div>
                     </div>
-                </div> -->
-            </div>
-            <!-- <div
-            id="loader-overlay"
-            class=""
-            style="
-              position: fixed;
-              top: 0;
-              left: 0;
-              width: 100%;
-              height: 100%;
-              background: rgba(255, 255, 255, 0.2);
-              display: flex;
-              justify-content: center;
-              align-items: center;
-              z-index: 9999;
-            "
-          >
-            <div class="loader-steps d-flex justify-content-center">
-              <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
-            </div>
-        </div> -->
-    </section>
+        
+                    <div id="step-6" class="step step-6 text-center" style="display: none;">
+                        <div class="wallet-steps-wrapper p-4 px-5">
+                            <div class="mb-3">
+                                <h1>Sign in using mobile app</h1>
+                            </div>
+                            <div class="reg-download-content mt-4">
+                                <p class="fs-14">Log in easily through our mobile app for quick access to your account. Stay connected anytime, anywhere!</p>
+                            </div>
+
+                        
+                            <div class="my-5">
+                                <div class="qrcodeWrapper">
+                                    <span class="corner-border-left"></span>
+                                    <img id="qr-code-image" src="" alt="QR-Code" class="img-fluid">
+                                    <span class="corner-border-right"></span>
+                                    <p id="qr-error-msg" class="text-danger mt-3"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div> -->
+                </div>
+                <!-- <div
+                id="loader-overlay"
+                class=""
+                style="
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(255, 255, 255, 0.2);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                z-index: 9999;
+                "
+            >
+                <div class="loader-steps d-flex justify-content-center">
+                <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
+                </div>
+            </div> -->
+        </section>
+   </div>
 </div>
 <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
 <script>
