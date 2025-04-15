@@ -70,10 +70,10 @@ def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
     
     phrases = [
-        "who are you","hi","hello", "who made you", "who is your creater", "which model", "who create you",
+        "who are you","hello", "who made you", "who is your creater", "which model", "who create you",
         "who is your developers", "who build you", "what model", "who develop you", "who developed you",
         "who is your developer", "who design you", "name your developer", "name you model",
-        "who make you", "who is your founder", "what is your name", "what is your nationality", "are you"
+        "who make you", "who is your founder", "what is your name", "what is your nationality"
     ]
 
     return any(phrase in cleaned_input for phrase in phrases)
