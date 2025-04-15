@@ -66,7 +66,7 @@
                     <div class="chat-details">
                         <p>{{chat.Message}}</p>
                     </div>
-                    <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                    <span onclick="copyResponse(this)" class="material-symbols-rounded"><i class="fa fa-clone" aria-hidden="true"></i></span>
                 </div>
             </div>
             {% endif %}
@@ -77,9 +77,11 @@
                     <div class="chat-details">
                         <p>{{ chat.Message|safe }}</p>
                     </div>
-                    <span onclick="copyResponse(this)" class="material-symbols-rounded">content_copy</span>
+                    <span onclick="copyResponse(this)" class="material-symbols-rounded"><i class="fa fa-clone" aria-hidden="true"></i></span>
                 </div>
-            </div>    
+               
+            </div>   
+             
             {% endif %}
         {% endfor %}
     </div>
@@ -88,12 +90,13 @@
     <!-- <div id="loader" class="dot-loader" style="display: none;">
         <div class="dot"></div>
     </div> -->
+
     <div id="main_loader" class="loader-container" style="position: relative; display: none;">
         <div class="circle"></div>
-        <img class="logo" src="{% static 'assets/media/images/theme-icon.svg' %}" alt="Logo">
+        <img class="logo" src="{% static 'assets/media/app/mini-logo.svg' %}" alt="Logo">
     </div>
 
-    <footer class="stickyFooter"  style="position: relative; margin-top: 50px;">
+    <footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
     <div class="typing-container">
         <div class="typing-content">
             <div class="typing-textarea">
@@ -139,6 +142,7 @@
         userMessage = document.getElementsByClassName('chat-outgoing')
         if (userMessage.length > 0) {
             document.getElementById('welcome_div').style.display = 'none';
+            document.getElementById('search-wrap').style.marginBottom = '0';
         }
     </script>
 
@@ -200,7 +204,7 @@
                     <div class='chat-details'>
                         <p>${userInput}</p>
                     </div>
-                    <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                    <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
                 </div>
             `;
             chatContainer.appendChild(chatOutgoing);
@@ -237,7 +241,7 @@
                                 <div class='chat-details'>
                                     <p>Sorry for the inconvenience! It seems that the server is currently unavailable. Our team is working to resolve the issue, and we'll be back online shortly. Please try again later.</p>
                                 </div>
-                                <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                                <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
                             </div>
                         `;
                         chatContainer.appendChild(chatIncoming);
@@ -261,7 +265,7 @@
                                     <div class='chat-details'>
                                         ${formattedResponse}
                                     </div>
-                                    <span onclick='copyResponse(this)' class='material-symbols-rounded'>content_copy</span>
+                                    <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
                                 </div>
                             `;
                             chatContainer.appendChild(chatIncoming);
@@ -435,6 +439,24 @@
                 }
             }
         });
+    </script>
+
+<script>
+   document.addEventListener("DOMContentLoaded", function() {
+    const chatInput = document.getElementById('chat-input-text');
+    const searchWrap = document.querySelector('.search-wrap');
+
+    if (chatInput && searchWrap) {
+        chatInput.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();  
+                searchWrap.classList.add('mb-0');  
+            }
+        });
+    }
+  
+});
+
     </script>
     
 {% endblock content %}
