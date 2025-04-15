@@ -85,7 +85,7 @@ def upload_documents(request):
                 'user_id': user_id,
                 'model_type': model_type,
                 'document_id': str(document_id),
-                'directory_path': os.path.dirname(document.document.path)
+                'directory_path': 'uploads/' + str(user_id) + '/' + str(document_id)
             })
             return redirect('employee_landing')
 
