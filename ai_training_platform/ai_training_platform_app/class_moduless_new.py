@@ -149,7 +149,7 @@ def process_all_files(directory_path):
     
 
 class CustomsDocumentProcessor:
-    def __init__(self, rag_id, storage_dir=os.path.dirname("/media/hybrid_rag/data_new")):
+    def __init__(self, rag_id, storage_dir=os.path.dirname("/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new")):
         self.rag_id = rag_id
         self.storage_dir = os.path.join(storage_dir, rag_id)
         os.makedirs(self.storage_dir, exist_ok=True)
