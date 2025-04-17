@@ -1,5 +1,14 @@
 import os
 import re
+
+import pytesseract
+from PIL import Image
+import cv2
+import numpy as np
+from langdetect import detect
+import fitz  # from pymupdf
+import io
+
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 from llama_index.core import (
     SimpleDirectoryReader,
@@ -61,17 +70,86 @@ def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
     
     phrases = [
-        "who are you","hi","hello", "who made you", "who is your creater", "which model", "who create you",
+        "who are you","hello", "who made you", "who is your creater", "which model", "who create you",
         "who is your developers", "who build you", "what model", "who develop you", "who developed you",
         "who is your developer", "who design you", "name your developer", "name you model",
-        "who make you", "who is your founder", "what is your name", "what is your nationality", "are you"
+        "who make you", "who is your founder", "what is your name", "what is your nationality"
     ]
 
     return any(phrase in cleaned_input for phrase in phrases)
+
+def process_all_files(directory_path):
+    if not os.path.isdir(directory_path):
+        print("❌ Invalid directory path.")
+        return
+
+    for filename in os.listdir(directory_path):
+        file_path = os.path.join(directory_path, filename)
+        if not os.path.isfile(file_path):
+            continue
+
+        ext = filename.lower().split('.')[-1]
+        file_type = 'image' if ext in ['jpg', 'jpeg', 'png'] else 'pdf' if ext == 'pdf' else 'unknown'
+        if file_type == 'unknown':
+            continue
+
+        images = []
+        if file_type == 'image':
+            images = [Image.open(file_path)]
+        elif file_type == 'pdf':
+            doc = fitz.open(file_path)
+            for i in range(len(doc)):
+                pix = doc[i].get_pixmap(dpi=300)
+                img_data = pix.tobytes("png")
+                images.append(Image.open(io.BytesIO(img_data)))
+
+        base_name = os.path.splitext(os.path.basename(file_path))[0]
+        output_txt_path = os.path.join(directory_path, f"{base_name}.txt")
+
+        with open(output_txt_path, "w", encoding="utf-8") as txt_file:
+            txt_file.write(f"Text extracted from: {base_name}\n\n")
+
+            for i, pil_img in enumerate(images):
+                print(f"\n🖼️ Processing Image {i+1} from file: {filename}...\n")
+
+                image = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
+                gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+                blur = cv2.GaussianBlur(gray, (5, 5), 0)
+                thresh = cv2.adaptiveThreshold(blur, 255,
+                                               cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+                                               cv2.THRESH_BINARY_INV, 31, 8)
+                processed = cv2.bitwise_not(thresh)
+
+                custom_config = r'--oem 3 --psm 6'
+                full_text = pytesseract.image_to_string(Image.fromarray(processed), lang='ara+eng', config=custom_config).strip()
+
+                arabic_lines, english_lines = [], []
+                for line in full_text.splitlines():
+                    if not line.strip():
+                        continue
+                    try:
+                        lang = detect(line)
+                        if lang == 'ar':
+                            arabic_lines.append(line)
+                        elif lang == 'en':
+                            english_lines.append(line)
+                    except:
+                        continue
+
+                arabic_text = '\n'.join(arabic_lines)
+                english_text = '\n'.join(english_lines)
+                total_chars = len([c for c in full_text if c.strip()])
+                h, w = processed.shape
+                density = total_chars / (h * w)
+                accuracy = min(round(density * 1_500_000, 2), 100.0)
+
+                txt_file.write(f"--- Image {i+1} ---\n")
+                txt_file.write(arabic_text + "\n\n")
+                txt_file.write(english_text + "\n\n")
     
 
 class CustomsDocumentProcessor:
-    def __init__(self, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    def __init__(self, rag_id, storage_dir=os.path.dirname("/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new")):
         self.rag_id = rag_id
         self.storage_dir = os.path.join(storage_dir, rag_id)
         os.makedirs(self.storage_dir, exist_ok=True)
@@ -126,6 +204,7 @@ class CustomsDocumentProcessor:
 
     def upload_documents(self, directory_path: str, update_global=True) -> bool:
         try:
+            process_all_files(directory_path)
             documents = SimpleDirectoryReader(directory_path).load_data()
             nodes = splitter.get_nodes_from_documents(documents)
             final_chunks = [node.get_text() for node in nodes]
@@ -153,7 +232,7 @@ class CustomsDocumentProcessor:
     def query(self, query_text: str) -> str:
         try:
             if check_personal_words(query_text):
-                return "Hi, I am Dubai customs chatbot"
+                return "I am Dubai custom chatbot"
             if self.documents_loaded:
                 response = str(self.index.as_query_engine(vector_store_query_mode="hybrid",
                 similarity_top_k=10,
@@ -166,35 +245,204 @@ class CustomsDocumentProcessor:
             return "No documents uploaded yet."
         except Exception as e:
             return f" Error processing query: {e}"
+        
+# import os
+# import re
+# from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+# from llama_index.core import (
+#     SimpleDirectoryReader,
+#     Settings,
+#     VectorStoreIndex,
+#     StorageContext,
+#     Document,
+#     load_index_from_storage
+# )
+# from llama_index.llms.ollama import Ollama
+# from llama_index.vector_stores.qdrant import QdrantVectorStore
+# from qdrant_client import QdrantClient
+# from llama_index.embeddings.ollama import OllamaEmbedding
+# from llama_index.core.node_parser import SentenceSplitter, SemanticSplitterNodeParser
+
+# # Initialize LLM and Embedding
+# llm = Ollama(model="llama3.1:8b", request_timeout=2400.0, generate_kwargs={"temperature": 0.0})
+# Settings.llm = llm
+# embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-m3")
+# Settings.embed_model = embed_model
+# splitter = SemanticSplitterNodeParser(buffer_size=1, breakpoint_percentile_threshold=95, embed_model=embed_model)
+
+# def clean_text(text):
+#     # Remove specified special characters and replace them with a space
+#     cleaned_text = re.sub(r'[\/\\\(\)\{\}\[\]\-\:]', ' ', text)
+    
+#     # Replace multiple spaces/tabs/newlines with a single space
+#     cleaned_text = re.sub(r'\s+', ' ', cleaned_text)  
+    
+#     # Remove leading and trailing spaces
+#     cleaned_text = cleaned_text.strip()
+    
+#     return cleaned_text
+
+# from rich.markdown import Markdown
+# from rich.console import Console
+# from rich.text import Text
+
+# def format_custom_notice(text: str) -> str:
+#     """
+#     Formats the given text in a user-friendly way using rich Markdown and returns it as a string.
+    
+#     Args:
+#         text (str): The text to be formatted.
+        
+#     Returns:
+#         str: The formatted text as a string.
+#     """
+#     console = Console()
+#     md = Markdown(text)
+#     with console.capture() as capture:
+#         console.print(md)
+#     return capture.get()
+
+# import re
+
+# def check_personal_words(input_text):
+#     # Normalize input
+#     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
+    
+#     phrases = [
+#         "who are you","hi","hello", "who made you", "who is your creater", "which model", "who create you",
+#         "who is your developers", "who build you", "what model", "who develop you", "who developed you",
+#         "who is your developer", "who design you", "name your developer", "name you model",
+#         "who make you", "who is your founder", "what is your name", "what is your nationality", "are you"
+#     ]
+
+#     return any(phrase in cleaned_input for phrase in phrases)
+    
+
+# class CustomsDocumentProcessor:
+#     def __init__(self, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+#         self.rag_id = rag_id
+#         self.storage_dir = os.path.join(storage_dir, rag_id)
+#         os.makedirs(self.storage_dir, exist_ok=True)
+
+#         self.vector_store = None
+#         self.index = None
+#         self.documents_loaded = False
+#         self.storage_context = None
+
+#         # Initialize Qdrant
+#         self.qdrant_client = QdrantClient(url="http://localhost:6333") 
+#         self.vector_store = QdrantVectorStore(
+#             client=self.qdrant_client,
+#             collection_name=f"paper_{self.rag_id}",
+#             enable_hybrid=True,
+#             batch_size=20,
+#         )
+
+#         # Load existing index
+#         self._load_existing_index()
+
+#     def _load_existing_index(self):
+#         try:
+#             self.storage_context = StorageContext.from_defaults(vector_store=self.vector_store,
+#                                                            persist_dir=self.storage_dir)
+#             self.index = load_index_from_storage(self.storage_context)
+            
+#             self.documents_loaded = True
+#             print(f"Index loaded for user {self.rag_id}.")
+#         except FileNotFoundError:
+#             print(f"No existing index for user {self.rag_id}. A new index will be created.")
+#             self.documents_loaded = False
+#         except Exception as e:
+#             print(f"Error loading index for {self.rag_id}: {e}")
+#             self.documents_loaded = False
+
+#     def _direct_llm_query(self, query_text: str) -> str:
+#         prompt = f"""
+#         Please provide a helpful and informative response to the following query:
+
+#         Query: {query_text}
+
+#         Note: mention information in a Html tags with proper heading and highlight the important words.
+#         """
+#         try:
+#             response = llm.complete(prompt)
+#             return getattr(response, "text", str(response)) or "I'm unable to generate a response at the moment."
+#         except Exception as e:
+#             return f"Error processing direct query: {e}"
 
 
-    # def query(self, query_text: str) -> str:
-    #     try:
-    #         if check_personal_words(query_text):
-    #             return "I am Dubai custom chatbot"
 
-    #         if self.documents_loaded:
-    #             response = str(self.index.as_query_engine(
-    #                 vector_store_query_mode="hybrid",
-    #                 similarity_top_k=10,
-    #                 alpha=0.75,
-    #                 enable_bm25=True
-    #             ).query(clean_text(query_text)))
+#     def upload_documents(self, directory_path: str, update_global=True) -> bool:
+#         try:
+#             documents = SimpleDirectoryReader(directory_path).load_data()
+#             nodes = splitter.get_nodes_from_documents(documents)
+#             final_chunks = [node.get_text() for node in nodes]
+#             final_docs = [Document(text=clean_text(chunk)) for chunk in final_chunks]
 
-    #             response_lower = response.lower()
+#             # Append new nodes instead of recreating the index
+#             if self.documents_loaded:
+#                 for i in range(0, len(final_docs)):
+#                     self.index.insert(final_docs[i])
+#                 print(f"New documents appended to existing index for {self.rag_id}.")
+#             else:
+#                 self.storage_context = StorageContext.from_defaults(vector_store=self.vector_store)
+#                 self.index = VectorStoreIndex.from_documents(final_docs, storage_context=self.storage_context)
+#                 print(f"New index created for {self.rag_id}.")
+#             self.documents_loaded = True
+#             self.storage_context.persist(persist_dir=self.storage_dir)
 
-    #             if (
-    #                 "no mention" in response_lower or
-    #                 "not aware" in response_lower or
-    #                 "I'm not able to find any relevant information" in response_lower or
-    #                 "I'm unable to" in response_lower 
+#             return True
+#         except Exception as e:
+#             print(f"Error uploading documents for {self.rag_id}: {e}")
+#             return False
 
-    #                 #len(response.strip()) < 50  # too short response
-    #             ):
-    #                 return self._direct_llm_query(query_text)
+    
 
-    #             return response
+#     def query(self, query_text: str) -> str:
+#         try:
+#             if check_personal_words(query_text):
+#                 return "Hi, I am Dubai customs chatbot"
+#             if self.documents_loaded:
+#                 response = str(self.index.as_query_engine(vector_store_query_mode="hybrid",
+#                 similarity_top_k=10,
+#                 alpha=0.75,
+#                 enable_bm25=True).query(clean_text(query_text)))
+#                 #return response 
+#                 if "no mention" in response.lower() or "not aware" in response.lower() or "i'm unable to verify" in response.lower() or "cannot provide" in response.lower() or "couldn't find any mention" in response.lower() or "unable to determine " in response.lower() or "i'm not able to" in response.lower():
+#                     return self._direct_llm_query(query_text)
+#                 return response
+#             return "No documents uploaded yet."
+#         except Exception as e:
+#             return f" Error processing query: {e}"
 
-    #         return "No documents uploaded yet."
-    #     except Exception as e:
-    #         return f" Error processing query: {e}"
+
+#     # def query(self, query_text: str) -> str:
+#     #     try:
+#     #         if check_personal_words(query_text):
+#     #             return "I am Dubai custom chatbot"
+
+#     #         if self.documents_loaded:
+#     #             response = str(self.index.as_query_engine(
+#     #                 vector_store_query_mode="hybrid",
+#     #                 similarity_top_k=10,
+#     #                 alpha=0.75,
+#     #                 enable_bm25=True
+#     #             ).query(clean_text(query_text)))
+
+#     #             response_lower = response.lower()
+
+#     #             if (
+#     #                 "no mention" in response_lower or
+#     #                 "not aware" in response_lower or
+#     #                 "I'm not able to find any relevant information" in response_lower or
+#     #                 "I'm unable to" in response_lower 
+
+#     #                 #len(response.strip()) < 50  # too short response
+#     #             ):
+#     #                 return self._direct_llm_query(query_text)
+
+#     #             return response
+
+#     #         return "No documents uploaded yet."
+#     #     except Exception as e:
+#     #         return f" Error processing query: {e}"

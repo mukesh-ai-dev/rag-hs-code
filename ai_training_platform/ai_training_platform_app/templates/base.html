@@ -15,6 +15,7 @@
         <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
         <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
         <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=0.0.1">
+        <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=0.0.1">
         <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
@@ -40,8 +41,14 @@
                 
                 <div class="modal-body p-0">
                     <button type="button" class="btn-close searchclose" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <input type="text" id="searchInput" class="form-control border-0" placeholder="Search Chat...">
-                    <div class="suggestion-box" id="suggestionBox">
+                    <input type="text" id="searchInput" class="form-control border-bottom border-0" placeholder="Search Chat...">
+                     <div class="modal-search-items d-flex align-items-center p-2 mx-2 mt-2">
+                        <button class="border-0 bg-transparent ps-0">
+                            <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
+                        </button>
+                        <a style="text-decoration: none;" href="{% url 'create_new_chat' %}">New Chat</a>
+                     </div>
+                    <div class="suggestion-box border-0 pt-0" id="suggestionBox">
                        <div class="ps-2 empty-modal-promt">No search found</div> 
                     </div>
                 </div>
@@ -54,6 +61,21 @@
 <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
 <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
 <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
+
+<script>
+    document.getElementById("new_chat_icon").addEventListener("click", function() {
+        $.ajax({
+            url: "{% url 'create_new_chat' %}",
+            type: "GET",
+            success: function(response) {
+                window.location.href = "{% url 'upload_documents' %}"
+            },
+            error: function(xhr, status, error) {
+                console.error("An error occurred: ", error);
+            }
+        });
+    });
+</script>
 
 <!-- <script>
     if ($(window).width() > 991) {
@@ -167,9 +189,16 @@
                 success: function(response) {
 
                     suggestions = [];
+                    let currentPage = 0;
                     const { recent_messages, yesterday_messages, last_week_messages } = response;
 
-                    function generateMessageHtml(messages) {
+                    function generateMessageHtml(messages, heading) {
+
+                        if (messages.length > 0) {
+                            let suggestionBoxHeading = $('#suggestionBoxHeading');
+                            const headingHtml = `<p class="modal-search-heading">${heading}</p>`;
+                            suggestions.push(headingHtml);
+                        }
                         messages.forEach(function(chat) {
                             const firstMessage = chat.chats.find(chat => chat.Owner === 'User');
                             if (firstMessage) {
@@ -183,13 +212,50 @@
                         });
                     }
 
-                    generateMessageHtml(recent_messages);
-                    generateMessageHtml(yesterday_messages);
-                    generateMessageHtml(last_week_messages);
+                    generateMessageHtml(recent_messages, 'Recent Messages');
+                    generateMessageHtml(yesterday_messages, 'Yesterday Messages');
+                    generateMessageHtml(last_week_messages, 'Last Week Messages');
+
+                    let suggestionBox = $('#suggestionBox');
+                    suggestionBox.empty();
+                    let itemsPerPage = 10;
+
+                    function loadSuggestions() {
+                        const start = currentPage * itemsPerPage;
+                        const end = start + itemsPerPage;
+                        const nextItems = suggestions.slice(start, end);
+
+                        if (nextItems.length === 0) return;
+
+                        const html = nextItems.map(item => {
+                            const hasLink = item.includes('<a');
+                            return `
+                                <div class='modal-search-items d-flex align-items-center ${!hasLink ? "heading-links-list" : ""}'>
+                                    ${hasLink ? "<i class='fa fa-comments-o pe-2' aria-hidden='true'></i>" : ""}
+                                    ${item}
+                                </div>
+                            `;
+                        }
+                        ).join('');
+
+                        suggestionBox.append(html);
+                        currentPage++;
+                    }
+                    loadSuggestions();
+
+                    suggestionBox.on('scroll', function () {
+                    const el = suggestionBox[0];
+                    const scrollBottom = el.scrollTop + el.clientHeight;
+                    
+                    // Add a small buffer (e.g. 5px) in case of rounding issues
+                    if (scrollBottom >= el.scrollHeight - 5) {
+                        loadSuggestions();
+                    }
+                });
                 }
             });
         }
-        setInterval(fetchRecentMessages, 3000);
+        fetchRecentMessages();
     });
     // const suggestions = ["Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grapes", "Honeydew", "Guava"];
     
@@ -210,8 +276,9 @@
             }
         });
         
-        $('#suggestionBox').on('click', 'div', function() {
-            $('#searchInput').val($(this).text());
+        $('#suggestionBox').on('click', 'a', function() {
+            const messageText = $(this).text();
+            $('#searchInput').val(messageText.trim());
             $('#suggestionBox').hide();
         });
     });

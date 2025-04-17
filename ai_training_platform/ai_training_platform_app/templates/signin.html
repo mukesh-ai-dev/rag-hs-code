@@ -1,109 +1,25 @@
+{% extends "auth-base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-    <!-- <head>
-        <meta charset="UTF-8">
-        <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-        <title>Octa AI</title>
-        <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
-        
-        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        
-        
-        <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
-        <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1.0.1">
-        <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
-        <style>
-            .main_wrapper{
-                background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
-                background-repeat: no-repeat;
-                background-position: center;
-            }
+{% block content %}
 
-            .error-message {
-                width: 100% !important;
-                margin-top: .25rem !important;
-                font-size: .875em !important;
-                color: #dc3545 !important;
-            }
-        </style>
-</head> -->
+    <style>
+        .main_wrapper{
+            background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
+            background-repeat: no-repeat;
+            background-position: center;
+        }
 
-<head>
-    <meta charset="UTF-8">
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-    <title>Octa AI</title>
-    <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
-    <!-- General CSS Files -->
-    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    
-    <!-- Template CSS -->
-    <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
-    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/4.7.95/css/materialdesignicons.css"
-    rel="stylesheet" />
-    <!-- <link href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" rel="stylesheet"> -->
-    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=0.0.1">
-    <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        .error-message {
+            width: 100% !important;
+            margin-top: .25rem !important;
+            font-size: .875em !important;
+            color: #dc3545 !important;
+        }
+    </style>
 
-     <style>
-            .main_wrapper{
-                background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
-                background-repeat: no-repeat;
-                background-position: center;
-            }
-
-            .error-message {
-                width: 100% !important;
-                margin-top: .25rem !important;
-                font-size: .875em !important;
-                color: #dc3545 !important;
-            }
-        </style>
-</head>
-<body>
-    
-    <!-- <div class="main_wrapper d-flex flex-column justify-content-center align-items-center">
-        <div class="auth_wrapper shadow bg-white col-12 col-sm-8 col-md-6 col-lg-4 col-xxl-3 p-4 p-xxl-5">
-            <div class="auth_header text-center">
-            <h1 class="mt-4 mb-3">Sign In</h1>
-            </div>
-            <div class="gap-2 d-flex justify-content-center">
-            <button class="btn btn-primary border-0 talisman-btn my-4 shadow" id="connect_wallet">Sign In With Wallet
-            </button>
-            
-            </div>
-            <div class="text-center my-3">
-            <div class="line-wrapper">
-                <hr>
-            </div>
-            </div>
-            <form id="loginForm" method="put" class="row g-3 form_field" novalidate="novalidate">
-            <input type="hidden" name="csrfmiddlewaretoken" value="C0Qogacf1pifDfgl1TmSTVKVKYM1nrSYpx3qpwUMgZF7PjvpVKI8cQQp7L3Txbx2">
-            <input type="hidden" name="next" value="">
-            <p id="error-message" class="text-danger d-none"></p>
-            
-            <p class="text-center align-middle already_signin mb-1" style="font-size: 16px;">
-                Don't have an account?
-                <a href="/register/" class="btn btn-link pt-0 px-0" style="font-size: 16px; color: #1b31ad;">Sign Up</a>
-            </p>
-            
-            <div class="text-center align-middle forgot_password mt-0" style="font-size: 16px;">
-                <a href="/forgot-password/" class="btn btn-link pt-0 px-0" style="font-size: 16px; color: #1b31ad;">Forgot Password?</a>
-            </div>
-            </form>
-            
-            
-        </div>
-    </div> -->
-    <div class="container-xxl h-100">
+    <div class="container-xxl">
     <div class="auth_main d-flex justify-content-center align-items-center">
-        <div class="login-container {% if sign_up == True %} right-panel-active {% endif %}" id="login-container">
+        <div class="login-container w-100 {% if sign_up == True %} right-panel-active {% endif %}" id="login-container">
             <div class="form_container sign-up-container col-12 col-md-6">
                 <form id="signup-form" class="row g-3 form_field needs-validation" method="post" action="{% url 'signup' %}"
                 novalidate>
@@ -241,7 +157,7 @@
             <div class="overlay-container">
                 <div class="overlay-login">
                     <div class="overlay-panel overlay-left">
-                        <h2 class="mb-2">welcome to the world of intelligent innovation</h2>
+                        <h2 class="mb-2">Welcome to the world of intelligent innovation</h2>
                         <!-- <p class="mb-0">Invest in your future-start your journey as a<br />
                         warehouse owner</p> -->
                         <div class="form-img-wrapper p-5">
@@ -259,7 +175,7 @@
                         </div>
                     </div>
                     <div class="overlay-panel overlay-right">
-                        <h2 class="mb-2">welcome to the world of intelligent innovation</h2>
+                        <h2 class="mb-2">Welcome to the world of intelligent innovation</h2>
                         <!-- <p class="mb-0">Invest in your future-start your journey as a <br /> 
                         warehouse owner</p> -->
                         <div class="form-img-wrapper p-5">
@@ -270,7 +186,7 @@
                                 Don't have an account?
                                 <span  class="p-0 text-white signUp"><strong>Create now</strong></span>
                             </p>
-                            <button class="toggle-form mt-2 signUp" id="signUp">
+                            <button class="toggle-form mt-2 signUp" id="signUp" style="transform: rotate(180deg);">
                                 <img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid">
                             </button>
                         </div> 
@@ -712,5 +628,4 @@
   </script>
   
 
-</body>
-</html>
+  {% endblock content %}
