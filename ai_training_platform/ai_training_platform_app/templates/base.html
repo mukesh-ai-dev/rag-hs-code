@@ -40,14 +40,14 @@
                 
                 <div class="modal-body p-0">
                     <button type="button" class="btn-close searchclose" data-bs-dismiss="modal" aria-label="Close"></button>
-                    <input type="text" id="searchInput" class="form-control border-0" placeholder="Search Chat...">
-                     <div style="margin-left: 15px;" class="modal-search-items d-flex align-items-center">
-                        <button class="border-0 bg-transparent">
+                    <input type="text" id="searchInput" class="form-control border-bottom border-0" placeholder="Search Chat...">
+                     <div class="modal-search-items d-flex align-items-center p-2 mx-2 mt-2">
+                        <button class="border-0 bg-transparent ps-0">
                             <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
                         </button>
                         <a style="text-decoration: none;" href="{% url 'create_new_chat' %}">New Chat</a>
                      </div>
-                    <div class="suggestion-box" id="suggestionBox">
+                    <div class="suggestion-box border-0 pt-0" id="suggestionBox">
                        <div class="ps-2 empty-modal-promt">No search found</div> 
                     </div>
                 </div>
@@ -229,7 +229,7 @@
                         const html = nextItems.map(item => {
                             const hasLink = item.includes('<a');
                             return `
-                                <div class='modal-search-items d-flex align-items-center'>
+                                <div class='modal-search-items d-flex align-items-center ${!hasLink ? "heading-links-list" : ""}'>
                                     ${hasLink ? "<i class='fa fa-comments-o pe-2' aria-hidden='true'></i>" : ""}
                                     ${item}
                                 </div>
