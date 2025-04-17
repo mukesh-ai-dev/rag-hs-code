@@ -120,7 +120,7 @@ body {
     padding: 20px;
 } */
 .main-header{
-    color: #1B31AD;
+    color: var(--primary-text-color);
     font-family: "jersey 20";
     font-size: 32px;
 }
@@ -519,7 +519,7 @@ textarea::-webkit-scrollbar-thumb {
     /* background: #fff; */
   }
   .main_wrapper .talisman-btn{
-    background: #1b31ad;
+    background: var(--primary-bg-color);
     padding: 10px 30px;
   }
 
