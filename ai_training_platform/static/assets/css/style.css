@@ -490,8 +490,8 @@ textarea::-webkit-scrollbar-thumb {
 
   .suggestion-box {
     /* position: absolute; */
-    border-bottom-left-radius: 25px;
-    border-bottom-right-radius: 25px;
+    /* border-bottom-left-radius: 25px;
+    border-bottom-right-radius: 25px; */
     background: white;
     border: 1px solid #ddd;
     width: 100%;
@@ -504,13 +504,24 @@ textarea::-webkit-scrollbar-thumb {
     padding: 8px;
     color: #595c5f;
 }
-.suggestion-box div {
-    padding: 8px;
-    cursor: pointer;
+.suggestion-box .modal-search-items {
+    padding: 8px; 
 }
-.suggestion-box div:hover {
-    background: #f8f9fa;
+.suggestion-box .modal-search-items:hover, .modal-search-items:hover {
+  background: #f0f1f3;
+  border-radius: 6px;
+  cursor: pointer;
 }
+.heading-links-list{
+  cursor: default !important;
+}
+.heading-links-list:hover{
+  background: #fff !important;
+}
+.heading-links-list .modal-search-heading{
+  font-size: 15px;
+}
+
 .empty-modal-promt{
   cursor: no-drop !important;
 }
@@ -531,11 +542,21 @@ textarea::-webkit-scrollbar-thumb {
 }
 #searchModal .modal-content{
   border-radius: 25px;
+  padding: 7px;
+}
+.modal-search-items img{
+  height: 20px;
+  width: auto;
+  filter: brightness(0) contrast(100%);
+}
+.modal-search-items .fa {
+  color: #000;
+  font-size: 18px;
 }
 
 .modal-search-items a{
   text-decoration: none;
-  color: #333;
+  color: #000;
 }
 .modal-search-items p{
   margin-bottom: 0;
