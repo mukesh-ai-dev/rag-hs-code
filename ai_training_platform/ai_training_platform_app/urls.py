@@ -18,6 +18,9 @@ urlpatterns = [
     path('new-chat/', views.create_new_chat, name='create_new_chat'),
     path("usage/", views.usage, name="usage"),
     path("signup/", views.signup, name="signup"),
+    path("emailOtpVerification/", views.emailOtpVerification, name="emailOtpVerification"),
+    path("availService/", views.availService, name="availService"),
+    path("resendOtp/", views.resendOtp, name="resendOtp"),
     path("settings/", views.settings, name="settings"),
     path("signupsteps/", views.signupsteps, name="signupsteps"),
     
