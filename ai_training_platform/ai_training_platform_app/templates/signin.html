@@ -160,7 +160,6 @@
                     <label id="confirmPasswordError" class="error error-message" for="confirmPassword" style="display: none;"></label>
                 </div>
 
-                
                 <div class="col-lg-12 col-12">
                     <label for="contactNo" class="label-name mb-2">Contact no</label>
                     <div class="input-group gap-2">
@@ -179,6 +178,7 @@
                             </div>
                         </div>
                     </div>
+                    <input type="hidden" id="countryCodeHidden" name="countryCode" value="+971">
                     <input type="tel" id="contactNo" name="contactNo" class="form-control contact-input" placeholder="xxxxxxxxxx"
                         required>
                     </div>
@@ -283,6 +283,29 @@
         </div>
     </div>
     </div>
+
+    <script>
+        optionsContainer.addEventListener("click", (e) => {
+            const selectedCode = getSelectedCountryCode();
+
+            document.getElementById("countryCodeHidden").value = selectedCode;
+        });
+        function getSelectedCountryCode() {
+            const selected = document.getElementById("selectedCountry");
+            const text = selected.textContent.trim();
+
+            // Extract country code using RegExp (e.g., +971, +91, etc.)
+            const match = text.match(/\+\d+/);
+
+            if (match) {
+                return match[0]; // e.g., "+971"
+            } else {
+                return null;
+            }
+        }
+
+        const countryCode = getSelectedCountryCode();
+    </script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
@@ -397,8 +420,7 @@
                     const result = await response.json();
 
                     if (response.status === 201) {
-                        alert('User Registration successful');
-                        window.location.href = '/signin/';
+                        window.location.href = `/signupsteps`;
                     } else {
                         if (result) {
                             for (const key in result) {
@@ -686,6 +708,7 @@
     });
   
     renderOptions();
+    sessionStorage.setItem("otpVerfied", false)
   </script>
   
 
