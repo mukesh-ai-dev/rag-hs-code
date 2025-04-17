@@ -1418,7 +1418,7 @@ a.custom-link:hover,a.custom-link:active{
   position: relative;
   width: 80px;
   height: 80px;
-  margin: 30px auto;
+  /* margin: 30px auto; */
 }
 .extension-loader{
 width: 100%;
