@@ -260,9 +260,19 @@ body {
   .chat-container .chat-content .chat-details p:only-child{
     margin-bottom: 0;
   }
+  .chat-container .chat-content .chat-details li {
+    margin-bottom: 10px;
+  }
   @media(max-width:576px){
     .chat-container .chat-content .chat-details p {
-      font-size: 12px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .chat-container .chat-content .chat-details ul,  .chat-container .chat-content .chat-details ol{
+      padding-left: 1.5rem;
+    }
+    .chat-container .chat-content .chat-details li {
+      font-size: 14px;
       line-height: 1.4;
     }
   }
