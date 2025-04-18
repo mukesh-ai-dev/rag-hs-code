@@ -40,7 +40,7 @@ except Exception as e:
 def upload_documents(request):
 
     if request.method == 'GET':
-        session_id = request.COOKIES.get('sessionid', None)
+        session_id = request.COOKIES.get('sessionid', 'no_session')
         user_id = request.session.get('user_id')
         is_employee = request.session.get('is_employee')
         user_email = request.session.get('email')
@@ -57,7 +57,7 @@ def upload_documents(request):
             chats = []
         side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
+        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4(), 'session_id': session_id})
         
     
     if request.method == 'POST':

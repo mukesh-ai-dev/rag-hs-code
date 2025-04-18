@@ -283,7 +283,46 @@
         });
     });
 </script>
-<!-- search bar -->
+
+<script type="module">
+    import {
+        WalletManager
+    } from "/proxy/walletmanager.js";
+    document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(async () => {
+                const extensionId = "{{ extension_id }}";
+                const walletManager = new WalletManager(extensionId);
+                const walletDetected = await walletManager.detectExtension();
+
+                console.log('walletDetected: ', walletDetected);
+                if(walletDetected) {
+                    walletManager
+                    .sendMessageToExtension("check_auth", {})
+                    .then((response) => {
+                        if (!response.success) {
+                            const isSession = '{{session_id}}'
+                            if (isSession !== 'no_session') {
+                                window.location.href = "/delete_session";
+                            }
+                        } else {
+                            console.log('inside else')
+                            const isSession = '{{session_id}}'
+                        }
+                    })
+                    .catch((error) => {
+                        console.log('error', error)
+                    });
+                } else {
+                    const isSession = '{{session_id}}'
+                    if (isSession !== 'no_session') {
+                        window.location.href = "/delete_session";
+                    }
+                    console.log('walletDetected no');
+                }
+                
+            }, 900);
+    });
+</script>
 
 
 

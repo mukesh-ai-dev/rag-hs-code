@@ -10,9 +10,11 @@
             </button>
         </div>
         <div class="d-flex gap-3">
+            {% if user_id %}
             <button class="border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#searchModal">
                 <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
             </button>
+            {% endif %}
             <button class="border-0 bg-transparent">
                 <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
             </button>
