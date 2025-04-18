@@ -255,6 +255,10 @@ body {
   }
   .chat-container .chat-content .chat-details p {
     margin: 0;
+    margin-bottom: 10px;
+  }
+  .chat-container .chat-content .chat-details p:only-child{
+    margin-bottom: 0;
   }
   @media(max-width:576px){
     .chat-container .chat-content .chat-details p {
