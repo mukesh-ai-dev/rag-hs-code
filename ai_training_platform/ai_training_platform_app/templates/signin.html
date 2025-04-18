@@ -490,7 +490,7 @@
                     icon: "warning",
                     confirmButtonText: "OK",
                 }).then(() => {
-                    window.location.href = "{{ extension_url }}";
+                    window.open('{{ extension_url }}/' + extensionId, '_blank');
                 });
             }
         });
