@@ -191,6 +191,11 @@ body {
     width: 80%;
     margin: auto;
 }
+ @media(max-width:576px){
+  .stickyContent > .chat-container{
+    width: 90%;
+  }
+}
 /* @media(min-width:1281px){
     .main-content:not(.default) > .chat-container{
         max-height: 55vh;
@@ -225,6 +230,11 @@ body {
     /* justify-content: space-between; */
     margin-bottom: 15px;
   }
+  @media(max-width:576px){
+    .chat-container .chat-content {
+      width: calc(100% - 40px);
+    }
+  }
   .chat-container .chat-outgoing .chat-content{
     margin-left: auto;
     justify-content: flex-end;
@@ -245,6 +255,26 @@ body {
   }
   .chat-container .chat-content .chat-details p {
     margin: 0;
+    margin-bottom: 10px;
+  }
+  .chat-container .chat-content .chat-details p:only-child{
+    margin-bottom: 0;
+  }
+  .chat-container .chat-content .chat-details li {
+    margin-bottom: 10px;
+  }
+  @media(max-width:576px){
+    .chat-container .chat-content .chat-details p {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .chat-container .chat-content .chat-details ul,  .chat-container .chat-content .chat-details ol{
+      padding-left: 1.5rem;
+    }
+    .chat-container .chat-content .chat-details li {
+      font-size: 14px;
+      line-height: 1.4;
+    }
   }
   
   .typing-container span {
@@ -266,6 +296,12 @@ body {
     color:grey;
     cursor: pointer;
 }
+@media(max-width:576px){
+  .chat-container .material-symbols-rounded{
+    font-size: 14px !important;
+  } 
+}
+
 /* .typing-container .typing-content {
     display: flex;
     max-width: 950px;
@@ -314,7 +350,7 @@ body {
     padding: 5px 45px 15px 20px;
     margin-top: 15px;
     margin-right: 5px;
-    color: #343541;
+    color: rgb(33, 37, 41);
     font-size: 1rem;
     border-radius: 25px;
     max-height: 250px;
@@ -323,6 +359,12 @@ body {
     /* outline: 1px solid var(--incoming-chat-border); */
     outline: none;
 }
+@media(max-width:576px){
+  .typing-textarea textarea {
+    height: 40px !important;
+  }
+}
+
 .typing-textarea textarea::placeholder {
     color: #6c6c6c;
 }
@@ -466,6 +508,11 @@ textarea::-webkit-scrollbar-thumb {
     flex: 0 0 auto;
     background: #fff;
     padding-bottom: 20px;
+  }
+  @media(max-width:576px){
+    .stickyFooter {
+      padding-bottom: 10px;
+    }
   }
   
   .stickyContent {
