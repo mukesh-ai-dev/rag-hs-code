@@ -40,7 +40,7 @@ except Exception as e:
 def upload_documents(request):
 
     if request.method == 'GET':
-        session_id = request.COOKIES.get('sessionid', None)
+        session_id = request.COOKIES.get('sessionid', 'no_session')
         user_id = request.session.get('user_id')
         is_employee = request.session.get('is_employee')
         user_email = request.session.get('email')
@@ -57,7 +57,7 @@ def upload_documents(request):
             chats = []
         side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4()})
+        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4(), 'session_id': session_id})
         
     
     if request.method == 'POST':
@@ -238,6 +238,64 @@ def delete_cookie(request):
 def signin(request):
     return render(request, 'signin.html')
 
+def availService(request):
+    if request.method == 'POST':
+        
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+            'Authorization': 'token ' + request.session.get('registration_token')
+        }
+        
+        body = {
+            'email': request.POST.get('email'),
+            'service_name': 'Octa AI',
+        }
+
+        try:
+            AVAIL_SERVICE_API_URL = os.getenv('IAM_URL') + '/api/start-service/?email='+request.POST.get('email')+'&service_name=Octa AI'
+
+            response = requests.post(AVAIL_SERVICE_API_URL, json=body, headers=headers)
+            result = response.json()
+            if response.status_code == 200:
+                return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
+            return JsonResponse({'success': False, 'error': result['message']}, status=500)
+        except Exception as exception:
+            print('got error while calling IAM Avail Service API: ', exception)
+
+def emailOtpVerification(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+            'Authorization': 'token ' + request.session.get('registration_token')
+        }
+
+        body = {
+            'email': data.get('email'),
+            'otp': data.get('otp')
+        }
+
+        try:
+            EMAIL_API_URL = os.getenv('IAM_URL') + '/api/verify-otp/'
+            response = requests.post(EMAIL_API_URL, json=body, headers=headers)
+            result = response.json()
+            
+            if response.status_code == 200:
+                return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
+            
+            error_messages = {}
+            if 'error' in result:
+                error_messages['error'] = result['error']
+
+            return JsonResponse({'success': False, 'error': result['error']}, status=400)
+        except Exception as exception:
+            print('got error while calling IAM register API: ', exception)
+    
+    return render(request, 'signin.html', {'sign_up': True})
+
 def signup(request):
     if request.method == 'POST':
         headers = {
@@ -253,7 +311,7 @@ def signup(request):
             'confirm_password': request.POST.get('confirm_password'),
             'contact_number': request.POST.get('contactNo'),
             'country_flag': request.POST.get('countryCode'),
-            'service_name': 'OctaAI'
+            'service_name': 'Octa AI'
         }
 
         try:
@@ -263,6 +321,8 @@ def signup(request):
             
             if response.status_code == 201:
                 # return render(request, 'signin.html', {'sign_up': False})
+                request.session['user_email'] = data['email']
+                request.session['registration_token'] = result['token']
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
             result = response.json()
@@ -275,8 +335,31 @@ def signup(request):
             print('got error while calling IAM register API: ', exception)
     return render(request, 'signin.html', {'sign_up': True})
 
+def resendOtp(request):
+    if request.method == 'POST':
+        email = request.session.get('user_email')
+
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
+        }
+        
+        EMAIL_API_URL = os.getenv('IAM_URL') + '/api/resend-otp/'
+
+        response = requests.post(EMAIL_API_URL, json={'email': 'ejaz@finloge.com'}, headers=headers)
+
+        result = response.json()
+
+        if response.status_code == 200:
+            return JsonResponse({'message': 'OTP sent successful'}, status=200)
+        return JsonResponse({'message': 'Internal Server Error'}, status=500)
+        
+
 def signupsteps(request):
-    return render(request, 'signup-steps.html')
+    email = request.session.get('user_email')
+    session_id = str(request.COOKIES.get('sessionid', "no_session"))
+    registration_token = request.session.get('registration_token')
+    return render(request, 'signup-steps.html', {'email': email, 'session_id': session_id , 'registration_token': registration_token})
 
 def settings(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})

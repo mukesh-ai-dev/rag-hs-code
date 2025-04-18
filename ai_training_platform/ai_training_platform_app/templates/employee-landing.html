@@ -111,6 +111,7 @@
                                 <thead>
                                     <tr>
                                         <th>Document</th>
+                                        <th class="text-center">Title</th>
                                         <th class="text-center">Model Type</th>
                                         <th class="text-center">Created Date</th>
                                         <th class="text-center">Status</th>
@@ -122,6 +123,7 @@
                                             {% with document.document|split:"/" as filename %}
                                             <td>{{filename|last}}</td>
                                             {% endwith %}
+                                            <td class="text-center">{{document.title}}</td>
                                             <td class="text-center">{{document.model_type}}</td>
                                             <td class="text-center">{{document.created_at|date:'d-m-Y'}}</td>
                                             {% if document.status == 'Trained' %}

@@ -13,6 +13,14 @@
             align-items: center;
             padding-left: 10%;
         }
+        @media(max-width:576px){
+            .loader-container {
+            width: 80px;
+            height: 80px;
+            padding-left: 1%;
+           }
+        }
+
 
         .circle {
             position: absolute;
@@ -259,7 +267,9 @@
                             const chatContainer = document.querySelector(".chat-container");
                             const chatIncoming = document.createElement("div");
                             chatIncoming.classList.add("chat-incoming");
-                            const formattedResponse = socket_data.response.replace(/<\/p>/g, '</p><br/>');
+                            // const formattedResponse = socket_data.response.replace(/<\/p>/g, '</p><br/>');
+                            // const formattedResponse = socket_data.response.replace(/<\/p>\s*<p>/g, '</p><br/><p>');
+                            const formattedResponse = socket_data.response;
                             chatIncoming.innerHTML = `
                                 <div class='chat-content'>
                                     <div class='chat-details'>
@@ -285,6 +295,15 @@
 
             navigator.clipboard.writeText(textToCopy).then(() => {
                 console.log('Text copied to clipboard!');
+
+                const originalIcon = element.innerHTML;
+                element.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i>';
+                element.classList.add('copied');
+
+                setTimeout(() => {
+                    element.innerHTML = originalIcon;
+                    element.classList.remove('copied');
+                }, 3000);
             }).catch((err) => {
                 console.log('Failed to copy text: ' + err);
             });

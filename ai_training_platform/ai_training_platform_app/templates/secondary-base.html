@@ -15,6 +15,7 @@
         <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
         <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
         <link rel="stylesheet" href="{% static 'assets/css/style.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=0.0.1">
         <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
         
@@ -144,6 +145,39 @@
     }
 });
 
+</script>
+
+<script type="module">
+    import {
+        WalletManager
+    } from "/proxy/walletmanager.js";
+    document.addEventListener("DOMContentLoaded", () => {
+        setTimeout(async () => {
+                const extensionId = "{{ extension_id }}";
+                const walletManager = new WalletManager(extensionId);
+                const walletDetected = await walletManager.detectExtension();
+
+                console.log('walletDetected: ', walletDetected);
+                if(walletDetected) {
+                    walletManager
+                    .sendMessageToExtension("check_auth", {})
+                    .then((response) => {
+                        if (!response.success) {
+                            window.location.href = "/delete_session";
+                        } else {
+                            console.log('inside else');
+                        }
+                    })
+                    .catch((error) => {
+                        console.log('error', error)
+                    });
+                } else {
+                    window.location.href = "/delete_session";
+                    console.log('walletDetected no');
+                }
+                
+            }, 900);
+    });
 </script>
 
 

@@ -14,24 +14,30 @@
         <!-- Template CSS -->
         <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
         <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/MaterialDesign-Webfont/4.7.95/css/materialdesignicons.css"
+    rel="stylesheet" />
         <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=0.0.1">
+        <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=0.0.1">
         <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 </head>
 <body>
-    <div class="container d-flex main-wrapper">
+    <div class="main-wrapper h-100">
 
         
-        <div id="main-wrappper" class="main-wrappper default w-100">
-            {% include 'includes/header.html' %}
-
-            {% block content %}
-            {% endblock content %}
-
-
+        <div id="main-wrappper" class="main-wrappper default w-100 p-0">
+            {% include 'includes/auth-header.html' %}
+           
+            <div class="container">
+                {% block content %}
+                {% endblock content %}
+            </div>
+           
+            {% include 'includes/footer.html' %}
         </div>
 
     </div>
+    
 
     <!-- Search Modal -->
     <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">

@@ -1,0 +1,94 @@
+
+{% block content %}
+{% load static %}
+<style>
+    .primary-header {
+    color: var(--primary-text-color);
+    }
+    .signin, .signup{
+    border: 1px solid var(--primary-text-color);
+    }
+    .signin{
+    background-color: var(--primary-text-color);
+    }
+    .signin:hover{
+        color: var(--primary-text-color);
+    }
+    .signup{
+        color: var(--primary-text-color);
+    }
+    .signup:hover{
+        background-color: var(--primary-text-color);
+    }
+</style>
+<div class="main-header-wrap">
+    <header class="container stickyHeader pb-0">
+        <div class="main-header d-flex justify-content-between align-items-center p-3 pt-2">
+            <!-- <div class="header-title">AI Model</div> -->
+            <div class="d-flex align-items-center">
+                <div>
+                    <button id="openNav" class="closebtn border-0 bg-transparent ps-0" onclick="openNav()">
+                        <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid pb-1 pe-2">
+                    </button>
+                </div>
+                <div class="dropdown">
+                    <button class="btn ps-1 border-0 py-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <div class="d-flex">
+                            <div class="text-start">
+                                <p id="username" class="primary-header mb-0 ">Octa AI</p>
+                            </div>
+                            {% if user_id %}
+                            <i class="fa fa-angle-down d-flex align-items-center ms-2" aria-hidden="true"></i>
+                            {% endif %}
+                        </div>
+                    </button>
+                    {% if user_id %}
+                        <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                            <li><a class="dropdown-item model_type" data-value="User">User</a></li>
+                            {% if is_employee %}
+                            <li><a class="dropdown-item model_type" data-value="Employee">Employee</a></li>
+                            {% endif %}
+                        </ul>
+                    {% endif %}
+                </div>
+            </div>
+            {% if user_id %}
+            <div class="user-name">
+                <div class="btn-group profile_btn">
+                    <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <em class="fa fa-user-o"></em>
+                    </button>
+                    <ul class="dropdown-menu shadow rounded">
+                    {% if is_employee %} 
+                        <li><a class="dropdown-item" href="{% url 'employee_landing' %}"><i class="fa fa-address-book-o pe-2" aria-hidden="true"></i>Profile</a></li>
+                    {% else %}
+                        <li>
+                            <a class="dropdown-item" href="">
+                                <div class="d-flex align-items-center user_mail_wrap">
+                                    <div>
+                                        <i class="fa fa-user-circle-o pe-2" aria-hidden="true"></i>
+                                    </div>
+                                    <div>
+                                        {{user_name}} <br><span class="user_mail">{{user_email}}</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                    {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'delete_session' %}"><i class="fa fa-sign-out pe-2" aria-hidden="true"></i>Sign Out</a></li>
+                    </ul>
+                </div>
+            </div>
+            {% else %}
+            <div class="auth_btn">
+                <a  class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3" href="{% url 'signin' %}" role="button">Sign In</a>
+                <a class="btn btn-primary signup shadow-sm hover-shadow px-3" href="{% url 'signup' %}" role="button">Sign Up</a>
+            </div>
+            {% endif %}
+            
+
+        </div>
+    </header>
+</div>
+{% endblock content %}
