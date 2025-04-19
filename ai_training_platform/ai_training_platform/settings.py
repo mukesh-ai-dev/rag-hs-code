@@ -31,6 +31,9 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # Allow all hosts (adjust in production)
 ALLOWED_HOSTS = ['*']  # For production, change this to a list of allowed domains.
+CSRF_TRUSTED_ORIGINS = [
+    "https://octa.dubaicustoms.ai"
+]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
