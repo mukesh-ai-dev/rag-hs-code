@@ -156,7 +156,11 @@
 
     <script>
         const dropdownItems = document.querySelectorAll('.model_type');
+        let is_employee = '{{ is_employee }}';
         let model_type = 'User';
+        if (is_employee === 'True') {
+            model_type = 'Employee';
+        }
 
         dropdownItems.forEach(item  => {
             item.addEventListener('click', function(event) {
