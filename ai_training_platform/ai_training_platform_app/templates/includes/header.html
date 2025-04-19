@@ -23,9 +23,9 @@
                 </button>
                 {% if user_id %}
                     <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                        <li><a class="dropdown-item model_type" data-value="User">User</a></li>
+                        <li><a class="dropdown-item model_type {% if not is_employee %} active {% endif %}" data-value="User">User</a></li>
                         {% if is_employee %}
-                        <li><a class="dropdown-item model_type" data-value="Employee">Employee</a></li>
+                        <li><a class="dropdown-item model_type {% if is_employee %} active {% endif %}" data-value="Employee">Employee</a></li>
                         {% endif %}
                     </ul>
                 {% endif %}

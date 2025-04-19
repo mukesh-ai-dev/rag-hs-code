@@ -42,7 +42,7 @@ def upload_documents(request):
     if request.method == 'GET':
         session_id = request.COOKIES.get('sessionid', 'no_session')
         user_id = request.session.get('user_id')
-        is_employee = request.session.get('is_employee')
+        is_employee = request.session.get('is_employee', False)
         user_email = request.session.get('email')
         is_employee = True
         user_name = request.session.get('name') or 'User'
@@ -425,9 +425,12 @@ def query(request, id=''):
 # # Listen for a response
 @socket_io_client.on('model-query')
 def query_response(data):
-    user_id = data['user_id']
+    print('data from model-query: ', data)
+    # user_id = data['user_id']
+    user_id = data.get('user_id')
     # session_id = data['session_id']
-    id = data['id']
+    # id = data['id']
+    id = data.get('id')
     # print('session_id: ', session_id)
     # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
     try:
@@ -441,7 +444,8 @@ def query_response(data):
 @socket_io_client.on('global_model_training')
 def upload_document_response(data):
     print('data: ', data)
-    response = data['response']
+    # response = data['response']
+    response = data.get('response')
     if str(response).lower() == 'rag created':
         Document.objects.filter(id=data['document_id']).update(status='Trained')
     else:
