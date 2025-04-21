@@ -3,8 +3,10 @@ import glob
 import shutil
 from class_moduless_new import CustomsDocumentProcessor
 import socketio
-
+from dotenv import load_dotenv
 import json
+load_dotenv()
+
 from flask import Flask, request, jsonify
 def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
     rags = {}
@@ -55,7 +57,12 @@ def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/
 
 # Initialize SocketIO client
 sio = socketio.Client()
-sio.connect('https://websocket.finloge.com')
+# Connect to the external Socket.IO server
+socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
+try:
+    sio.connect(socket_io_server_url)
+except Exception as e:
+    pass
 @sio.on('global_model_training')
 def on_message(data):
     print("Raw received data:", data)  # Debugging step to see what data looks like
