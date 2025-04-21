@@ -262,12 +262,11 @@ class CustomsDocumentProcessor:
                 if any(phrase in answer.lower() for phrase in vague_phrases) or len(answer) < 50:
                     llm_response = self._direct_llm_query(query_text)
                     return (
-                        "<b>RAG response was vague. Falling back to LLM:</b><br><br>"
+                        
                         f"{llm_response}"
                     )
 
                 return (
-                    "<b>Answer using memory and documents (RAG Chat):</b><br><br>"
                     f"{answer}"
                 )
 
