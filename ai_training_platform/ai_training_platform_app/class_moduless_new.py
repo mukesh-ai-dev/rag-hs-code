@@ -241,8 +241,45 @@ class CustomsDocumentProcessor:
     #     except Exception as e:
     #         return f" Error processing query: {e}"
 
+    # def query(self, query_text: str) -> str:
+    #     try:
+    #         if check_personal_words(query_text):
+    #             return "Hi, I am Dubai custom chatbot."
+
+    #         cleaned_input = clean_text(query_text)
+
+    #         if self.documents_loaded and self.chat_engine:
+    #             # Get RAG response using memory-enabled engine
+    #             response = self.chat_engine.chat(cleaned_input)
+    #             answer = str(response.response).strip()
+
+    #             vague_phrases = [
+    #                 "not aware", "no mention", "i'm unable to verify", "cannot provide",
+    #                 "couldn't find any mention", "unable to determine", "i'm not able to",
+    #                 "no relevant information", "i do not have information", "i don't have any details"
+    #             ]
+
+    #             if any(phrase in answer.lower() for phrase in vague_phrases) or len(answer) < 50:
+    #                 llm_response = self._direct_llm_query(query_text)
+    #                 return (
+    #                     "<b>RAG response was vague. Falling back to LLM:</b><br><br>"
+    #                     f"{llm_response}"
+    #                 )
+
+    #             return (
+    #                 "<b>Answer using memory and documents (RAG Chat):</b><br><br>"
+    #                 f"{answer}"
+    #             )
+
+    #         return "⚠️ No documents uploaded yet."
+
+    #     except Exception as e:
+    #         return f"❌ Error processing query: {e}"
+
     def query(self, query_text: str) -> str:
         try:
+            print(f"🟢 Incoming query: {query_text}")
+    
             if check_personal_words(query_text):
                 return "Hi, I am Dubai custom chatbot."
 
@@ -273,7 +310,8 @@ class CustomsDocumentProcessor:
             return "⚠️ No documents uploaded yet."
 
         except Exception as e:
-            return f"❌ Error processing query: {e}"
+            print(f"❌ Exception in query(): {e}")
+            return f"Error: {e}"
             
 ##########without memory intented and pdf code
 # import os
