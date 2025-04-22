@@ -395,20 +395,26 @@
     $(document).ready(function() {
         var socket = io("{{socket_io_server_url}}");
         socket.on("global_model_training", function(data) {
+            console.log('data: ', data);
             if(data.response){
+                console.log('data.response: ', data.response);
                 const latestDocumentRow = document.getElementById(`latest-document-${data.document_id}`);
                 if(latestDocumentRow){
                     const status = document.getElementById(`latest-status-${data.document_id}`);
                     if(status){
+                        console.log('inside latest')
                         status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
                         status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
                     }
                 }
 
+                console.log('status: ', data.response.toLowerCase());
+                console.log('matches: ', data.response.toLowerCase() === 'rag created')
                 const allDocumentRow = document.getElementById(`all-document-${data.document_id}`);
                 if(allDocumentRow){
                     const status = document.getElementById(`all-status-${data.document_id}`);
                     if(status){
+                        console.log('inside all')
                         status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
                         status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
                     }
