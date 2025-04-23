@@ -25,6 +25,7 @@ from datetime import timedelta
 from django.utils import timezone
 from .utils import csrf_to_uuid, time_since
 from django.core.paginator import Paginator
+from django.http import HttpResponseNotAllowed
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -80,13 +81,16 @@ def upload_documents(request):
                 model_type=model_type,
                 status="Pending"
             )
+            print('after inserting document: ', document)
             document_id = document.id
+            print('document_id: ', document_id)
             socket_io_client.emit('global_model_training', {
                 'user_id': user_id,
                 'model_type': model_type,
                 'document_id': str(document_id),
                 'directory_path': os.path.dirname(document.document.path)
             })
+            print('after emitting event')
             return redirect('employee_landing')
 
         except Document.DoesNotExist:
@@ -258,10 +262,47 @@ def availService(request):
             response = requests.post(AVAIL_SERVICE_API_URL, json=body, headers=headers)
             result = response.json()
             if response.status_code == 200:
-                return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
+                return JsonResponse({'success': True, 'message': 'Service started successfully'}, status=200)
             return JsonResponse({'success': False, 'error': result['message']}, status=500)
         except Exception as exception:
             print('got error while calling IAM Avail Service API: ', exception)
+
+def mobileOtpVerification(request):
+    if request.method == 'POST':
+        print('inside mobile otp verification')
+        data = json.loads(request.body)
+        
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+            'Authorization': 'token ' + request.session.get('registration_token')
+        }
+
+        body = {
+            'email': request.session.get('user_email'),
+            "contact_number": data.get("mobile_number"),
+            'otp': data.get('otp')
+        }
+
+        print('body: ', body)
+
+        try:
+            PHONE_API_URL = os.getenv('IAM_URL') + '/api/verify-otp/'
+            response = requests.post(PHONE_API_URL, json=body, headers=headers)
+            result = response.json()
+            
+            if response.status_code == 200:
+                return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
+            
+            error_messages = {}
+            if 'error' in result:
+                error_messages['error'] = result['error']
+
+            return JsonResponse({'success': False, 'error': result['error']}, status=400)
+        except Exception as exception:
+            print('got error while calling IAM register API: ', exception)
+    
+    return render(request, 'signin.html', {'sign_up': True})
 
 def emailOtpVerification(request):
     if request.method == 'POST':
@@ -322,7 +363,11 @@ def signup(request):
             if response.status_code == 201:
                 # return render(request, 'signin.html', {'sign_up': False})
                 request.session['user_email'] = data['email']
+                request.session['user_mobile_number'] = request.POST.get('countryCode') + request.POST.get('contactNo')
                 request.session['registration_token'] = result['token']
+                request.session['registration_user_id'] = result['user_id']
+                print('token: ', result['token'])
+                print('user_id: ', result['user_id'])
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
             result = response.json()
@@ -354,12 +399,54 @@ def resendOtp(request):
             return JsonResponse({'message': 'OTP sent successful'}, status=200)
         return JsonResponse({'message': 'Internal Server Error'}, status=500)
         
+def delete_user(request):
+    print('insinde delte user fnction: ', request.method)
+    if request.method == 'POST' and request.POST.get('_method') == 'DELETE':
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+            'Authorization': 'token ' + request.session.get('registration_token')
+        }
+
+        DELETE_USER_API_URL = os.getenv('IAM_URL') + '/api/delete-user/'
+
+        response = requests.delete(DELETE_USER_API_URL, headers=headers)
+        result = response.json()
+
+        print('respnse: ', response.json())
+        print('status code: ', response.status_code)
+        if response.status_code == 200:
+            request.session.pop('user_email', None)
+            request.session.pop('registration_token', None)
+            return redirect('signup')
+        return JsonResponse({'message': 'Internal Server Error'}, status=500)
+    return HttpResponseNotAllowed(['POST'])
+
+def login_qr_code(request):
+    if request.method == 'GET':
+        headers = {
+            'Content-Type': 'application/json',
+            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+            'Authorization': 'token ' + request.session.get('registration_token')
+        }
+
+        QR_CODE_API_URL = os.getenv('IAM_URL') + '/api/login-details/'
+
+        response = requests.get(QR_CODE_API_URL, headers=headers)
+        result = response.json()
+        print('result: ', result)
+
+        if response.status_code == 200:
+            return JsonResponse(result, status=200)
+        return JsonResponse({'message': 'Internal Server Error'}, status=500)
 
 def signupsteps(request):
+    mobile_number = request.session.get('user_mobile_number')
     email = request.session.get('user_email')
     session_id = str(request.COOKIES.get('sessionid', "no_session"))
     registration_token = request.session.get('registration_token')
-    return render(request, 'signup-steps.html', {'email': email, 'session_id': session_id , 'registration_token': registration_token})
+    registration_user_id = request.session.get('registration_user_id')
+    return render(request, 'signup-steps.html', {'email': email, 'mobile_number': mobile_number, 'session_id': session_id , 'registration_token': registration_token, 'registration_user_id': registration_user_id, 'socket_io_server_url':socket_io_server_url})
 
 def settings(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
@@ -446,10 +533,15 @@ def upload_document_response(data):
     print('data: ', data)
     # response = data['response']
     response = data.get('response')
-    if str(response).lower() == 'rag created':
-        Document.objects.filter(id=data['document_id']).update(status='Trained')
-    else:
-        Document.objects.filter(id=data['document_id']).update(status='Failed')
+    print('response from global model training event: ', str(response).lower())
+    if response:
+        print('insinde response')
+        if str(response).lower() == 'rag created':
+            print('inside rag created if')
+            Document.objects.filter(id=data['document_id']).update(status='Trained')
+        else:
+            print('inside rag created else')
+            Document.objects.filter(id=data['document_id']).update(status='Failed')
     return JsonResponse({"message": "got the response"}, status=200)
 
 def get_session_chat(request, id):
