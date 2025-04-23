@@ -13,3 +13,14 @@ llama-index-vector-stores-qdrant
 llama_index.embeddings.ollama
 fastembed
 websocket-client
+flask
+markdown2
+rich
+pytesseract
+cv2
+opencv-python
+langdetect
+fitz
+frontend
+tools
+llama-index
