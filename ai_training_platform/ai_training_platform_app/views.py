@@ -81,13 +81,16 @@ def upload_documents(request):
                 model_type=model_type,
                 status="Pending"
             )
+            print('after inserting document: ', document)
             document_id = document.id
+            print('document_id: ', document_id)
             socket_io_client.emit('global_model_training', {
                 'user_id': user_id,
                 'model_type': model_type,
                 'document_id': str(document_id),
                 'directory_path': os.path.dirname(document.document.path)
             })
+            print('after emitting event')
             return redirect('employee_landing')
 
         except Document.DoesNotExist:
@@ -530,10 +533,15 @@ def upload_document_response(data):
     print('data: ', data)
     # response = data['response']
     response = data.get('response')
-    if str(response).lower() == 'rag created':
-        Document.objects.filter(id=data['document_id']).update(status='Trained')
-    else:
-        Document.objects.filter(id=data['document_id']).update(status='Failed')
+    print('response from global model training event: ', str(response).lower())
+    if response:
+        print('insinde response')
+        if str(response).lower() == 'rag created':
+            print('inside rag created if')
+            Document.objects.filter(id=data['document_id']).update(status='Trained')
+        else:
+            print('inside rag created else')
+            Document.objects.filter(id=data['document_id']).update(status='Failed')
     return JsonResponse({"message": "got the response"}, status=200)
 
 def get_session_chat(request, id):
