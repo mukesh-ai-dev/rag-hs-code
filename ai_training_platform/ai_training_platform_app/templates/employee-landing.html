@@ -49,7 +49,7 @@
 
             <div>
                 <button class="theme_btn" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
-                    <i class="fa fa-plus" aria-hidden="true"></i> Create
+                    <i class="fa fa-plus" aria-hidden="true"></i>
                 </button>
             </div>
                 
@@ -403,7 +403,7 @@
                     const status = document.getElementById(`latest-status-${data.document_id}`);
                     if(status){
                         console.log('inside latest')
-                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Pending";
+                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
                         status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
                     }
                 }
@@ -415,7 +415,7 @@
                     const status = document.getElementById(`all-status-${data.document_id}`);
                     if(status){
                         console.log('inside all')
-                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Pending";
+                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
                         status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
                     }
                 }

@@ -91,6 +91,9 @@ def upload_documents(request):
                 'directory_path': os.path.dirname(document.document.path)
             })
             print('after emitting event')
+            document.status= 'pending'
+            document.save()
+            
             return redirect('employee_landing')
 
         except Document.DoesNotExist:
