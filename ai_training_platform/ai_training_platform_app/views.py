@@ -61,47 +61,6 @@ def upload_documents(request):
         return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4(), 'session_id': session_id})
         
     
-    if request.method == 'POST':
-        directory_path = request.FILES.get("upload_document")
-        user_id = request.session.get("user_id")
-        
-        if not directory_path:
-            return JsonResponse({"error": "No document uploaded"}, status=400)
-
-        if not user_id:
-            return render(request, 'signin.html')
-        
-        try:
-            model_type = request.POST.get("model_type")
-            title = request.POST.get("title")
-            document = Document.objects.create(
-                user_id=user_id,
-                document=directory_path,
-                title=title,
-                model_type=model_type,
-                status="Pending"
-            )
-            print('after inserting document: ', document)
-            document_id = document.id
-            print('document_id: ', document_id)
-            socket_io_client.emit('global_model_training', {
-                'user_id': user_id,
-                'model_type': model_type,
-                'document_id': str(document_id),
-                'directory_path': os.path.dirname(document.document.path)
-            })
-            print('after emitting event')
-            document.status= 'pending'
-            document.save()
-            
-            return redirect('employee_landing')
-
-        except Document.DoesNotExist:
-            return JsonResponse({"error": "Document creation failed"}, status=400)
-        except Exception as e:
-            # Log the error for debugging purposes
-            print(f"Error in POST request: {e}")
-            return JsonResponse({"error": str(e)}, status=500)
 
 def global_model_training(request):
     if request.method == 'POST':
@@ -458,17 +417,49 @@ def employee_landing(request):
     user_id = request.session.get('user_id')
     is_employee = request.session.get('is_employee')
     is_employee = True
+
     if not user_id:
         return render(request, 'signin.html')
     if not is_employee:
         return redirect('upload_documents')
+    
+    if request.method == 'POST':
+        directory_path = request.FILES.get('upload_document')
+
+        if not directory_path:
+            return JsonResponse({'error': 'No document uploaded'}, status = 400)
+        
+        try:
+            model_type = request.POST.get('model_type')
+            title = request.POST.get('title')
+
+            document = Document.objects.create(
+                user_id = user_id,
+                document = directory_path,
+                title = title,
+                model_type = model_type,
+                status = 'pending'
+            )
+
+            document_id = document.id
+            socket_io_client.emit('global_model_training', {
+                'user_id': user_id,
+                'model_type': model_type,
+                'document_id': str(document_id),
+                'directory_path': os.path.dirname(document.document.path)
+            })
+
+            return JsonResponse({'message': 'Document uploaded successfully!'}, status = 200)
+        except Document.DoesNotExist:
+            return JsonResponse({'error': 'Document creation failed'}, status = 400)
+        except Exception as e:
+            print(f'Error in POST request: {e}')
+            return JsonResponse({'error': str(e)}, status = 500)
+
     documents = Document.objects.filter(user_id=user_id).order_by('-created_at').values('id', 'document', 'status', 'created_at', 'title', 'model_type')
     paginator = Paginator(documents, 10)
     page_number = request.GET.get('page')
-    active_tab = request.GET.get('tab')
-
-    if active_tab is None:
-        active_tab = 'all'
+    active_tab = request.GET.get('tab') or 'all'
 
     page_obj = paginator.get_page(page_number)
 
@@ -479,7 +470,18 @@ def employee_landing(request):
     failed_documents = documents.filter(status = 'Failed')
     failed_paginator = Paginator(failed_documents, 10)
     failed_page_obj = failed_paginator.get_page(page_number)
-    return render(request, 'employee-landing.html', {'user_id': user_id, 'documents': documents, 'socket_io_server_url': socket_io_server_url, 'page_obj': page_obj, 'completed_page_obj': completed_page_obj, 'failed_page_obj': failed_page_obj, 'active_tab': active_tab, 'sidebar_active_tab': 'fine_tuning'})
+
+    context = {
+        'user_id': user_id,
+        'documents': documents,
+        'socket_io_server_url': socket_io_server_url,
+        'page_obj': page_obj,
+        'completed_page_obj': completed_page_obj,
+        'failed_page_obj': failed_page_obj,
+        'active_tab': active_tab,
+        'sidebar_active_tab': 'fine_tuning'
+    }
+    return render(request, 'employee-landing.html', context)
 
 # @csrf_exempt
 def query(request, id=''):
