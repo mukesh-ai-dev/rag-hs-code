@@ -163,12 +163,13 @@
                         <div class="form-img-wrapper p-5">
                             <img src="{% static 'assets/media/images/ai.svg' %}" alt="" class="img-fluid" style="height: 232px; width: auto;">
                         </div>
-                        <div class="text-center">
+                        <div class="text-center d-flex flex-column justify-content-center align-items-center">
                             <p class="already_signin">
                                 Already have an account?
                                 <span  class="p-0 text-white signIn"><strong>Login</strong></span>
                             </p>
                             <button class="toggle-form mt-2 signIn" id="signIn"><img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid"></button>
+                            <a href="{% url 'upload_documents' %}" class="toggle-form mt-2 text-dark  text-decoration-none d-flex align-items mt-3" style="cursor: pointer; border-radius: 25px; padding: 5px 18px; width: auto; display: flex; align-items: center;"><i class="fa fa-home pe-1" aria-hidden="true"></i>Home</a>
                         </div>
                         <div class="ai-curve z-n1">
                             <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
@@ -181,7 +182,7 @@
                         <div class="form-img-wrapper p-5">
                             <img src="{% static 'assets/media/images/ai.svg' %}" alt="img" class="img-fluid" style="height: 232px; width: auto;">
                         </div>
-                        <div class="text-center">
+                        <div class="text-center d-flex flex-column justify-content-center align-items-center">
                             <p class="already_signin">
                                 Don't have an account?
                                 <span  class="p-0 text-white signUp"><strong>Create now</strong></span>
@@ -189,6 +190,7 @@
                             <button class="toggle-form mt-2 signUp" id="signUp" style="transform: rotate(180deg);">
                                 <img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid">
                             </button>
+                            <a href="{% url 'upload_documents' %}" class="toggle-form mt-2 text-dark  text-decoration-none d-flex align-items mt-3" style="cursor: pointer; border-radius: 25px; padding: 5px 18px; width: auto; display: flex; align-items: center;"><i class="fa fa-home pe-1" aria-hidden="true"></i>Home</a>
                         </div> 
                         <div class="ai-curve z-n1">
                             <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
