@@ -24,3 +24,4 @@ fitz
 frontend
 tools
 llama-index
+python-socketio
