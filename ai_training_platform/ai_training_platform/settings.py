@@ -127,3 +127,7 @@ USE_TZ = True
 
 # Default auto field for new models
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+CORS_ALLOWED_ORIGINS = [
+    os.getenv('SOCKET_IO_SERVER')
+]
