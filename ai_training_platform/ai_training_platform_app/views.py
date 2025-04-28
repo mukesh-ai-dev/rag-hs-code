@@ -240,7 +240,7 @@ def mobileOtpVerification(request):
         if 'error' in result:
             error_messages['error'] = result['error']
 
-        return JsonResponse({'success': True, 'error': result['error']}, status=400)
+        return JsonResponse({'success': False, 'error': result['error']}, status=400)
     except Exception as exception:
         print('got error while calling IAM register API: ', exception)
         return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
@@ -280,7 +280,7 @@ def emailOtpVerification(request):
         if 'error' in result:
             error_messages['error'] = result['error']
 
-        return JsonResponse({'success': True, 'error': result['error']}, status=400)
+        return JsonResponse({'success': False, 'error': result['error']}, status=400)
     except Exception as exception:
         print('got error while calling IAM register API: ', exception)
         return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)

@@ -512,6 +512,16 @@
         }
     });
 
+    socket.on('wallet-generate-status', function (data) {
+        const registration_user_id = "{{registration_user_id}}"
+        if (data.user_id === registration_user_id) {
+            sessionStorage.setItem("walletGenerated", true)
+            gotoStepNum(3, 4)
+        }
+    });
+
+    let walletConnected = sessionStorage.getItem("walletConnected");
+
     import { WalletManager } from "/proxy/walletmanager.js";
 
     const otpForm = document.getElementById('otpForm');
@@ -934,16 +944,21 @@
             .sendMessageToExtension("check_auth", {})
             .then((response) => {
                 console.log('response.success: ', response.success);
-                if (!response.success) {
-                    Swal.fire({
-                        text: "Please log in to the extension to continue",
-                        icon: "warning",
-                        confirmButtonText: "OK",
-                    }).then(() => {
-                        walletManager.connectWallet();
-                    });
-                } else {
-                    gotoStepNum(3, 4)
+                const walletGenerated = sessionStorage.getItem("walletGenerated")
+                if (walletGenerated == 'true') {
+                    if (!response.success) {
+                        Swal.fire({
+                            text: "Please log in to the extension to continue",
+                            icon: "warning",
+                            confirmButtonText: "OK",
+                        }).then(() => {
+                            walletManager.connectWallet();
+                        });
+                    } else if (walletGenerated == 'true') {
+                        gotoStepNum(3, 4)
+                    } else {
+                        gotoStepNum(3, 4)
+                    }   
                 }
             })
         } else {
@@ -1231,9 +1246,10 @@
                                 console.log('inside else')
                                 const isSession = '{{session_id}}'
                                 console.log('isSession: ', isSession)
+                                let walletGenerated = sessionStorage.getItem("walletGenerated")
                                 let walletConnected = sessionStorage.getItem("walletConnected");
                                 console.log('walletConnected: ', walletConnected);
-                                if (walletConnected == 'true') {
+                                if (walletConnected == 'true' && walletGenerated == 'true') {
                                     console.log('inside wallet connected true')
                                     gotoStepNum(3, 4)
                                     let appDownloaded = sessionStorage.getItem("appDownloaded");
@@ -1302,8 +1318,11 @@
                                     }
                                 } else {
                                     console.log('wallet connected false')
-                                    
-                                    gotoStepNum(3, 4)
+                                    if (walletGenerated == 'false') {
+                                        gotoStepNum(2, 3)
+                                    } else {
+                                        gotoStepNum(3, 4)
+                                    }
                                 }
                             }
                         })
