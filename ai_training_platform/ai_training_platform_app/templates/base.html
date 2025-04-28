@@ -62,21 +62,6 @@
 <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
 <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
 
-<script>
-    document.getElementById("new_chat_icon").addEventListener("click", function() {
-        $.ajax({
-            url: "{% url 'create_new_chat' %}",
-            type: "GET",
-            success: function(response) {
-                window.location.href = "{% url 'upload_documents' %}"
-            },
-            error: function(xhr, status, error) {
-                console.error("An error occurred: ", error);
-            }
-        });
-    });
-</script>
-
 <!-- <script>
     if ($(window).width() > 991) {
         // document.getElementById("sidebar").style.width = "0";

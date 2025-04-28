@@ -2,7 +2,7 @@
 {% load static %}
 {% block content %}
 
-<!-- <div class="container"> -->
+<div class="container">
     <div class="h-100 ps-md-2 pe-md-1 d-lg-flex justify-content-lg-center align-items-lg-center mt-4">
         <section class="auth_main steps_section d-flex flex-wrap justify-content-between mb-3 mb-lg-5">
             <div class="wrapper_steppers col-12 col-md-6 col-lg-6">
@@ -13,13 +13,6 @@
                 <div class="pe-4">
                     <div class="d-flex">
                         <h3 class="mb-4">You’re just one step away to your<br /> account..!</h3>
-                        <!-- <form action="{% url 'delete_user' %}" method="post" class="ml-3">
-                            {% csrf_token %}
-                            <input type="hidden" name="_method" value="DELETE">
-                            <button type="submit" class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3 pl-5">
-                                Cancel Process
-                            </button>
-                        </form> -->
                     </div>
                     <div class="step-container d-flex justify-content-between flex-column gap-4">
                         <div class="d-flex gap-3 align-items-center">
@@ -62,7 +55,8 @@
                                 <p class="fs-12 text-process d-none" id="step-3-processing">Processing</p>
                                 <p class="fs-12 text-success d-none" id="step-3-complete">Complete</p>
                             </div>
-                        </div>                    
+                        </div>
+
                         <div class="d-flex gap-3 align-items-center" style="display: none;">
                             <div class="step-circle mb-0" id="icon-4">
                                 <span class="step-count">4</span>
@@ -118,16 +112,10 @@
                                 <p class="fs-12 text-success d-none" id="step-7-complete">Complete</p>
                             </div>
                         </div>
-                        <!-- <div class="d-flex gap-3 align-items-center">
-                            <div class="step-circle mb-0" id="icon-6">
-                            <span class="step-count">6</span>
-                                <span class="pt-2 success-icon"><img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon"></span>
-                            </div>
-                            <div class="d-flex flex-column justify-content-between gap-2">
-                                <h6 class="primary-text">Activate your wallet in our mobile app</h6>
-                                <p class="fs-12 text-process d-none">Processing</p>
-                            </div>
-                        </div> -->
+
+                        <button id="cancel-process-btn" class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3 pl-5" style="width: 50%;">
+                            Cancel Process
+                        </button>
                     </div>
                 </div>
             </div>
@@ -237,7 +225,7 @@
                                 <div class="d-flex justify-content-center step-buttons-section mb-4">
                                     <button type="submit" id="mobileOtpVerification" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Verify OTP</span></button>
                                 </div>
-                                <div class="resend-otp-container text-center">  
+                                <!-- <div class="resend-otp-container text-center">  
                                     <a id="actionTimer" class="actionTimerbtn text-decoration-none">
                                         <span id="otpText">Resend OTP</span>
                                         <div id="resetTimerWrapper" class="resetTimerWrapper">
@@ -246,7 +234,7 @@
                                         </div>
                                     </a>
                                     <br>
-                                </div>
+                                </div> -->
                             </form>
                         </div>
                     </div>
@@ -259,7 +247,7 @@
                             <!-- <div class="loader-steps d-flex justify-content-center">
                                 <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
                             </div>  -->
-                            <div class="loader-container">
+                            <div class="loader-container" style="margin: 30px auto;">
                                 <div class="extension-loader"></div>
                                 <div class="loader-text">Wait</div>
                             </div>              
@@ -283,57 +271,27 @@
                                 target="_blank"><img src="{% static 'assets/media/images/download_icon.svg' %}" class="img-fluid" alt="icon"><span>Extension</span>
                                 </a>
                             </button>
-                    </div>
+                        </div>
                     </div>
         
                     <div id="step-4" class="step step-4 text-center"  style="display: none;">
-                    <div class="p-4">
-                        <div class="d-flex justify-content-center flex-column">
-                            <div class="auth_header">
-                                <h3 class="mt-3">Connecting wallet with your account</h3>
+                        <div class="p-4">
+                            <div class="d-flex justify-content-center flex-column">
+                                <div class="auth_header">
+                                    <h3 class="mt-3">Connecting wallet with your account</h3>
+                                </div>
                             </div>
+                            <div class="d-flex justify-content-center reg-download-content mt-4">
+                                <p>Please connect your wallet to your account. This will allow you to access all the features linked to your account.</p>
+                            </div>               
+                            <div class="d-flex justify-content-center step-buttons-section">
+                                <button type="button" id="connectwallet-btn" class="d-flex align-items-center btn-primary blue-btn gap-2" onclick="walletconnect()"><img src="{% static 'assets/media/images/connect-icon.svg' %}" class="img-fluid" alt="icon"><span>Connect account</span></button>
+                            </div>
+                            <p class="py-1 text-danger text-center d-none" id="connectwalleterror"></p>
                         </div>
-                        <div class="d-flex justify-content-center reg-download-content mt-4">
-                            <p>Please connect your wallet to your account. This will allow you to access all the features linked to your account.</p>
-                        </div>               
-                        <div class="d-flex justify-content-center step-buttons-section">
-                            <button type="button" id="connectwallet-btn" class="d-flex align-items-center btn-primary blue-btn gap-2" onclick="walletconnect()"><img src="{% static 'assets/media/images/connect-icon.svg' %}" class="img-fluid" alt="icon"><span>Connect account</span></button>
-                        </div>
-                        <p class="py-1 text-danger text-center d-none" id="connectwalleterror"></p>
-                    </div>
                     </div>
 
                     <div id="step-5" class="step step-5 text-center" style="display: none;">
-                        <!-- <div class="p-5">
-                            <div>
-                                <h1>Download our IAM mobile app</h1>
-                            </div>
-                            <div class="reg-download-content mt-4">
-                                <p class="fs-14">Simply scan the QR code to download our mobile app. Get started in seconds and enjoy a seamless
-                                    experience!</p>
-                            </div>
-                            <div class="my-5">
-                                <div class="qrcodeWrapper">
-                                    <span class="corner-border-left"></span>
-                                    <img src="{% static 'assets/media/images/qr_code.png' %}" alt="" class="img-fluid">
-                                    <span class="corner-border-right"></span>
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <p class="fs-14 fw-bold">Scan the QR code to download our app from the Play Store.</p>
-                            </div>
-                            <div class="d-flex justify-content-center step-buttons-section">
-                                <button type="button" id="download-apk" class="checkotp-btn">
-                                    <span>
-                                        Next
-                                    </span>
-                                    <div class="spinner-border spinner-border-sm download-apk-loader" style="display: none;" role="status">
-                                        <span class="sr-only">Loading...</span>
-                                    </div>
-                                </button>
-                            </div>                        
-                        </div> -->
-
                         <div class="wallet-steps-wrapper p-4 px-5">
                             <div>
                                 <h1>Download our IAM mobile app</h1>
@@ -344,7 +302,7 @@
                             <div class="my-5">
                                 <div class="qrcodeWrapper">
                                     <span class="corner-border-left"></span>
-                                    <img src="{% static 'assets/media/images/qr_code.png' %}" alt="QR-Code" class="img-fluid">
+                                    <img src="{% static 'assets/media/images/app.png' %}" alt="QR-Code" class="img-fluid">
                                     <span class="corner-border-right"></span>
                                 </div>
                             </div>   
@@ -404,78 +362,33 @@
                         
                     <div id="step-7" class="step step-7 text-center" style="display: none;">
                         <div class="p-4">
-                        <div class="d-flex justify-content-center flex-column">
-                            <img src="{% static 'assets/media/images/avail-service.svg' %}" alt="img" style="height:332px; width: auto;" >
+                            <div class="d-flex justify-content-center flex-column">
+                                <img src="{% static 'assets/media/images/avail-service.svg' %}" alt="img" style="height:332px; width: auto;" >
+                            </div>
+                            <div class="d-flex justify-content-center reg-download-content mt-4">
+                                <p>Click the <strong>'Avail Service'</strong> button to access Octa AI services.</p>
+                            </div>               
+                            <div class="d-flex justify-content-center step-buttons-section">
+                                <button type="button" id="avail_service" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Avail service</span></button>
+                            </div>
+                            <p class="py-1 text-danger text-center d-none" id=""></p>
                         </div>
-                        <div class="d-flex justify-content-center reg-download-content mt-4">
-                            <p>Click the <strong>'Avail Service'</strong> button to access Octa AI services.</p>
-                        </div>               
-                        <div class="d-flex justify-content-center step-buttons-section">
-                            <button type="button" id="avail_service" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Avail service</span></button>
-                        </div>
-                        <p class="py-1 text-danger text-center d-none" id=""></p>
-                    </div>
                     </div>
 
                     <div id="step-8" class="step step-8 text-center" style="display: none;">
                         <div class="p-4">
-                        <div class="d-flex justify-content-center flex-column">
-                            <img src="{% static 'assets/media/images/final-step.svg' %}" alt="img" style="" >
-                        </div>
-                        <div class="d-flex justify-content-center reg-download-content mt-4">
-                            <p><span class="text-success"> <strong>Congratulations!</strong> </span> Your signup process has been successfully completed. Please click below to log in to Octa AI.</p>
-                        </div>               
-                        <div class="d-flex justify-content-center step-buttons-section">
-                            <button type="submit" id="login_button" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Log in Now</span></button>
-                        </div>
-                        <p class="py-1 text-danger text-center d-none" id=""></p>
-                    </div>
-                    </div>
-
-                    <!-- <div id="step-5" class="step step-5 text-center" style="display: none;">
-                        <div class="wallet-steps-wrapper p-4 px-5">
-                            <div>
-                                <h1>Download our IAM mobile app</h1>
+                            <div class="d-flex justify-content-center flex-column">
+                                <img src="{% static 'assets/media/images/final-step.svg' %}" alt="img" style="" >
                             </div>
-                            <div class="reg-download-content mt-4">
-                                <p class="fs-14">Simply scan the QR code to download our mobile app. Get started in seconds and enjoy a seamless experience!</p>
-                            </div> 
-                            <div class="my-5">
-                                <div class="qrcodeWrapper">
-                                    <span class="corner-border-left"></span>
-                                    <img src="{% static 'assets/images/app.png' %}" alt="QR-Code" class="img-fluid">
-                                    <span class="corner-border-right"></span>
-                                </div>
-                            </div>   
-                            <div class="mb-3">
-                                <p class="fs-14 fw-bold">Scan the QR code to download our app from the Play Store.</p>
-                            </div>
+                            <div class="d-flex justify-content-center reg-download-content mt-4">
+                                <p><span class="text-success"> <strong>Congratulations!</strong> </span> Your signup process has been successfully completed. Please click below to log in to Octa AI.</p>
+                            </div>               
                             <div class="d-flex justify-content-center step-buttons-section">
-                                <button type="button" id="step-5-next" class="checkotp-btn">Next</button>
+                                <button type="submit" id="login_button" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Log in Now</span></button>
                             </div>
+                            <p class="py-1 text-danger text-center d-none" id=""></p>
                         </div>
                     </div>
-        
-                    <div id="step-6" class="step step-6 text-center" style="display: none;">
-                        <div class="wallet-steps-wrapper p-4 px-5">
-                            <div class="mb-3">
-                                <h1>Sign in using mobile app</h1>
-                            </div>
-                            <div class="reg-download-content mt-4">
-                                <p class="fs-14">Log in easily through our mobile app for quick access to your account. Stay connected anytime, anywhere!</p>
-                            </div>
-
-                        
-                            <div class="my-5">
-                                <div class="qrcodeWrapper">
-                                    <span class="corner-border-left"></span>
-                                    <img id="qr-code-image" src="" alt="QR-Code" class="img-fluid">
-                                    <span class="corner-border-right"></span>
-                                    <p id="qr-error-msg" class="text-danger mt-3"></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div> -->
                 </div>
                 <!-- <div
                 id="loader-overlay"
@@ -490,100 +403,96 @@
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                z-index: 9999;
-                "
-            >
+                z-index: 9999;">
                 <div class="loader-steps d-flex justify-content-center">
                 <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
-                </div>
-            </div> -->
+                </div> -->
+            </div>
         </section>
-   </div>
+    </div>
 </div>
-<!-- <script>
-    // Prevent back navigation
-    history.pushState(null, null, location.href);
-    window.onpopstate = function () {
-        alert("⚠️ Please complete the registration process.");
-        openToast("success", "Login Approved! Redirecting...");
-        history.pushState(null, null, location.href);
-    };
-
-    // Warn before leaving or refreshing
-    window.addEventListener('beforeunload', function (e) {
-        e.preventDefault();
-        e.returnValue = 'Please complete the registration process.';
-    });
-
-    // Intercept link clicks to prevent navigation
-    document.addEventListener('DOMContentLoaded', function () {
-        const currentHost = window.location.host;
-
-        document.querySelectorAll('a').forEach(function (link) {
-            const url = new URL(link.href, window.location.href);
-
-            // Only intercept if navigating away from this domain
-            if (url.host === currentHost && !link.classList.contains('allow-navigation')) {
-                link.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    alert("⚠️ Please complete the registration process before navigating away.");
-                });
-            }
-        });
-    });
-</script> -->
 <script>
 
-    async function goToStep8() {
-        document.getElementById("step-7").style.display = "none";
-        document.getElementById("step-8").style.display = "block"; // Ensure Step 5 is visible
-        document.getElementById('icon-7').classList.add('step-complete');
-        document.getElementById("step-7-processing").classList.add('d-none');
-        document.getElementById("step-7-complete").classList.remove('d-none');
-    }
-    function getCookie(name) {
-        let cookieValue = null;
-        if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-            break;
-            }
-        }
-        }
-        return cookieValue;
-    }
-    const csrftoken = getCookie('csrftoken');
-    $("#avail_service").on('click', function() {
-        $.ajax({
-            url: "{% url 'availService' %}",
-            type: 'POST',
-            headers: {
-                "X-CSRFToken": csrftoken,
-            },
-            data: {
-                'email': '{{ email }}'
-            },
-            success: function (response) {
-                goToStep8();
-            },
-            error: function(error) {
-                console.error('error: ', error);
-            }
-        })
-    });
-</script>
-<script>
     document.getElementById('login_button').addEventListener('click', function() {
         window.location.href = "{% url 'signin' %}";
     })
 </script>
-<script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
 <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const formContainer = document.querySelector('.multi-step-form');
+
+        $('#cancel-process-btn').on('click', function (e) {
+            e.preventDefault();
+
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You want to cancel the signup process? This will terminate the process.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, cancel it!',
+                cancelButtonText: 'No, keep it',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: "{% url 'delete_user' %}",
+                        type: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{csrf_token}}'
+                        },
+                        data: {
+                            '_method': 'DELETE'
+                        },
+                        success: function (response) {
+                            window.location.href = "{% url 'upload_documents' %}";
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error in cancelling sign up process: ', error);
+                        }
+                    });
+                } else {
+                    console.log('insie elsee')
+                    e.stopImmediatePropagation();
+                }
+            });
+        });
+
+        document.getElementById('login_button').addEventListener('click', function () {
+            window.location.href = "{% url 'signin' %}";
+        });
+
+        document.addEventListener('click', function (e) {
+            const clickedEl = e.target;
+
+            if (formContainer.contains(clickedEl)) {
+                return;
+            }
+
+            if (clickedEl.id === 'cancel-process-btn' || (clickedEl.type === 'button' && clickedEl.classList[0] === 'swal2-confirm') || (clickedEl.type === 'button' && clickedEl.classList[0] === 'swal2-cancel')) {
+                return;
+            }
+
+            if (clickedEl.tagName === 'BUTTON' || clickedEl.tagName === 'A') {
+                Swal.fire({
+                    title: 'Incomplete Form',
+                    text: 'Please complete the registration process.',
+                    icon: 'warning',
+                    confirmButtonText: 'OK',
+                    didOpen: () => {
+                        document.querySelector('.swal2-popup').setAttribute('id', 'formWarningPopup');
+                    }
+                });
+                e.preventDefault(); // Prevent default link or button behavior
+                e.stopPropagation(); // Optional: stop bubbling
+            }
+        });
+    });
+</script>
+<script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+
+<script type="module">
+
     const socket = io("{{socket_io_server_url}}");    
-    let modalElement = document.getElementById('step-5');
 
     socket.on('connect', function () {
         console.log("Connected to socket.");
@@ -594,42 +503,15 @@
         console.log('{{registration_user_id}}')
         const registration_user_id = "{{registration_user_id}}"
         if (data.user_id === registration_user_id) {
-            // document.getElementById('step-5').style.display='none';
-            // openToast("success", "Login Approved! Redirecting...");
-
-            // setTimeout(() => {
-            //     history.replaceState(null, '', '/');
-            //     window.location.replace('/');
-            //     return true
-            // }, 100);
-
+            // if (data.user_id) {
             sessionStorage.setItem("qrApproved", true);
-            const stepperIcon6 = document.getElementById('icon-6');
-            stepperIcon6.classList.remove('active');
-            stepperIcon6.classList.add('step-complete');
-
-            const stepperIcon7 = document.getElementById('icon-7');
-            stepperIcon7.classList.add('active');
-
-            document.getElementById('step-6-processing').classList.add('d-none');
-            document.getElementById('step-6-complete').classList.remove('d-none');
-
-            document.getElementById('step-7-processing').classList.remove('d-none');
-            document.getElementById('step-7-complete').classList.add('d-none');
-
-            const step6 = document.getElementById('step-6');
-            const step7 = document.getElementById('step-7');
-
-            step6.style.display = 'none';
-            step7.style.display = 'block';
+            gotoStepNum(6, 7)
         } else {
             sessionStorage.setItem("qrApproved", false);
             console.log("No user_id found in the received data.");
         }
     });
-</script>
 
-<script type="module">
     import { WalletManager } from "/proxy/walletmanager.js";
 
     const otpForm = document.getElementById('otpForm');
@@ -725,7 +607,7 @@
                             document.getElementById("step-2").style.display = "none";
                             document.getElementById("step-3").style.display = "none";
                             sessionStorage.setItem("walletConnected", true);
-                            goToStep5()
+                            gotoStepNum(4, 5)
                             return true
 
                         } else {
@@ -850,12 +732,8 @@
             console.log(data)
             if (data.success) {
                 sessionStorage.setItem("otpVerfied", true);
-                document.getElementById('step-1').style.display = "none";
                 console.log('before step2')
-                goToStep2()
-            }else if(data.status == 200){
-                document.getElementById('step-1').style.display = "none";
-                goToStep()
+                gotoStepNum(1, 2);
             } else {
                 sessionStorage.setItem("otpVerfied", false);
                 console.error('Error: ', data.error);
@@ -990,56 +868,6 @@
         }
         return null;
     }
-
-    function deleteCookie(name) {
-        document.cookie = name + "=; Max-Age=-99999999; path=/";
-    }
-
-    function refreshPage() {
-        setTimeout(function () {
-            location.reload();  // Reloads the current page
-        }, 10000);  // 10000 milliseconds = 10 seconds
-    }
-
-    async function importWallet() {
-        const email = document.querySelector('input[name="email"]').value;
-        try {
-            if (walletAddressGlobal!=null) {
-                return true; // Return true if successful
-            } else {
-                document.getElementById('checktalismanwalleterror').classList.remove('d-none');
-                return false; // Return false if an error occurred
-            }
-        } catch (error) {
-            document.getElementById('checktalismanwalleterror').classList.remove('d-none');
-            return false; // Return false if a fetch error occurred
-        }
-    }
-
-    async function checkTalismanWallet() {
-        const isimportwallet = await importWallet();
-        if (!isimportwallet) {
-            document.getElementById('checktalismanwalleterror').classList.remove('d-none');
-        }
-        else {
-            document.querySelector('.checktalismanwallet-btn').disabled = false;
-            document.querySelector('.checktalismanwallet-btn').classList.remove('btn-secondary');
-            document.querySelector('.checktalismanwallet-btn').classList.add('btn-primary');
-            document.getElementById('checktalismanwalleterror').classList.add('d-none');
-            document.querySelector('.checktalismanwallet-btn').onclick = function () {
-            goToStep3();
-            }
-            document.querySelector('.checktalismanwallet-btn').click();
-            return true; // Indicates success
-        }
-        return false; // Indicates failure
-    }
-    const icon4 = document.getElementById("icon-4");
-    if (icon4) {
-        icon4.classList.remove('active');
-    } else {
-        console.error("Element #icon-4 not found.");
-    }
     
     async function goToStep() {
         const currentStep = document.getElementById('step-1');
@@ -1067,124 +895,36 @@
     
     }
 
-    async function verifyExtension() {
-        const walletManager = new WalletManager(extensionId);
-        const isDetected = await walletManager.detectExtension();
+    async function gotoStepNum(fromStep, toStep) {
+        const currentStep = document.getElementById(`step-${fromStep}`);
+        const nextStep = document.getElementById(`step-${toStep}`);
 
-        if (isDetected) {
-            document.getElementById('step-2').style.display = 'none';
-            document.getElementById('step-3').style.display = 'flex';
-        } else {
-            document.getElementById('step-2').style.display = 'flex';
-            document.getElementById('step-3').style.display = 'none';
+        // stepper icon
+        const currentIcon = document.getElementById(`icon-${fromStep}`);
+        const nextIcon = document.getElementById(`icon-${toStep}`);
+
+        if (currentIcon) {
+            currentIcon.classList.remove('active');
+            currentIcon.classList.add('step-complete');
         }
-    }
 
-    async function goToStep2() {
-        console.log('inside step2')
-        sessionStorage.setItem("recoveryCode", '');
-        sessionStorage.setItem("loginQrCode", '');
-        sessionStorage.setItem("qrApproved", false);
-        sessionStorage.setItem("walletConnected", false);
-        sessionStorage.setItem('appDownloaded', false);
-        document.getElementById('step-1').style.display = 'none';
-        const currentStep = document.getElementById('step-2');
-        const nextStep = document.getElementById('step-3');
+        const fromProcessing = document.getElementById(`step-${fromStep}-processing`);
+        const fromComplete = document.getElementById(`step-${fromStep}-complete`);
 
-        const stepperIcon = document.getElementById('icon-1');
-        stepperIcon.classList.remove('active');
-        stepperIcon.classList.add('step-complete');
-        document.getElementById('step-1-processing').classList.add('d-none');
-        document.getElementById('step-1-complete').classList.remove('d-none');
-    
-        // Update Step 2 appearance
-        const stepperIcon2 = document.getElementById('icon-2');
-        stepperIcon2.classList.add('active');
-    
-        // Show "Processing" for Step 2
-        document.getElementById('step-2-processing').classList.remove('d-none');
-        document.getElementById('step-2-complete').classList.add('d-none');
-        // Transition to Step 2
-        currentStep.style.display = 'flex';
-        nextStep.style.display = 'none';
-        console.log('after step2 flex')
+        if (fromProcessing) fromProcessing.classList.add('d-none');
+        if (fromComplete) fromComplete.classList.remove('d-none');
 
-        // const walletManager = new WalletManager(extensionId);
-        // const isDetected = await walletManager.detectExtension();
+        if (nextIcon) nextIcon.classList.add('active');
 
-        // // setTimeout(() => verifyExtension(), 300);
+        const toProcessing = document.getElementById(`step-${toStep}-processing`);
+        if (toProcessing) toProcessing.classList.remove('d-none');
 
-        // if (isDetected) {
-        //     walletManager
-        //     .sendMessageToExtension("check_auth", {})
-        //     .then((response) => {
-        //         console.log('response.success: ', response.success);
-        //         if (!response.success) {
-        //             Swal.fire({
-        //                 text: "Please log in to the extension to continue",
-        //                 icon: "warning",
-        //                 confirmButtonText: "OK",
-        //             }).then(() => {
-        //                 walletManager.connectWallet();
-        //             });
-        //         } else {
-        //             currentStep.style.display = 'none';
-        //             nextStep.style.display = 'flex';
-        //             // Update Step 1 appearance
-        //             const stepperIcon1 = document.getElementById('icon-2');
-        //             stepperIcon1.classList.remove('active');
-        //             stepperIcon1.classList.add('step-complete');
-                
-        //             // Show "Complete" for Step 1
-        //             document.getElementById('step-2-processing').classList.add('d-none');
-        //             document.getElementById('step-2-complete').classList.remove('d-none');
-                
-        //             // Update Step 2 appearance
-        //             const stepperIcon3 = document.getElementById('icon-3');
-        //             stepperIcon3.classList.add('active');
-
-        //             document.getElementById('step-3-processing').classList.remove('d-none');
-        //             // document.getElementById('step-3-complete').classList.remove('d-none');
-                
-        //             // Show "Processing" for Step 2
-        //             // document.getElementById('step-2-processing').classList.remove('d-none');
-        //         }
-        //     })
-        // }  else {
-        //         Swal.fire({
-        //             text: "Extension not found, download to proceed.",
-        //             icon: "warning",
-        //             confirmButtonText: "OK",
-        //         }).then(() => {
-        //             window.open('{{ extension_url }}/' + extensionId, '_blank');
-        //         });
-        //         console.log('walletDetected no');
-        //     }
+        if (currentStep) currentStep.style.display = 'none';
+        if (nextStep) nextStep.style.display = 'block';
     }
     
     async function goToStep3() {
-        // Hide previous step
-        document.getElementById('step-1').style.display = "none";
-        document.getElementById('step-1-processing').classList.add('d-none');
-        // document.getElementById("loader-overlay").classList.add("d-none");
-        document.getElementById("step-3").style.display = "none";
-        const stepperIcon2 = document.getElementById('icon-2');
-        stepperIcon2.classList.remove('active');
-        stepperIcon2.classList.add('step-complete');
-        document.getElementById('step-2-processing').classList.add('d-none');
-        document.getElementById('step-2-complete').classList.remove('d-none');
-
-        const stepperIcon3 = document.getElementById('icon-3');
-        stepperIcon3.classList.add('active');
-        document.getElementById('step-3-processing').classList.remove('d-none');
-        document.getElementById('step-3-complete').classList.add('d-none');
-
-        let step2 = document.getElementById('step-2')
-        let step3 = document.getElementById('step-3')
-        let step4 = document.getElementById('step-4')
-        
-        step2.style.display = 'none';
-        step3.style.display = 'flex';
+        gotoStepNum(2, 3)
 
         const walletManager = new WalletManager(extensionId);
         const isDetected = await walletManager.detectExtension();
@@ -1203,29 +943,7 @@
                         walletManager.connectWallet();
                     });
                 } else {
-                    step3.style.display = 'none';
-                    step4.style.display = 'flex';
-                    // Update Step 1 appearance
-                    // const stepperIcon1 = document.getElementById('icon-2');
-                    stepperIcon3.classList.remove('active');
-                    stepperIcon3.classList.add('step-complete');
-                
-                    // Show "Complete" for Step 1
-                    document.getElementById('step-2-processing').classList.add('d-none');
-                    document.getElementById('step-2-complete').classList.remove('d-none');
-
-                    document.getElementById('step-3-processing').classList.add('d-none');
-                    document.getElementById('step-3-complete').classList.remove('d-none');
-                
-                    // Update Step 2 appearance
-                    const stepperIcon4 = document.getElementById('icon-4');
-                    stepperIcon4.classList.add('active');
-
-                    document.getElementById('step-4-processing').classList.remove('d-none');
-                    // document.getElementById('step-3-complete').classList.remove('d-none');
-                
-                    // Show "Processing" for Step 2
-                    // document.getElementById('step-2-processing').classList.remove('d-none');
+                    gotoStepNum(3, 4)
                 }
             })
         } else {
@@ -1238,123 +956,23 @@
             });
             console.log('walletDetected no');
         }
-        // stepperIcon2.classList.remove('active');
-        // stepperIcon2.classList.add('step-complete');
-        // stepperIcon3.classList.add('step-complete');
-        // document.getElementById('step-1-complete').classList.remove('d-none');
-        // document.getElementById('step-2-complete').classList.remove('d-none');
-        // document.getElementById('step-4-processing').classList.add('d-none');
-
-        // // Update stepper icons
-        // document.getElementById('icon-3').classList.remove('active');
-        // document.getElementById('icon-3').classList.add('step-complete');
-        // document.getElementById('icon-4').classList.add('active');
-    
-        // // Display Step 3
-        // document.getElementById("step-4").style.display = "block";
-    
-        // // Show "Processing" for Step 3
-        // document.getElementById('step-4-processing').classList.remove('d-none');
-        // document.getElementById('step-4-complete').classList.add('d-none');
-    
-        // // Add event listener to move to Step 4
-        // const finishBtn = document.getElementById("connectwallet-btn");
-        // finishBtn.addEventListener('click', walletconnect);
     }
-    
-    async function goToStep5() {
-        // Hide Step 4
-        console.log('insinde step 5')
-        document.getElementById('step-1').style.display = "none";
-        document.getElementById('step-1-processing').classList.add('d-none');
-        document.getElementById('step-1-complete').classList.remove('d-none');
-        document.getElementById("step-3").style.display = "none";
-        document.getElementById("step-4").style.display = "none";
-        const stepperIcon1 = document.getElementById('icon-1');
-        const stepperIcon2 = document.getElementById('icon-2');
-        const stepperIcon3 = document.getElementById('step-3');
-        stepperIcon2.classList.remove('active');
-        stepperIcon2.classList.add('step-complete');
-        stepperIcon1.classList.add('step-complete');
-        stepperIcon3.classList.add('step-complete');
-        document.getElementById('step-2-complete').classList.remove('d-none');
-        document.getElementById('step-4-processing').classList.add('d-none');
-        document.getElementById('step-4-complete').classList.remove('d-none');
-        document.getElementById('step-3-processing').classList.add('d-none');
-        document.getElementById('step-3-complete').classList.remove('d-none');
 
-        // Update stepper icons
-        document.getElementById('icon-4').classList.remove('active');
-        document.getElementById('icon-4').classList.add('step-complete');
-        document.getElementById('icon-5').classList.add('active');
-        document.getElementById('step-5-processing').classList.remove('d-none');
-        document.getElementById('step-5-complete').classList.add('d-none');
-
-        // document.getElementById("loader-overlay").classList.add("d-none");
-        // var userEmail = "{{ email|escapejs }}";  // Securely pass email from Django
-
-        // if (userEmail) {
-        //     fetchQRCode(userEmail);
-        // } else {
-        //     console.error("No email found!");
-        //     $(".qrcodeWrapper").html("<p class='text-danger'>No email found. Please log in.</p>");
-        // }
-        // function fetchQRCode(email) {
-        //     $.ajax({
-        //         url: "/get_qr_code/",
-        //         type: "GET",
-        //         data: { email: email },
-        //         success: function (response) {
-        //             if (response.success) {
-        //                 // Update QR Code Image
-        //                 $("#qr-code-image").attr("src", response.qr_code_url).show();
-
-        //                 // Update Recovery Code
-        //                 $("#recoveryCode").text(response.recovery_code);
-        //             } else {
-        //                 console.error("Error:", response.error);
-        //                 $(".qrcodeWrapper").html("<p class='text-danger'>" + response.error + "</p>");
-        //             }
-        //         },
-        //         error: function (xhr) {
-        //             console.error("Request failed:", xhr.responseText);
-        //             $(".qrcodeWrapper").html("<p class='text-danger'>Failed to fetch QR code.</p>");
-        //         }
-        //     });
-        // }
-        document.getElementById("step-5").style.display = "block";
-    
-        // Update stepper icons
-        // document.getElementById("icon-4").classList.remove('active');
-        // document.getElementById("icon-4").classList.add('step-complete');
-        // document.getElementById("icon-5").classList.add('active');
-        // document.getElementById('step-4-processing').classList.add('d-none');
-        // document.getElementById('step-4-complete').classList.remove('d-none');
-        
-        // Add event listener to go to Step 5 if applicable
-        const nextButton = document.getElementById("step-4-next");
-        if (nextButton) {
-            console.log('insinde button')
-            nextButton.addEventListener("click", function () {
-                console.log('before step6')
-                goToStep6();
-            });
-        }
+    const nextButton = document.getElementById("step-4-next");
+    if (nextButton) {
+        console.log('insinde button')
+        nextButton.addEventListener("click", function () {
+            console.log('before step6')
+            goToStep6();
+        });
     }
     
     async function goToStep6() {
-
-        console.log('inside step555')
         sessionStorage.setItem('appDownloaded', true);
-        document.getElementById("step-5").style.display = "none";
-        document.getElementById('icon-5').classList.remove('active');
-        document.getElementById('icon-5').classList.add('step-complete');
-        document.getElementById("step-5-processing").classList.add('d-none');
-        document.getElementById("step-5-complete").classList.remove('d-none');
+        gotoStepNum(5, 6)
         getCodeDetails();
 
         const iamUrl = '{{iam_url}}';
-        console.log('iamUrl: ', iamUrl)
         function getCodeDetails() {
             console.log('insinde function')
             $('.loading-recovery-code').show();
@@ -1363,11 +981,7 @@
                 url: "{% url 'login_qr_code' %}",
                 type: "GET",
                 success: function(response) {
-                    console.log('response: ', response)
-                    console.log('response.status: ', response.status)
-                    console.log('iamUrl + response.data.login_qr_code: ', iamUrl + response.data.login_qr_code)
                     if (response.status == 'success') {
-                        console.log('insinde: ', response.data);
                         sessionStorage.setItem("recoveryCode", response.data.recovery_code);
                         sessionStorage.setItem("loginQrCode", iamUrl + response.data.login_qr_code);
                         $('#recoveryCode').text(response.data.recovery_code);
@@ -1385,17 +999,45 @@
                 }
             });
         }
-
-        document.getElementById("step-6").style.display = "block"; // Ensure Step 5 is visible
-        document.getElementById('icon-6').classList.add('active');
-        document.getElementById("step-6-processing").classList.remove('d-none');
-        document.getElementById("step-6-complete").classList.add('d-none');
-
-        // document.getElementById("icon-5").classList.remove('active');
-        // document.getElementById("icon-6").classList.add('active');
     }
 
+    function getCSRFCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+            }
+        }
+        }
+        return cookieValue;
+    }
+    const csrftoken = getCSRFCookie('csrftoken');
+    $("#avail_service").on('click', function() {
+        $.ajax({
+            url: "{% url 'availService' %}",
+            type: 'POST',
+            headers: {
+                "X-CSRFToken": csrftoken,
+            },
+            data: {
+                'email': '{{ email }}'
+            },
+            success: function (response) {
+                gotoStepNum(7, 8)
+                document.getElementById('cancel-process-btn').style.display = 'none';
+            },
+            error: function(error) {
+                console.error('error: ', error);
+            }
+        })
+    });
+
 </script>
+
 <script>
     let time;
     const actionTimer = $("#actionTimer");
@@ -1499,14 +1141,6 @@
     $(document).ready(function () {
         var userEmail = "{{ email|escapejs }}";  // Securely pass email from Django
 
-        // $("#step-4-next").click(function () {
-        //     if (userEmail) {
-        //         fetchQRCode(userEmail);
-        //     } else {
-        //         console.error("No email found!");
-        //         $(".qrcodeWrapper").html("<p class='text-danger'>No email found. Please log in.</p>");
-        //     }
-        // });
     });
 
     function fetchQRCode(email) {
@@ -1537,29 +1171,49 @@
     import {
         WalletManager
     } from "/proxy/walletmanager.js";
+
+    async function gotoStepNum(fromStep, toStep) {
+        const currentStep = document.getElementById(`step-${fromStep}`);
+        const nextStep = document.getElementById(`step-${toStep}`);
+
+        // stepper icon
+        const currentIcon = document.getElementById(`icon-${fromStep}`);
+        const nextIcon = document.getElementById(`icon-${toStep}`);
+
+        if (currentIcon) {
+            currentIcon.classList.remove('active');
+            currentIcon.classList.add('step-complete');
+        }
+
+        const fromProcessing = document.getElementById(`step-${fromStep}-processing`);
+        const fromComplete = document.getElementById(`step-${fromStep}-complete`);
+
+        if (fromProcessing) fromProcessing.classList.add('d-none');
+        if (fromComplete) fromComplete.classList.remove('d-none');
+
+        if (nextIcon) nextIcon.classList.add('active');
+
+        const toProcessing = document.getElementById(`step-${toStep}-processing`);
+        if (toProcessing) toProcessing.classList.remove('d-none');
+
+        if (currentStep) currentStep.style.display = 'none';
+        if (nextStep) nextStep.style.display = 'block';
+    }
+    
     document.addEventListener("DOMContentLoaded", () => {
         let otpVerified = sessionStorage.getItem("otpVerfied");
 
         if (otpVerified == "true") {
             setTimeout(async () => {
-                const stepperIcon = document.getElementById('icon-1');
-                stepperIcon.classList.remove('active');
-                stepperIcon.classList.add('step-complete');
-                document.getElementById('step-1-processing').classList.add('d-none');
-                document.getElementById('step-1-complete').classList.remove('d-none');
-
-                const currentStep = document.getElementById('step-1');
-                const nextStep = document.getElementById('step-2');
-                currentStep.style.display = 'none';
-                nextStep.style.display = 'flex';
-                const extensionId = "{{ extension_id }}";
-                const walletManager = new WalletManager(extensionId);
-                const walletDetected = await walletManager.detectExtension();
-
-                console.log('walletDetected: ', walletDetected);
+                gotoStepNum(1, 2)
+                
                 let phoneOtpVerified = sessionStorage.getItem("phoneOtpVerfied");
-                console.log('phoneOtpVerified: ', phoneOtpVerified);
                 if(phoneOtpVerified == 'true') {
+                    gotoStepNum(2, 3)
+                    const extensionId = "{{ extension_id }}";
+                    const walletManager = new WalletManager(extensionId);
+                    const walletDetected = await walletManager.detectExtension();
+
                     if(walletDetected) {
                         walletManager
                         .sendMessageToExtension("check_auth", {})
@@ -1577,87 +1231,23 @@
                                 console.log('inside else')
                                 const isSession = '{{session_id}}'
                                 console.log('isSession: ', isSession)
-                                // const stepperIcon2 = document.getElementById('icon-2');
-                                // stepperIcon2.classList.remove('active');
-                                // stepperIcon2.classList.add('step-complete');
-                                // document.getElementById('step-2-processing').classList.add('d-none');
-                                // document.getElementById('step-2-complete').classList.remove('d-none');
-
-                                // const stepperIcon3 = document.getElementById('icon-3');
-                                // stepperIcon3.classList.add('active');
-
-                                // document.getElementById('step-3-processing').classList.remove('d-none');
-
-                                // const step2 = document.getElementById('step-2');
-                                // const step3 = document.getElementById('step-3');
-                                // step2.style.display = 'none';
-                                // step3.style.display = 'flex';
                                 let walletConnected = sessionStorage.getItem("walletConnected");
                                 console.log('walletConnected: ', walletConnected);
                                 if (walletConnected == 'true') {
                                     console.log('inside wallet connected true')
+                                    gotoStepNum(3, 4)
                                     let appDownloaded = sessionStorage.getItem("appDownloaded");
                                     console.log('appDownloaded: ', appDownloaded);
                                     if (appDownloaded == 'true') {
                                         console.log('inside app downloaded true')
+                                        gotoStepNum(5, 6)
                                         let qrApproved = sessionStorage.getItem("qrApproved");
                                         console.log('qrApproved: ', qrApproved);
                                         if (qrApproved == 'true') {
                                             console.log('inside qrApproved')
 
-                                            const stepperIcon2 = document.getElementById('icon-2');
-                                            stepperIcon2.classList.remove('active');
-                                            stepperIcon2.classList.add('step-complete');
-
-                                            const stepperIcon3 = document.getElementById('icon-3');
-                                            stepperIcon3.classList.remove('active');
-                                            stepperIcon3.classList.add('step-complete');
-
-                                            const stepperIcon4 = document.getElementById('icon-4');
-                                            stepperIcon4.classList.remove('active');
-                                            stepperIcon4.classList.add('step-complete');
-
-                                            const stepperIcon5 = document.getElementById('icon-5');
-                                            stepperIcon5.classList.remove('active');
-                                            stepperIcon5.classList.add('step-complete');
-
-                                            const stepperIcon6 = document.getElementById('icon-6');
-                                            stepperIcon6.classList.remove('active');
-                                            stepperIcon6.classList.add('step-complete');
-
-                                            document.getElementById('step-2-processing').classList.add('d-none');
-                                            document.getElementById('step-2-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-3-processing').classList.add('d-none');
-                                            document.getElementById('step-3-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-4-processing').classList.add('d-none');
-                                            document.getElementById('step-4-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-5-processing').classList.add('d-none');
-                                            document.getElementById('step-5-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-6-processing').classList.add('d-none');
-                                            document.getElementById('step-6-complete').classList.remove('d-none');
-
-                                            const stepperIcon7 = document.getElementById('icon-7');
-                                            stepperIcon7.classList.add('active');
-
-                                            document.getElementById('step-7-processing').classList.remove('d-none');
-
-                                            const step2 = document.getElementById('step-2');
-                                            const step3 = document.getElementById('step-3');
-                                            const step4 = document.getElementById('step-4');
-                                            const step5 = document.getElementById('step-5');
-                                            const step6 = document.getElementById('step-6');
-                                            const step7 = document.getElementById('step-7');
-
-                                            step2.style.display = 'none';
-                                            step3.style.display = 'none';
-                                            step4.style.display = 'none';
-                                            step5.style.display = 'none';
-                                            step6.style.display = 'none';
-                                            step7.style.display = 'block';
+                                            gotoStepNum(4, 7)
+                                            gotoStepNum(6, 7)
                                         } else {
                                             console.log('inside else qrApproved')
 
@@ -1694,87 +1284,12 @@
                                                     }
                                                 });
                                             }
-                                            const stepperIcon2 = document.getElementById('icon-2');
-                                            stepperIcon2.classList.remove('active');
-                                            stepperIcon2.classList.add('step-complete');
-
-                                            const stepperIcon3 = document.getElementById('icon-3');
-                                            stepperIcon3.classList.remove('active');
-                                            stepperIcon3.classList.add('step-complete');
-
-                                            const stepperIcon4 = document.getElementById('icon-4');
-                                            stepperIcon4.classList.remove('active');
-                                            stepperIcon4.classList.add('step-complete');
-
-                                            const stepperIcon5 = document.getElementById('icon-5');
-                                            stepperIcon5.classList.remove('active');
-                                            stepperIcon5.classList.add('step-complete');
-
-                                            document.getElementById('step-2-processing').classList.add('d-none');
-                                            document.getElementById('step-2-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-3-processing').classList.add('d-none');
-                                            document.getElementById('step-3-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-4-processing').classList.add('d-none');
-                                            document.getElementById('step-4-complete').classList.remove('d-none');
-
-                                            document.getElementById('step-5-processing').classList.add('d-none');
-                                            document.getElementById('step-5-complete').classList.remove('d-none');
-
-                                            const stepperIcon6 = document.getElementById('icon-6');
-                                            stepperIcon6.classList.add('active');
-
-                                            document.getElementById('step-6-processing').classList.remove('d-none');
-
-                                            const step2 = document.getElementById('step-2');
-                                            const step3 = document.getElementById('step-3');
-                                            const step4 = document.getElementById('step-4');
-                                            const step5 = document.getElementById('step-5');
-                                            const step6 = document.getElementById('step-6');
-
-                                            step2.style.display = 'none';
-                                            step3.style.display = 'none';
-                                            step4.style.display = 'none';
-                                            step5.style.display = 'none';
-                                            step6.style.display = 'block';
+                                            gotoStepNum(4, 5)
+                                            gotoStepNum(5, 6)
                                         }
                                     } else {
                                         console.log('app downloaded false')
-                                        const stepperIcon2 = document.getElementById('icon-2');
-                                        stepperIcon2.classList.remove('active');
-                                        stepperIcon2.classList.add('step-complete');
-
-                                        const stepperIcon3 = document.getElementById('icon-3');
-                                        stepperIcon3.classList.remove('active');
-                                        stepperIcon3.classList.add('step-complete');
-
-                                        const stepperIcon4 = document.getElementById('icon-4');
-                                        stepperIcon4.classList.remove('active');
-                                        stepperIcon4.classList.add('step-complete');
-
-                                        document.getElementById('step-2-processing').classList.add('d-none');
-                                        document.getElementById('step-2-complete').classList.remove('d-none');
-
-                                        document.getElementById('step-3-processing').classList.add('d-none');
-                                        document.getElementById('step-3-complete').classList.remove('d-none');
-
-                                        document.getElementById('step-4-processing').classList.add('d-none');
-                                        document.getElementById('step-4-complete').classList.remove('d-none');
-
-                                        const stepperIcon5 = document.getElementById('icon-5');
-                                        stepperIcon5.classList.add('active');
-
-                                        document.getElementById('step-5-processing').classList.remove('d-none');
-
-                                        const step2 = document.getElementById('step-2');
-                                        const step3 = document.getElementById('step-3');
-                                        const step4 = document.getElementById('step-4');
-                                        const step5 = document.getElementById('step-5');
-                                        step2.style.display = 'none';
-                                        step3.style.display = 'none';
-                                        step4.style.display = 'none';
-                                        step5.style.display = 'block';
+                                        gotoStepNum(4, 5)
 
                                         const nextButton = document.getElementById("step-4-next");
                                         if (nextButton) {
@@ -1787,30 +1302,8 @@
                                     }
                                 } else {
                                     console.log('wallet connected false')
-
-                                    const stepperIcon2 = document.getElementById('icon-2');
-                                    stepperIcon2.classList.remove('active');
-                                    stepperIcon2.classList.add('step-complete');
-
-                                    const stepperIcon3 = document.getElementById('icon-3');
-                                    stepperIcon3.classList.remove('active');
-                                    stepperIcon3.classList.add('step-complete');
-
-                                    const stepperIcon4 = document.getElementById('icon-4');
-                                    stepperIcon4.classList.add('active');
-
-                                    document.getElementById('step-3-processing').classList.add('d-none');
-                                    document.getElementById('step-3-complete').classList.remove('d-none');
-
-                                    document.getElementById('step-4-processing').classList.remove('d-none');
-
-                                    const step2 = document.getElementById('step-2');
-                                    const step3 = document.getElementById('step-3');
-                                    const step4 = document.getElementById('step-4');
-
-                                    step2.style.display = 'none';
-                                    step3.style.display = 'none';
-                                    step4.style.display = 'block';
+                                    
+                                    gotoStepNum(3, 4)
                                 }
                             }
                         })
@@ -1818,6 +1311,7 @@
                             console.log('error', error)
                         });
                     } else {
+                        gotoStepNum(2, 3)
                         Swal.fire({
                             text: "Extension not found, download to proceed.",
                             icon: "warning",
@@ -1829,23 +1323,7 @@
                     }
                 } else {
                     console.log('insinde elsessss')
-                    const stepperIcon2 = document.getElementById('icon-2');
-                    stepperIcon2.classList.add('active');
-                    // stepperIcon2.classList.add('step-complete');
-
-                    // const stepperIcon3 = document.getElementById('icon-3');
-                    // stepperIcon3.classList.add('active');
-
-                    document.getElementById('step-2-processing').classList.remove('d-none');
-                    // document.getElementById('step-2-complete').classList.remove('d-none');
-
-                    // document.getElementById('step-3-processing').classList.remove('d-none');
-
-                    const step2 = document.getElementById('step-2');
-                    // const step3 = document.getElementById('step-3');
-
-                    step2.style.display = 'block';
-                    // step3.style.display = 'block';
+                    gotoStepNum(1, 2)
                 }
             }, 900);
         }
@@ -1853,13 +1331,9 @@
     
     async function goToStep6() {
 
-        console.log('inside step5')
+        console.log('inside step6')
         sessionStorage.setItem('appDownloaded', true);
-        document.getElementById("step-5").style.display = "none";
-        document.getElementById('icon-5').classList.remove('active');
-        document.getElementById('icon-5').classList.add('step-complete');
-        document.getElementById("step-5-processing").classList.add('d-none');
-        document.getElementById("step-5-complete").classList.remove('d-none');
+        gotoStepNum(5, 6)
         getCodeDetails();
 
         const iamUrl = '{{iam_url}}';
@@ -1872,9 +1346,6 @@
                 url: "{% url 'login_qr_code' %}",
                 type: "GET",
                 success: function(response) {
-                    console.log('response: ', response)
-                    console.log('response.status: ', response.status)
-                    console.log('iamUrl + response.data.login_qr_code: ', iamUrl + response.data.login_qr_code)
                     if (response.status == 'success') {
                         console.log('insinde: ', response.data);
                         sessionStorage.setItem("recoveryCode", response.data.recovery_code);
@@ -1894,18 +1365,6 @@
                 }
             });
         }
-        // $('#recoveryCode').text('5645539503107838');
-        // $('#qr-code-image').attr('src', iamUrl + '/media/qr_code/qr_code.png');
-        // $('.loading-recovery-code').hide();
-        // $('.recovery-details').show();
-
-        document.getElementById("step-6").style.display = "block"; // Ensure Step 5 is visible
-        document.getElementById('icon-6').classList.add('active');
-        document.getElementById("step-6-processing").classList.remove('d-none');
-        document.getElementById("step-6-complete").classList.add('d-none');
-
-        // document.getElementById("icon-5").classList.remove('active');
-        // document.getElementById("icon-6").classList.add('active');
     }
 </script>
 {% endblock content %}

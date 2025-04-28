@@ -26,6 +26,7 @@ from django.utils import timezone
 from .utils import csrf_to_uuid, time_since
 from django.core.paginator import Paginator
 from django.http import HttpResponseNotAllowed
+from django.views.decorators.http import require_GET, require_POST
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -39,53 +40,36 @@ except Exception as e:
 
 
 def upload_documents(request):
+    session_id = request.COOKIES.get('sessionid', 'no_session')
+    user_id = request.session.get('user_id')
+    is_employee = request.session.get('is_employee', False)
+    user_email = request.session.get('email')
+    is_employee = True
+    user_name = request.session.get('name') or 'User'
 
-    if request.method == 'GET':
-        session_id = request.COOKIES.get('sessionid', 'no_session')
-        user_id = request.session.get('user_id')
-        is_employee = request.session.get('is_employee', False)
-        user_email = request.session.get('email')
-        is_employee = True
-        user_name = request.session.get('name') or 'User'
-
-        if user_id:
-            chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id).last()
-            if chat_data:
-                chats = chat_data.chats
-            else:
-                chats = []
-        else:
-            chats = []
-        side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
-        recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        return render(request, 'upload_document.html', {'user_id': user_id, 'user_email': user_email, 'is_employee': is_employee, 'user_name': user_name, 'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': uuid.uuid4(), 'session_id': session_id})
-        
+    chats = []
+    if user_id:
+        chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id).last()
+        chats = chat_data.chats if chat_data else []
     
+    side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
 
-def global_model_training(request):
-    if request.method == 'POST':
-        directory_path = request.FILES.get("directory_path")
-        user_id = request.data.get("user_id")
-        
-        if not directory_path or not user_id:
-            return Response({"error": "Both 'directory_path' and 'user_id' are required"}, status=status.HTTP_400_BAD_REQUEST)
-        
-        # user = request.session.get("user_id")
-        # document = Document.objects.create(
-        #     user_id=user_id,
-        #     document=directory_path,
-        #     status="pending"
-        # )
+    recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
 
-        socket_io_client.emit('global_model_training', {
-            'user_id': user_id,
-            'directory_path': directory_path      # Sending document path
-        })
-        
-        return Response({
-            "message": "Documents uploaded and trained successfully!",
-            "user_id": user_id
-        }, status=status.HTTP_200_OK)
+    context = {
+        'user_id': user_id,
+        'user_email': user_email,
+        'is_employee': is_employee,
+        'user_name': user_name,
+        'socket_io_server_url': socket_io_server_url,
+        'chats': chats,
+        'recent_messages': recent_messages,
+        'yesterday_messages': yesterday_messages,
+        'last_week_messages': last_week_messages,
+        'id': uuid.uuid4(),
+        'session_id': session_id
+    }
+    return render(request, 'upload_document.html', context)
 
 #wallet manager function
 @csrf_exempt
@@ -177,197 +161,229 @@ def delete_cookie(request):
         return response
     except Exception as e:
         return JsonResponse({"message": f"Failed to delete cookies: {str(e)}"}, status=500)
-    
-   
-# Create a Socket.IO client
-
-
-# # Send a message to the server (this could be any data, e.g., a query)
-# sio.emit('query', {'user_id': '12345', 'query_text': 'What is the trade agreement with Cambodia?'})
-
-# # Listen for a response
-# @sio.event
-# def query_response(data):
-#     print(f"Received response: {data['response']}")
-#     # Handle the response in your Django backend (e.g., save to database, etc.)
-#     # You can also send a response back to the frontend via JsonResponse
-
-# def handle_query(request):
-#     # Example view that sends data to the WebSocket server
-#     sio.emit('query', {'user_id': '12345', 'query_text': 'What is the trade agreement with Cambodia?'})
-    
-#     # Optionally, return a response to the client
-#     return JsonResponse({"message": "Query sent successfully"})
-
-
 
 def signin(request):
+    """Render the sign-in page (GET only)."""
     return render(request, 'signin.html')
 
+@require_POST
 def availService(request):
-    if request.method == 'POST':
-        
-        headers = {
-            'Content-Type': 'application/json',
-            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
-            'Authorization': 'token ' + request.session.get('registration_token')
-        }
-        
-        body = {
-            'email': request.POST.get('email'),
-            'service_name': 'Octa AI',
-        }
+    """
+    Handle POST request to start a service via IAM API.
+    """
+    email = request.POST.get('email')
+    service_name = 'Octa AI'
+    registration_token = request.session.get('registration_token')
+    csrftoken = request.COOKIES.get('csrftoken', '')
 
-        try:
-            AVAIL_SERVICE_API_URL = os.getenv('IAM_URL') + '/api/start-service/?email='+request.POST.get('email')+'&service_name=Octa AI'
+    if not email or not registration_token:
+        return JsonResponse({'success': False, 'error': 'Missing required parameters'}, status=400)
 
-            response = requests.post(AVAIL_SERVICE_API_URL, json=body, headers=headers)
-            result = response.json()
-            if response.status_code == 200:
-                return JsonResponse({'success': True, 'message': 'Service started successfully'}, status=200)
-            return JsonResponse({'success': False, 'error': result['message']}, status=500)
-        except Exception as exception:
-            print('got error while calling IAM Avail Service API: ', exception)
+    headers = {
+        'Content-Type': 'application/json',
+        'Authorization': f'token {registration_token}',
+        'Cookie': f'csrftoken={csrftoken}; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+    }
+    
+    payload = {
+        'email': email,
+        'service_name': service_name,
+    }
 
+    try:
+        AVAIL_SERVICE_API_URL = f"{os.getenv('IAM_URL')}/api/start-service/?email={email}&service_name={service_name}"
+
+        response = requests.post(AVAIL_SERVICE_API_URL, json=payload, headers=headers)
+        data = response.json()
+
+        if response.status_code == 200:
+            return JsonResponse({'success': True, 'message': 'Service started successfully'}, status=200)
+        return JsonResponse({'success': False, 'error': data.get('message', 'unknown error')}, status=response.status_code)
+    except Exception as exception:
+        print('got error while calling IAM Avail Service API: ', exception)
+        return JsonResponse({'success': False, 'error': 'Service request failed'}, status=500)
+
+@require_POST
 def mobileOtpVerification(request):
-    if request.method == 'POST':
-        print('inside mobile otp verification')
+    """
+    Verifies mobile OTP via IAM API.
+    """
+    try:
         data = json.loads(request.body)
+
+        user_email = request.session.get('user_email')
+        registration_token = request.session.get('registration_token')
+        csrftoken = request.COOKIES.get('csrftoken', '')
+        mobile_number = data.get('mobile_number')
+        otp = data.get('otp')
         
         headers = {
             'Content-Type': 'application/json',
-            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
-            'Authorization': 'token ' + request.session.get('registration_token')
+            'Authorization': f'token {registration_token}',
+            'Cookie': f'csrftoken={csrftoken}; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
         }
 
-        body = {
-            'email': request.session.get('user_email'),
-            "contact_number": data.get("mobile_number"),
-            'otp': data.get('otp')
+        payload = {
+            'email': user_email,
+            "contact_number": mobile_number,
+            'otp': otp
         }
 
-        print('body: ', body)
+        PHONE_API_URL = os.getenv('IAM_URL') + '/api/verify-otp/'
+        response = requests.post(PHONE_API_URL, json=payload, headers=headers)
+        result = response.json()
+        
+        if response.status_code == 200:
+            return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
+        
+        error_messages = {}
+        if 'error' in result:
+            error_messages['error'] = result['error']
 
-        try:
-            PHONE_API_URL = os.getenv('IAM_URL') + '/api/verify-otp/'
-            response = requests.post(PHONE_API_URL, json=body, headers=headers)
-            result = response.json()
-            
-            if response.status_code == 200:
-                return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
-            
-            error_messages = {}
-            if 'error' in result:
-                error_messages['error'] = result['error']
+        return JsonResponse({'success': True, 'error': result['error']}, status=400)
+    except Exception as exception:
+        print('got error while calling IAM register API: ', exception)
+        return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
 
-            return JsonResponse({'success': False, 'error': result['error']}, status=400)
-        except Exception as exception:
-            print('got error while calling IAM register API: ', exception)
-    
-    return render(request, 'signin.html', {'sign_up': True})
-
+@require_POST
 def emailOtpVerification(request):
-    if request.method == 'POST':
+    """
+    Verifies email OTP using IAM API.
+    """
+    try:
         data = json.loads(request.body)
+
+        email = data.get('email')
+        otp = data.get('otp')
+        registration_token = request.session.get('registration_token')
+        csrftoken = request.COOKIES.get('csrftoken', '')
         
         headers = {
             'Content-Type': 'application/json',
-            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
-            'Authorization': 'token ' + request.session.get('registration_token')
+            'Authorization': f'token {registration_token}',
+            'Cookie': f'csrftoken={csrftoken}; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
         }
 
-        body = {
-            'email': data.get('email'),
-            'otp': data.get('otp')
+        payload = {
+            'email': email,
+            'otp': otp
         }
 
-        try:
-            EMAIL_API_URL = os.getenv('IAM_URL') + '/api/verify-otp/'
-            response = requests.post(EMAIL_API_URL, json=body, headers=headers)
-            result = response.json()
-            
-            if response.status_code == 200:
-                return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
-            
-            error_messages = {}
-            if 'error' in result:
-                error_messages['error'] = result['error']
+        EMAIL_API_URL = os.getenv('IAM_URL') + '/api/verify-otp/'
+        response = requests.post(EMAIL_API_URL, json=payload, headers=headers)
+        result = response.json()
+        
+        if response.status_code == 200:
+            return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
+        
+        error_messages = {}
+        if 'error' in result:
+            error_messages['error'] = result['error']
 
-            return JsonResponse({'success': False, 'error': result['error']}, status=400)
-        except Exception as exception:
-            print('got error while calling IAM register API: ', exception)
-    
-    return render(request, 'signin.html', {'sign_up': True})
+        return JsonResponse({'success': True, 'error': result['error']}, status=400)
+    except Exception as exception:
+        print('got error while calling IAM register API: ', exception)
+        return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
 
 def signup(request):
+    """
+    Handles both GET and POST for user registration.
+    - GET: Renders the sign-up page
+    - POST: Submits registration form data to IAM API
+    """
+    if request.method == 'GET':
+        return render(request, 'signin.html', {'sign_up': True})
+
     if request.method == 'POST':
-        headers = {
-            'Content-Type': 'application/json',
-            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
-        }
-
-        data = {
-            'first_name': request.POST.get('firstName'),
-            'last_name': request.POST.get('lastName'),
-            'email': request.POST.get('email'),
-            'password': request.POST.get('password'),
-            'confirm_password': request.POST.get('confirm_password'),
-            'contact_number': request.POST.get('contactNo'),
-            'country_flag': request.POST.get('countryCode'),
-            'service_name': 'Octa AI'
-        }
-
         try:
+            headers = {
+                'Content-Type': 'application/json',
+                'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
+            }
+
+            payload = {
+                'first_name': request.POST.get('firstName'),
+                'last_name': request.POST.get('lastName'),
+                'email': request.POST.get('email'),
+                'password': request.POST.get('password'),
+                'confirm_password': request.POST.get('confirm_password'),
+                'contact_number': request.POST.get('contactNo'),
+                'country_flag': request.POST.get('countryCode'),
+                'service_name': 'Octa AI'
+            }
+
             REGISTER_API_URL = os.getenv('IAM_URL') + '/api/register/'
-            response = requests.post(REGISTER_API_URL, json=data, headers=headers)
+            response = requests.post(REGISTER_API_URL, json=payload, headers=headers)
             result = response.json()
             
             if response.status_code == 201:
-                # return render(request, 'signin.html', {'sign_up': False})
-                request.session['user_email'] = data['email']
-                request.session['user_mobile_number'] = request.POST.get('countryCode') + request.POST.get('contactNo')
-                request.session['registration_token'] = result['token']
-                request.session['registration_user_id'] = result['user_id']
-                print('token: ', result['token'])
-                print('user_id: ', result['user_id'])
+                request.session['user_email'] = payload['email']
+                request.session['user_mobile_number'] = payload['country_flag'] + payload['contact_number']
+                request.session['registration_token'] = result.get('token')
+                request.session['registration_user_id'] = result.get('user_id')
+
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
             result = response.json()
             error_messages = {}
-            for field in data.keys():
+            for field in payload.keys():
                 if field in result:
                     error_messages[field] = result[field][0]
             return JsonResponse(error_messages, status=400)
         except Exception as exception:
             print('got error while calling IAM register API: ', exception)
-    return render(request, 'signin.html', {'sign_up': True})
+            return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
 
+@require_POST
 def resendOtp(request):
-    if request.method == 'POST':
+    """
+    Resends OTP to the user email stored in session.
+    """
+    try:
         email = request.session.get('user_email')
+
+        if not email:
+            return JsonResponse({'error': 'User email not found in session.'}, status=400)
 
         headers = {
             'Content-Type': 'application/json',
             'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
         }
+
+        payload = {
+            'email': email
+        }
         
         EMAIL_API_URL = os.getenv('IAM_URL') + '/api/resend-otp/'
 
-        response = requests.post(EMAIL_API_URL, json={'email': 'ejaz@finloge.com'}, headers=headers)
+        response = requests.post(EMAIL_API_URL, json=payload, headers=headers)
 
         result = response.json()
 
         if response.status_code == 200:
             return JsonResponse({'message': 'OTP sent successful'}, status=200)
-        return JsonResponse({'message': 'Internal Server Error'}, status=500)
-        
+        return JsonResponse({'error': result.get('error', 'Failed to resend OTP')}, status=response.status_code)
+    except Exception as e:
+        print(f"Unexpected error in resend_otp: {e}")
+        return JsonResponse({'error': 'Internal server error'}, status=500)
+
+@require_POST
 def delete_user(request):
-    print('insinde delte user fnction: ', request.method)
-    if request.method == 'POST' and request.POST.get('_method') == 'DELETE':
+    """
+    Handles user deletion via IAM API.
+    Requires a POST request with _method='DELETE'.
+    """
+    if request.POST.get('_method') != 'DELETE':
+        return HttpResponseNotAllowed(['POST'])
+
+    try:
+        registration_token = request.session.get('registration_token')
+        csrf_token = request.COOKIES.get('csrftoken', '')
+
         headers = {
             'Content-Type': 'application/json',
-            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
-            'Authorization': 'token ' + request.session.get('registration_token')
+            'Authorization': f'token {registration_token}',
+            'Cookie': f'csrftoken={csrf_token}; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
         }
 
         DELETE_USER_API_URL = os.getenv('IAM_URL') + '/api/delete-user/'
@@ -375,21 +391,31 @@ def delete_user(request):
         response = requests.delete(DELETE_USER_API_URL, headers=headers)
         result = response.json()
 
-        print('respnse: ', response.json())
-        print('status code: ', response.status_code)
         if response.status_code == 200:
             request.session.pop('user_email', None)
             request.session.pop('registration_token', None)
-            return redirect('signup')
-        return JsonResponse({'message': 'Internal Server Error'}, status=500)
-    return HttpResponseNotAllowed(['POST'])
+            request.session.pop('registration_user_id', None)
+            request.session.pop('user_mobile_number', None)
+            request.session.flush()
+            return redirect('upload_documents')
+        return JsonResponse({'error': result.get('error', 'Failed to delete user')}, status=response.status_code)
+    except Exception as e:
+        print(f"Unexpected error in delete_user: {e}")
+        return JsonResponse({'error': 'Internal server error'}, status=500)
 
+@require_GET
 def login_qr_code(request):
-    if request.method == 'GET':
+    """
+    Fetches login QR code or login details via IAM API.
+    """
+    try:
+        csrf_token = request.COOKIES.get('csrftoken', '')
+        registration_token = request.session.get('registration_token')
+
         headers = {
             'Content-Type': 'application/json',
-            'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
-            'Authorization': 'token ' + request.session.get('registration_token')
+            'Authorization': f'token {registration_token}',
+            'Cookie': f'csrftoken={csrf_token}; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
         }
 
         QR_CODE_API_URL = os.getenv('IAM_URL') + '/api/login-details/'
@@ -400,16 +426,27 @@ def login_qr_code(request):
 
         if response.status_code == 200:
             return JsonResponse(result, status=200)
-        return JsonResponse({'message': 'Internal Server Error'}, status=500)
+        return JsonResponse({'error': result.get('error', 'Failed to fetch login details')}, status=response.status_code)
+    except Exception as e:
+        print(f"Unexpected error in login_qr_code: {e}")
+        return JsonResponse({'error': 'Internal server error'}, status=500)
 
+@require_GET
 def signupsteps(request):
-    mobile_number = request.session.get('user_mobile_number')
-    email = request.session.get('user_email')
-    session_id = str(request.COOKIES.get('sessionid', "no_session"))
-    registration_token = request.session.get('registration_token')
-    registration_user_id = request.session.get('registration_user_id')
-    return render(request, 'signup-steps.html', {'email': email, 'mobile_number': mobile_number, 'session_id': session_id , 'registration_token': registration_token, 'registration_user_id': registration_user_id, 'socket_io_server_url':socket_io_server_url})
+    """
+    Renders the signup steps page with user session details.
+    """
+    context = {
+        'email': request.session.get('user_email'),
+        'mobile_number': request.session.get('user_mobile_number'),
+        'session_id': str(request.COOKIES.get('sessionid', "no_session")),
+        'registration_token': request.session.get('registration_token'),
+        'registration_user_id': request.session.get('registration_user_id'),
+        'socket_io_server_url':socket_io_server_url
+    }
+    return render(request, 'signup-steps.html', context)
 
+@require_GET
 def settings(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
@@ -483,112 +520,163 @@ def employee_landing(request):
     }
     return render(request, 'employee-landing.html', context)
 
-# @csrf_exempt
+@require_POST
 def query(request, id=''):
-    if request.method == 'POST':
-        query_text = request.POST.get('query_text')
-        model_type = request.POST.get('model_type')
-        user_id = request.session.get('user_id')
-        csrf_token = request.POST.get('csrfmiddlewaretoken')
-        if not query_text:
-            return JsonResponse({"error": "'query_text' is required"}, status=400)
-        if user_id:
-            user_id=user_id
-            # model_type = "Employee"
-        else:
-            user_id = csrf_to_uuid(csrf_token)
-            # model_type = "User"
-        session_id = str(request.COOKIES.get('sessionid', None))
+    """
+    Handles user query submission and stores the query in ChatData.
+    Emits a socket event for processing.
+    """
+    query_text = request.POST.get('query_text')
+    model_type = request.POST.get('model_type')
+    csrf_token = request.POST.get('csrfmiddlewaretoken')
+    session_id = str(request.COOKIES.get('sessionid', None))
+    user_id = request.session.get('user_id') or csrf_to_uuid(csrf_token)
+
+    if not query_text:
+        return JsonResponse({"error": "'query_text' is required"}, status=400)
+    
+    try:
         chat_data_count= ChatData.objects.filter(id=id).count()
         if chat_data_count > 0:
             chat_data, created = ChatData.objects.get_or_create(user_id=user_id, id=id)
-            chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
-            chat_data.save()
         else:
             chat_data, created = ChatData.objects.get_or_create(user_id=user_id, session_id=session_id)
-            chat_data.chats.append({'Owner': 'User', 'Message': query_text, 'Timestamp': datetime.datetime.now().isoformat()})
-            chat_data.save()
-        # user_id = user_id
-        # model_type = model_type
+        
+        chat_data.chats.append({
+            'Owner': 'User',
+            'Message': query_text,
+            'Timestamp': datetime.datetime.now().isoformat()
+        })
+        chat_data.save()
 
-        socket_io_client.emit('model-query', {'user_id': user_id, 'query_text': query_text, 'model_type': model_type, 'id': str(chat_data.id), 'csrf_token': csrf_token})
+        socket_io_client.emit('model-query', {
+            'user_id': user_id,
+            'query_text': query_text,
+            'model_type': model_type,
+            'id': str(chat_data.id),
+            'csrf_token': csrf_token
+        })
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
+    except Exception as e:
+        print(f"Error handling query: {e}")
+        return JsonResponse({"error": "Internal server error"}, status=500)
 
 # # Listen for a response
 @socket_io_client.on('model-query')
 def query_response(data):
-    print('data from model-query: ', data)
-    # user_id = data['user_id']
-    user_id = data.get('user_id')
-    # session_id = data['session_id']
-    # id = data['id']
-    id = data.get('id')
-    # print('session_id: ', session_id)
-    # chat_data = ChatData.objects.get(user_id=user_id, session_id = session_id)
+    """
+    Handles the response from the model and stores the bot's reply
+    in the corresponding ChatData entry.
+    """
     try:
+        print('data from model-query: ', data)
+        user_id = data.get('user_id')
+        id = data.get('id')
+        bot_response = data.get('response', {}).get('response')
+
         chat_data = ChatData.objects.get(user_id=user_id, id=id)
-        chat_data.chats.append({'Owner': 'AI BOT', 'Message': data['response']['response'], 'Timestamp': datetime.datetime.now().isoformat()})
+        chat_data.chats.append({
+            'Owner': 'AI BOT',
+            'Message': bot_response,
+            'Timestamp': datetime.datetime.now().isoformat()
+        })
         chat_data.save()
-    except:
-        chat_data = []
-    return JsonResponse({"message": "got the response"}, status=200)
+
+        return JsonResponse({"message": "BOT response saved successfully"}, status=200)
+    except ChatData.DoesNotExist:
+        print(f'ChatData not found for user_id={user_id} and id={id}')
+        return JsonResponse({'error': 'Chat session not found'}, status=404)
+    except Exception as e:
+        print(f"Unexpected error in query_response: {e}")
+        return JsonResponse({"error": "Internal server error"}, status=500)
 
 @socket_io_client.on('global_model_training')
 def upload_document_response(data):
-    print('data: ', data)
-    # response = data['response']
-    response = data.get('response')
-    print('response from global model training event: ', str(response).lower())
-    if response:
-        print('insinde response')
-        if str(response).lower() == 'rag created':
-            print('inside rag created if')
-            Document.objects.filter(id=data['document_id']).update(status='Trained')
-        else:
-            print('inside rag created else')
-            Document.objects.filter(id=data['document_id']).update(status='Failed')
-    return JsonResponse({"message": "got the response"}, status=200)
+    """
+    Handles the response from the global model training event.
+    Updates the document status based on the response.
+    """
+    try:
+        print('data from global_model_training: ', data)
+        response = str(data.get('response', '')).strip().lower()
+        document_id = data.get('document_id')
+
+        if not document_id:
+            return JsonResponse({"error": "Missing document_id"}, status=400)
+        
+        status = 'Trained' if response == 'rag created' else 'Failed'
+        Document.objects.filter(id=document_id).update(status=status)
+
+        return JsonResponse({"message": f"Document status updated to {status}"}, status=200)
+    except Exception as e:
+        print(f"Error in global_model_training handler: {e}")
+        return JsonResponse({"error": "Internal server error"}, status=500)
 
 def get_session_chat(request, id):
-    session_id = request.COOKIES.get('sessionid', None)
+    """
+    Fetch and render chat session details for a given chat ID.
+    """
     user_id = request.session.get('user_id')
+    chats = []
+
     if user_id:
-        chat_data = ChatData.objects.filter(id=id).last()
+        chat_data = ChatData.objects.filter(id=id, user_id=user_id).last()
         if chat_data:
             chats = chat_data.chats
-        else:
-            chats = []
+
+        side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+        recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
     else:
-        chats = []
-    side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
-    recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-    return render(request, 'upload_document.html', {'user_id': user_id,'socket_io_server_url':socket_io_server_url, 'chats': chats, 'recent_messages': recent_messages, 'yesterday_messages': yesterday_messages, 'last_week_messages': last_week_messages, 'id': id})
+        side_bar_chats = []
+        recent_messages = yesterday_messages = last_week_messages = []
+    
+    context = {
+        'user_id': user_id,
+        'socket_io_server_url': socket_io_server_url,
+        'chats': chats,
+        'recent_messages': recent_messages,
+        'yesterday_messages': yesterday_messages,
+        'last_week_messages': last_week_messages,
+        'id': id
+    }
 
+    return render(request, 'upload_document.html', context)
+
+@require_GET
 def fetch_recent_messages(request):
-    if request.method == 'GET':
-        user_id = request.session.get('user_id')
+    """
+    Returns categorized recent messages (today, yesterday, last week) 
+    for the logged-in user.
+    """
+    user_id = request.session.get('user_id')
 
-        recent_messages = []
-        yesterday_messages = []
-        last_week_messages = []
-        if user_id:
-            side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
-            recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
-        
-        return JsonResponse({
-            'recent_messages': recent_messages,
-            'yesterday_messages': yesterday_messages,
-            'last_week_messages': last_week_messages,
-        })
+    recent_messages = []
+    yesterday_messages = []
+    last_week_messages = []
+
+    if user_id:
+        chat_queryset = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+        recent_messages, yesterday_messages, last_week_messages = time_since(chat_queryset)
+    
+    return JsonResponse({
+        'recent_messages': recent_messages,
+        'yesterday_messages': yesterday_messages,
+        'last_week_messages': last_week_messages,
+    })
     
 def create_new_chat(request):
-    user_id = request.session.get('user_id')
-    user_name = request.session.get('name')
-    user_email = request.session.get('email')
+    """
+    Clears the current session and starts a new chat by preserving essential user info.
+    """
+    user_data = {
+        'user_id': request.session.get('user_id'),
+        'name': request.session.get('name'),
+        'email': request.session.get('email'),
+    }
     request.session.flush()
-    request.session['user_id'] = user_id
-    request.session['name'] = user_name
-    request.session['email'] = user_email
+    for key, value in user_data.items():
+        if value is not None:
+            request.session[key] = value
     request.session.save()
     return redirect('/')
 
