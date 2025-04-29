@@ -569,63 +569,68 @@
         .join('');
     };
 
-    const countries = [
-    { name: "United Arab Emirates", code: "ae", phone: 971 },
-    { name: "United States", code: "us", phone: '1' },
-    { name: "India", code: "in", phone: '91' },
-    { name: "United Kingdom", code: "gb", phone: '44' },
-    { name: "Canada", code: "ca", phone: '1' },
-    { name: "Germany", code: "de", phone: '49' },
-    { name: "France", code: "fr", phone: '33' },
-    { name: "Japan", code: "jp", phone: '81' },
-    { name: "China", code: "cn", phone: '86' },
-    { name: "Brazil", code: "br", phone: '55' },
-    { name: "Australia", code: "au", phone: '61' }
-    ].map(country => ({
-    ...country,
-    flag: getFlagEmoji(country.code)
-    }));
     const dropdown = document.getElementById('countryDropdown');
     const selected = document.getElementById('selectedCountry');
     const optionsContainer = document.getElementById('optionsContainer');
+    let countries = [];
 
-    // Set default country (e.g., India)
-    const defaultCountry = countries.find(c => c.code === "ae");
-    if (defaultCountry) {
-    selected.innerHTML = `<img src="https://flagcdn.com/w40/${defaultCountry.code}.png"> +${defaultCountry.phone}`;
-    }
-  
     function renderOptions(filter = "") {
-      optionsContainer.innerHTML = "";
-      countries
-        .filter(c => c.name.toLowerCase().includes(filter.toLowerCase()))
+    optionsContainer.innerHTML = "";
+    countries
+        .filter(c =>
+            c.name.toLowerCase().includes(filter.toLowerCase()) ||
+            c.phone.toLowerCase().includes(filter.toLowerCase())
+        )
         .forEach(c => {
-          const option = document.createElement('div');
-          option.className = 'option';
-          option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code}.png"> ${c.name}`;
-          option.onclick = () => {
-            selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code}.png"> +${c.phone}`;
+            const option = document.createElement('div');
+            option.className = 'option';
+            option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.name}`;
+            option.onclick = () => {
+            selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.phone}`;
             dropdown.classList.remove('open');
-          };
-          optionsContainer.appendChild(option);
+            };
+            optionsContainer.appendChild(option);
         });
     }
-  
+
     function filterOptions(e) {
-      renderOptions(e.target.value);
+        renderOptions(e.target.value);
     }
-  
+
     selected.addEventListener('click', () => {
-      dropdown.classList.toggle('open');
+        dropdown.classList.toggle('open');
     });
-  
+
     document.addEventListener('click', (e) => {
-      if (!dropdown.contains(e.target)) {
-        dropdown.classList.remove('open');
-      }
+        if (!dropdown.contains(e.target)) {
+            dropdown.classList.remove('open');
+        }
     });
-  
-    renderOptions();
+
+    fetch('/static/assets/media/documents/countries.json')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network error: ' + response.statusText);
+        }
+        return response.json();
+    })
+    .then(data => {
+        countries = data.map(country => ({
+            ...country,
+            flag: getFlagEmoji(country.code)
+        }));
+
+        // Set default country (e.g., AE - United Arab Emirates)
+        const defaultCountry = countries.find(c => c.code.toLowerCase() === "ae");
+        if (defaultCountry) {
+            selected.innerHTML = `<img src="https://flagcdn.com/w40/${defaultCountry.code.toLowerCase()}.png"> ${defaultCountry.phone}`;
+        }
+
+        renderOptions();
+    })
+    .catch(error => {
+        console.error('Failed to load country data:', error);
+    });
     sessionStorage.setItem("otpVerfied", false)
     sessionStorage.setItem("phoneOtpVerfied", false)
     sessionStorage.setItem("recoveryCode", '');
@@ -634,7 +639,7 @@
     sessionStorage.setItem("walletGenerated", false);
     sessionStorage.setItem("walletConnected", false);
     sessionStorage.setItem('appDownloaded', false);
-  </script>
+</script>
   
 
   {% endblock content %}
