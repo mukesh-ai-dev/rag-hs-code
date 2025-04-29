@@ -163,9 +163,9 @@
                                 <!-- <div class="reg-download-content my-4">
                                     <p class="fs-14">Want to change your Email address? <strong><a href="#" class="custom-link">Change here</a></strong> </p>
                                 </div> -->
-                                <div class="d-flex justify-content-center step-buttons-section mb-4">
+                                <!-- <div class="d-flex justify-content-center step-buttons-section mb-4">
                                     <button type="submit" id="emailOtpVerification" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Verify Email</span></button>
-                                </div>
+                                </div> -->
                                 <div class="resend-otp-container text-center">  
                                     <a id="actionTimer" class="actionTimerbtn text-decoration-none">
                                         <span id="otpText">Resend OTP</span>
@@ -198,20 +198,20 @@
                                 {% csrf_token %}
                                 <input type="hidden" name="mobile_number" value="{{ mobile_number }}">
                                 <div class="">
-                                    <div class="mobile-digit-group row g-2" data-group-name="digits" data-autosubmit="false"
+                                    <div class="mobile-digit-group row g-2" data-group-name="mobile-digits" data-autosubmit="false"
                                         autocomplete="off">
-                                        <input class="form-control text-center col mx-2" type="text" id="digit-1" name="digit-1"
-                                            data-next="digit-2" maxlength="1" />
-                                        <input class="form-control text-center col mx-2" type="text" id="digit-2" name="digit-2"
-                                            data-next="digit-3" data-previous="digit-1" maxlength="1" />
-                                        <input class="form-control text-center col mx-2" type="text" id="digit-3" name="digit-3"
-                                            data-next="digit-4" data-previous="digit-2" maxlength="1" />
-                                        <input class="form-control text-center col mx-2" type="text" id="digit-4" name="digit-4"
-                                            data-next="digit-5" data-previous="digit-3" maxlength="1" />
-                                        <input class="form-control text-center col mx-2" type="text" id="digit-5" name="digit-5"
-                                            data-next="digit-6" data-previous="digit-4" maxlength="1" />
-                                        <input class="form-control text-center col mx-2" type="text" id="digit-6" name="digit-6"
-                                            data-previous="digit-5" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="mobile-digit-1" name="mobile-digit-1"
+                                            data-next="mobile-digit-2" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="mobile-digit-2" name="mobile-digit-2"
+                                            data-next="mobile-digit-3" data-previous="mobile-digit-1" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="mobile-digit-3" name="mobile-digit-3"
+                                            data-next="mobile-digit-4" data-previous="mobile-digit-2" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="mobile-digit-4" name="mobile-digit-4"
+                                            data-next="mobile-digit-5" data-previous="mobile-digit-3" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="mobile-digit-5" name="mobile-digit-5"
+                                            data-next="mobile-digit-6" data-previous="mobile-digit-4" maxlength="1" />
+                                        <input class="form-control text-center col mx-2" type="text" id="mobile-digit-6" name="mobile-digit-6"
+                                            data-previous="mobile-digit-5" maxlength="1" />
                                     </div>
                                     <div id="error-message" class="text-danger text-center fs-6 mt-3"></div>
                                     {% if error %}
@@ -222,9 +222,9 @@
                                 <!-- <div class="reg-download-content my-4">
                                     <p class="fs-14">Want to change your Email address? <strong><a href="#" class="custom-link">Change here</a></strong> </p>
                                 </div> -->
-                                <div class="d-flex justify-content-center step-buttons-section mb-4">
+                                <!-- <div class="d-flex justify-content-center step-buttons-section mb-4">
                                     <button type="submit" id="mobileOtpVerification" class="d-flex align-items-center btn-primary blue-btn gap-2"><span>Verify OTP</span></button>
-                                </div>
+                                </div> -->
                                 <!-- <div class="resend-otp-container text-center">  
                                     <a id="actionTimer" class="actionTimerbtn text-decoration-none">
                                         <span id="otpText">Resend OTP</span>
@@ -561,7 +561,7 @@
                 console.log('otp: ', otp);
             });
             if (otp.length === 6) {
-                verifyOtp(otp); // Call the verifyOtp function with the OTP
+                verifyPhoneOtp(otp); // Call the verifyOtp function with the OTP
             } else {
                 document.getElementById('error-message').textContent = 'Please enter a valid 6-digit OTP.';
                 document.getElementById('error-message').style.display = 'block';
@@ -725,6 +725,8 @@
 
     // Initialize OTP inputs
     document.querySelectorAll('.digit-group input').forEach(handleOtpInput);
+    
+    document.querySelectorAll('.mobile-digit-group input').forEach(handlePhoneOtpInput);
 
     function verifyOtp(otp) {
         const email = document.querySelector('input[name="email"]').value;

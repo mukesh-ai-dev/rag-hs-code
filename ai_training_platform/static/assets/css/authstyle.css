@@ -1408,6 +1408,20 @@ color: #312F2F;
     height: 50px;
     background-color: transparent;
   }
+
+  .mobile-digit-group {
+    padding: 0 4rem;
+  }
+  @media(max-width:992px){
+    .mobile-digit-group {
+      padding: 0;
+    }
+  }
+  .mobile-digit-group .form-control {
+    border-color: var(--primary-bg-color);
+    height: 50px;
+    background-color: transparent;
+  }
   .auth_main .form-control:focus, .auth_main .input-group .flag-dropdown:focus, .auth_main .input-group .contact-input:focus {
     box-shadow: none !important;
     border-color: var(--primary-bg-color);
