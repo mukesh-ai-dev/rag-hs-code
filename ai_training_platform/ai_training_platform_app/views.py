@@ -319,8 +319,8 @@ def signup(request):
             if response.status_code == 201:
                 request.session['user_email'] = payload['email']
                 request.session['user_mobile_number'] = payload['country_flag'] + payload['contact_number']
-                request.session['registration_token'] = result.get('token')
-                request.session['registration_user_id'] = result.get('user_id')
+                request.session['registration_token'] = result.get('data').get('token')
+                request.session['registration_user_id'] = result.get('data').get('user_id')
 
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
