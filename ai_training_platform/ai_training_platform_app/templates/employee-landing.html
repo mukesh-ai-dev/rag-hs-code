@@ -406,8 +406,18 @@
                     const status = document.getElementById(`all-status-${data.document_id}`);
                     if(status){
                         console.log('inside all')
-                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
-                        status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
+                        // status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
+                        // status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
+
+                        if (typeof data.response === 'string' && data.response.toLowerCase() === 'rag created') {
+                            console.log('insinde if');
+                            status.innerHTML = "Trained";
+                            status.className = "badge badge-success";
+                        } else {
+                            console.log('insinde else');
+                            status.innerHTML = "Failed";
+                            status.className = "badge badge-danger";
+                        }
                     }
                 }
             }

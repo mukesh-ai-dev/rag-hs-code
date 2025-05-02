@@ -25,8 +25,7 @@
         left: 0;
         width: 100%;
         height: 100%;
-        background: var(--bg-custom);
-        /* background: transparent; */
+        background: transparent;
         display: flex;
         justify-content: center;
         align-items: center;
@@ -73,7 +72,7 @@
                             </div>
                         </div>
                         
-                        <div class="d-flex gap-3 align-items-center">
+                        <!-- <div class="d-flex gap-3 align-items-center">
                             <div class="step-circle mb-0" id="icon-3">
                                 <span class="step-count">3</span>
                                 <span class="pt-2 success-icon">
@@ -85,11 +84,11 @@
                                 <p class="fs-12 text-process d-none" id="step-3-processing">Processing</p>
                                 <p class="fs-12 text-success d-none" id="step-3-complete">Complete</p>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="d-flex gap-3 align-items-center" style="display: none;">
                             <div class="step-circle mb-0" id="icon-4">
-                                <span class="step-count">4</span>
+                                <span class="step-count">3</span>
                                 <span class="pt-2 success-icon">
                                     <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
                                 </span>
@@ -103,7 +102,7 @@
 
                         <div class="d-flex gap-3 align-items-center" style="display: none;">
                             <div class="step-circle mb-0" id="icon-5">
-                                <span class="step-count">5</span>
+                                <span class="step-count">4</span>
                                 <span class="pt-2 success-icon">
                                     <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
                                 </span>
@@ -117,7 +116,7 @@
 
                         <div class="d-flex gap-3 align-items-center" style="display: none;">
                             <div class="step-circle mb-0" id="icon-6">
-                                <span class="step-count">6</span>
+                                <span class="step-count">5</span>
                                 <span class="pt-2 success-icon">
                                     <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
                                 </span>
@@ -131,7 +130,7 @@
 
                         <div class="d-flex gap-3 align-items-center" style="display: none;">
                             <div class="step-circle mb-0" id="icon-7">
-                                <span class="step-count">7</span>
+                                <span class="step-count">6</span>
                                 <span class="pt-2 success-icon">
                                     <img src="{% static 'assets/media/images/green-check-icon.svg' %}" class="img-fluid" alt="icon">
                                 </span>
@@ -151,7 +150,19 @@
             </div>
             <div class="auth_wrapper_multisteps col-12 col-md-6 col-lg-6 my-5 my-md-0">
                 <div id="multi-step-form" class="multi-step-form">
-                    <div id="step-1" class="step step-1">
+                    <div id="step-0" class="step step-0">
+                        <div class="text-center p-4">
+                            <div style="color: var(--bg-custom);">
+                                <h3>Verify your Email address </h3>
+                            </div>
+                            <div style="color: var(--bg-custom);">
+                                <p class="fs-14">Please connect your wallet to your account. This will allow you to access all the<br>
+                                    features linked to your account.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="step-1" class="step step-1" style="display: none;">
                         <div class="text-center p-4">
                             <div>
                                 <img src="{% static 'assets/media/images/email-otp-img.svg' %}" alt="" class="img-fluid">
@@ -269,14 +280,11 @@
                         </div>
                     </div>
                     
-                    <div id="step-3" class="step step-3 text-center" style="display: none;">
+                    <!-- <div id="step-3" class="step step-3 text-center" style="display: none;">
                         <div class="p-5">
                             <div class="auth_header text-center">
                                 <h3 class="">Checking Wallet Configuration</h3>
                             </div>
-                            <!-- <div class="loader-steps d-flex justify-content-center">
-                                <img src="{% static 'assets/images/loading.svg' %}" class="img-fluid" alt="loader">
-                            </div>  -->
                             <div class="loader-container" style="margin: 30px auto;">
                                 <div class="extension-loader"></div>
                                 <div class="loader-text">Wait</div>
@@ -302,7 +310,7 @@
                                 </a>
                             </button>
                         </div>
-                    </div>
+                    </div> -->
         
                     <div id="step-4" class="step step-4 text-center"  style="display: none;">
                         <div class="p-4">
@@ -542,13 +550,13 @@
         }
     });
 
-    socket.on('wallet-generate-status', function (data) {
-        const registration_user_id = "{{registration_user_id}}"
-        if (data.user_id === registration_user_id) {
-            sessionStorage.setItem("walletGenerated", true)
-            goToStep4()
-        }
-    });
+    // socket.on('wallet-generate-status', function (data) {
+    //     const registration_user_id = "{{registration_user_id}}"
+    //     if (data.user_id === registration_user_id) {
+    //         sessionStorage.setItem("walletGenerated", true)
+    //         goToStep4()
+    //     }
+    // });
 
     let walletConnected = sessionStorage.getItem("walletConnected");
 
@@ -645,10 +653,10 @@
                             // document.getElementById("loader-overlay").classList.add("d-none");
                             document.getElementById("step-1").style.display = "none";
                             document.getElementById("step-2").style.display = "none";
-                            document.getElementById("step-3").style.display = "none";
+                            // document.getElementById("step-3").style.display = "none";
                             sessionStorage.setItem("walletConnected", true);
                             gotoStepNum(4, 5)
-                            return true
+                            // return true
 
                         } else {
                             document.getElementById("loader-overlay").classList.add("d-none");
@@ -664,20 +672,31 @@
                     document.getElementById("connectwalleterror").innerText = "Please sign in to the extension."
                 }
             } else {
-                document.getElementById("loader-overlay").classList.add("d-none");
-                document.getElementById("connectwalleterror").classList.remove("d-none");
-                document.getElementById("connectwalleterror").innerText = "Please install extension"
-                var flag = getCookie("redirected");
-                //document.getElementById('checktalismanerror').textContent = 'Please install Dubai Custom Wallet Extension.';
-                console.log(flag);
-                if (flag === "false") {
-                    window.open(`{{extension_url}}/{{extension_id}}`, '_blank');
-                    setCookie("redirected", "true", 1);
-                }else{
-                    setCookie("redirected", "false", 0);
-                    window.location.reload();
-                }
-                return false
+                    Swal.fire({
+                        text: "Extension not found, download to proceed.",
+                        icon: "warning",
+                        confirmButtonText: "OK",
+                    }).then(() => {
+                        window.open('{{ extension_url }}/' + extensionId, '_blank');
+
+                        const pollInterval = 3000;
+                        const maxAttempts = 10;
+                        let attempts = 0;
+
+                        const checkExtensionInstalled = setInterval(async () => {
+                            attempts++;
+
+                            if (attempts == 5) {
+                                location.reload();
+                                const detected = await walletManager.detectExtension();
+                                if (detected) {
+                                    clearInterval(checkExtensionInstalled);
+                                } else if (attempts >= maxAttempts) {
+                                    clearInterval(checkExtensionInstalled);
+                                }
+                            }
+                        }, pollInterval)
+                    });
             }
         } catch (err) {
             if (err.toString("Invalid extension")){
@@ -687,7 +706,7 @@
             clearTimeout(timer);
             finishButton.disabled = false; 
             finishButton.innerText = "connect"; 
-            window.location.reload();
+            // window.location.reload();
             return false
         }
         return false;
@@ -871,7 +890,8 @@
                 sessionStorage.setItem("phoneOtpVerfied", true);
                 document.getElementById('step-2').style.display = "none";
                 console.log('before step3')
-                gotoStepNum(2, 3);
+                gotoStepNum(2, 4);
+                // goToStep4();
                 // goToStep3()
             }else if(data.status == 200){
                 document.getElementById('step-2').style.display = "none";
@@ -967,8 +987,8 @@
     }
     
     async function goToStep4() {
-        // gotoStepNum(2, 3)
-        gotoStepNum(3, 4)
+        // gotoStepNum(2, 4)
+        gotoStepNum(2, 4)
 
         const walletManager = new WalletManager(extensionId);
         const isDetected = await walletManager.detectExtension();
@@ -987,7 +1007,7 @@
                         walletManager.connectWallet();
                     });
                 } else {
-                    gotoStepNum(3, 4)
+                    gotoStepNum(2, 4)
                 }
             })
         } else {
@@ -998,20 +1018,23 @@
             }).then(() => {
                 window.open('{{ extension_url }}/' + extensionId, '_blank');
 
-                const pollInterval = 2000;
-                const maxAttempts = 5;
+                const pollInterval = 3000;
+                const maxAttempts = 10;
                 let attempts = 0;
 
                 const checkExtensionInstalled = setInterval(async () => {
                     attempts++;
 
-                    const detected = await walletManager.detectExtension();
-                    if (detected) {
-                        clearInterval(checkExtensionInstalled);
+                    if (attempts == 5) {
                         location.reload();
-                    } else if (attempts >= maxAttempts) {
-                        clearInterval(checkExtensionInstalled);
-                        location.reload();
+                        const detected = await walletManager.detectExtension();
+                        if (detected) {
+                            clearInterval(checkExtensionInstalled);
+                            // location.reload();
+                        } else if (attempts >= maxAttempts) {
+                            clearInterval(checkExtensionInstalled);
+                            // location.reload();
+                        }
                     }
                 }, pollInterval)
             });
@@ -1272,12 +1295,9 @@
                 
                 let phoneOtpVerified = sessionStorage.getItem("phoneOtpVerfied");
                 if(phoneOtpVerified == 'true') {
-                    gotoStepNum(2, 3)
+                    gotoStepNum(2, 4)
 
-                    let walletGenerated = sessionStorage.getItem("walletGenerated")
-
-                    if (walletGenerated == 'true') {
-                        gotoStepNum(3, 4)
+                        goToStep4()
 
                         const extensionId = "{{extension_id}}";
                         const walletManager = new WalletManager(extensionId);
@@ -1291,33 +1311,6 @@
                             .then((response) => {
                                 console.log('response.success: ', response.success);
                                 if (!response.success) {
-                                    Swal.fire({
-                                        text: "Please log in to the extension to continue",
-                                        icon: "warning",
-                                        confirmButtonText: "OK",
-                                    }).then(() => {
-                                        walletManager.connectWallet();
-                                        
-                                        const pollInterval = 2000;
-                                        const maxAttempts = 5;
-                                        let attempts = 0;
-
-                                        const loginPoll = setInterval(async () => {
-                                            attempts++;
-                                            const loginStatus = await walletManager.sendMessageToExtension("check_auth", {});
-                                            console.log('loginStatus: ', loginStatus);
-
-                                            if (loginStatus.success) {
-                                                clearInterval(loginPoll);
-                                                location.reload();
-                                            }
-
-                                            if (attempts >= maxAttempts) {
-                                                clearInterval(loginPoll);
-                                                location.reload();
-                                            }
-                                        }, pollInterval);
-                                    });
                                 } else {
                                     console.log('inside else')
                                     const isSession = '{{session_id}}'
@@ -1325,7 +1318,7 @@
                                     let walletConnected = sessionStorage.getItem("walletConnected");
                                     if (walletConnected == 'true') {
                                         console.log('inside wallet connected true')
-                                        gotoStepNum(3, 4)
+                                        gotoStepNum(2, 4)
                                         let appDownloaded = sessionStorage.getItem("appDownloaded");
                                         console.log('appDownloaded: ', appDownloaded);
                                         if (appDownloaded == 'true') {
@@ -1392,7 +1385,7 @@
                                         }
                                     } else {
                                         console.log('wallet connected false')
-                                        gotoStepNum(3, 4)
+                                        gotoStepNum(2, 4)
                                     }
                                 }
                             })
@@ -1400,43 +1393,75 @@
                                 console.log('error', error)
                             });
                         } else {
-                            gotoStepNum(3, 4)
-                            Swal.fire({
-                                text: "Extension not found, download to proceed.",
-                                icon: "warning",
-                                confirmButtonText: "OK",
-                            }).then(() => {
-                                window.open('{{ extension_url }}/' + extensionId, '_blank');
-
-                                const pollInterval = 2000;
-                                const maxAttempts = 5;
-                                let attempts = 0;
-
-                                const checkExtensionInstalled = setInterval(async () => {
-                                    attempts++;
-
-                                    const detected = await walletManager.detectExtension();
-                                    if (detected) {
-                                        clearInterval(checkExtensionInstalled);
-                                        location.reload();
-                                    } else if (attempts >= maxAttempts) {
-                                        clearInterval(checkExtensionInstalled);
-                                        location.reload();
-                                    }
-                                }, pollInterval)
-                            });
-                            console.log('walletDetected no');
+                            gotoStepNum(2, 4)
                         }
-                    } else {
-                        gotoStepNum(2, 3)
-                    }
                 } else {
-                    console.log('insinde elsessss')
                     gotoStepNum(1, 2)
                 }
             }, 0);
         }
     });
+
+    async function goToStep4() {
+        gotoStepNum(2, 4)
+        const loader = document.getElementById('loader');
+        if (loader) {
+            loader.style.background = 'transparent';
+            loader.style.display = 'flex';
+        }
+
+        const extensionId = "{{extension_id}}"
+        const walletManager = new WalletManager(extensionId);
+        const walletDetected = await walletManager.detectExtension();
+        const isDetected = await walletManager.detectExtension();
+
+        if (isDetected) {
+            walletManager
+            .sendMessageToExtension("check_auth", {})
+            .then((response) => {
+                if (!response.success) {
+                    if (loader) loader.style.display = 'none';
+                    Swal.fire({
+                        text: "Please log in to the extension to continue",
+                        icon: "warning",
+                        confirmButtonText: "OK",
+                    }).then(() => {
+                        walletManager.connectWallet();
+                    });
+                } else {
+                    if (loader) loader.style.display = 'none';
+                    gotoStepNum(2, 4)
+                }
+            })
+        } else {
+            if (loader) loader.style.display = 'none';
+            Swal.fire({
+                text: "Extension not found, download to proceed.",
+                icon: "warning",
+                confirmButtonText: "OK",
+            }).then(() => {
+                window.open('{{ extension_url }}/' + extensionId, '_blank');
+
+                const pollInterval = 2000;
+                const maxAttempts = 5;
+                let attempts = 0;
+
+                const checkExtensionInstalled = setInterval(async () => {
+                    attempts++;
+
+                    const detected = await walletManager.detectExtension();
+                    if (detected) {
+                        clearInterval(checkExtensionInstalled);
+                        location.reload();
+                    } else if (attempts >= maxAttempts) {
+                        clearInterval(checkExtensionInstalled);
+                        // location.reload();
+                    }
+                }, pollInterval)
+            });
+            console.log('walletDetected no');
+        }
+    }
     
     async function goToStep6() {
 
@@ -1475,5 +1500,16 @@
             });
         }
     }
+</script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const step0 = document.getElementById('step-0');
+        const step1 = document.getElementById('step-1');
+
+        if (step0 && step1) {
+            step0.style.display = 'none';
+            step1.style.display = 'block';
+        }
+    });
 </script>
 {% endblock content %}
