@@ -237,10 +237,10 @@ def mobileOtpVerification(request):
             return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
         
         error_messages = {}
-        if 'error' in result:
-            error_messages['error'] = result['error']
+        if 'errors' in result:
+            error_messages['error'] = result['errors']
 
-        return JsonResponse({'success': False, 'error': result['error']}, status=400)
+        return JsonResponse({'success': False, 'error': error_messages}, status=400)
     except Exception as exception:
         print('got error while calling IAM register API: ', exception)
         return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
@@ -277,10 +277,10 @@ def emailOtpVerification(request):
             return JsonResponse({'success': True, 'message': 'OTP verified successfully'}, status=200)
         
         error_messages = {}
-        if 'error' in result:
-            error_messages['error'] = result['error']
+        if 'errors' in result:
+            error_messages['error'] = result['errors']
 
-        return JsonResponse({'success': False, 'error': result['error']}, status=400)
+        return JsonResponse({'success': False, 'error': error_messages}, status=400)
     except Exception as exception:
         print('got error while calling IAM register API: ', exception)
         return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)
@@ -324,12 +324,17 @@ def signup(request):
 
                 return JsonResponse({'message': 'Registration successful'}, status=201)
             
-            result = response.json()
-            error_messages = {}
-            for field in payload.keys():
-                if field in result:
-                    error_messages[field] = result[field][0]
-            return JsonResponse(error_messages, status=400)
+            # result = response.json()
+            # error_messages = {}
+            # for field in payload.keys():
+            #     if field in result:
+            #         error_messages[field] = result[field][0]
+            # return JsonResponse(error_messages, status=400)
+
+            if result.get('status') == 'error':
+                if result.get('message') == 'Email already exists.':
+                    return JsonResponse({"email": result["message"]}, status=400)
+                return JsonResponse({"error": result.get("message", "Registration failed.")}, status=400)
         except Exception as exception:
             print('got error while calling IAM register API: ', exception)
             return JsonResponse({'success': False, 'error': 'Internal server error'}, status=500)

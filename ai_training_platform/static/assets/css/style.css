@@ -1539,6 +1539,7 @@ animation: spin 1.5s linear infinite;
   box-sizing: border-box;
   outline: none;
   font-size: 14px;
+  border: none;
   }
 
   .countrycode-wrap .option {

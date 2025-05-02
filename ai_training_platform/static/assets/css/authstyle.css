@@ -1645,6 +1645,7 @@ color: #312F2F;
     box-sizing: border-box;
     outline: none;
     font-size: 14px;
+    border: none;
     }
   
     .countrycode-wrap .option {

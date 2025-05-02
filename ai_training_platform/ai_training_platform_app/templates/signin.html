@@ -584,7 +584,7 @@
         .forEach(c => {
             const option = document.createElement('div');
             option.className = 'option';
-            option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.name}`;
+            option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.name} ${c.phone}`;
             option.onclick = () => {
             selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.phone}`;
             dropdown.classList.remove('open');
@@ -636,7 +636,6 @@
     sessionStorage.setItem("recoveryCode", '');
     sessionStorage.setItem("loginQrCode", '');
     sessionStorage.setItem("qrApproved", false);
-    sessionStorage.setItem("walletGenerated", false);
     sessionStorage.setItem("walletConnected", false);
     sessionStorage.setItem('appDownloaded', false);
 </script>
