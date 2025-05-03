@@ -838,7 +838,6 @@ class CustomsDocumentProcessor:
 #             print(f"Error uploading documents for {self.rag_id}: {e}")
 #             return False
 
-    
 
 #     def query(self, query_text: str) -> str:
 #         try:
