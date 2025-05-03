@@ -459,7 +459,6 @@ def employee_landing(request):
     user_id = request.session.get('user_id')
     is_employee = request.session.get('is_employee')
     is_employee = True
-
     if not user_id:
         return render(request, 'signin.html')
     if not is_employee:
@@ -467,7 +466,7 @@ def employee_landing(request):
     
     if request.method == 'POST':
         directory_path = request.FILES.get('upload_document')
-
+        print("under upload document - user id --", user_id,directory_path)
         if not directory_path:
             return JsonResponse({'error': 'No document uploaded'}, status = 400)
         
@@ -490,6 +489,7 @@ def employee_landing(request):
                 'document_id': str(document_id),
                 'directory_path': os.path.dirname(document.document.path)
             })
+            print("global_model_training event triggerd ---", model_type,user_id,directory_path,document_id)
 
             return JsonResponse({'message': 'Document uploaded successfully!'}, status = 200)
         except Document.DoesNotExist:
