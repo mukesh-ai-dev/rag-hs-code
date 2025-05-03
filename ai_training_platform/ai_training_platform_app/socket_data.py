@@ -108,7 +108,7 @@ def query_system(query_text, user_id,rag_id, storage_dir="/home/ubuntu/vaishali-
 
     print(f"User ID: {rag_id} is making a query: {query_text}")
     
-    response = rag_ids[rag_id].query(query_text)
+    response = rag_ids[rag_id].query(query_text,user_id)
 
     if response:
         return {
