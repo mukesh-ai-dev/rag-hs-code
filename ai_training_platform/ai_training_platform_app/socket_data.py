@@ -8,7 +8,7 @@ import json
 load_dotenv()
 
 from flask import Flask, request, jsonify
-def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+def load_existing_rags(storage_dir="/root/vaishali-work-dir/hybrid_rag/data_new"):
     rags = {}
     rag_dirs = glob.glob(f"{storage_dir}/*")
     for rag_dir in rag_dirs:
@@ -45,7 +45,7 @@ def get_notice_html(text: str) -> str:
 
 rag_ids = load_existing_rags()
 from flask import Flask, request, jsonify
-def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+def upload_documents(directory_path, rag_id, user_id, storage_dir="/root/vaishali-work-dir/hybrid_rag/data_new"):
     if not directory_path or not rag_id:
         return {"error": "Both 'directory_path' and 'rag_id' are required"}
 
@@ -91,7 +91,7 @@ def on_message(data):
         print(f"Error processing message: {e}")
 
 
-def query_system(query_text, user_id,rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+def query_system(query_text, user_id,rag_id, storage_dir="/root/vaishali-work-dir/hybrid_rag/data_new"):
     """
     Function to query the system.
     Parameters:
