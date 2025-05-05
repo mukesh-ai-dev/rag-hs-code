@@ -578,6 +578,7 @@ def query_response(data):
         user_id = data.get('user_id')
         id = data.get('id')
         bot_response = data.get('response', {}).get('response')
+        print('bot_response model-query: ', bot_response)
 
         chat_data = ChatData.objects.get(user_id=user_id, id=id)
         chat_data.chats.append({
