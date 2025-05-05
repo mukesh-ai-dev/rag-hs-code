@@ -129,7 +129,7 @@ def process_all_files(directory_path):
                 txt_file.write(english_text + "\n\n")
 
 class CustomsDocumentProcessor:
-    def __init__(self, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    def __init__(self, rag_id, storage_dir="/root/vaishali-work-dir/hybrid_rag/data_new"):
         self.rag_id = rag_id
         self.storage_dir = os.path.join(storage_dir, rag_id)
         os.makedirs(self.storage_dir, exist_ok=True)
@@ -208,7 +208,7 @@ class CustomsDocumentProcessor:
 
     def upload_documents(self, directory_path: str, update_global=True) -> bool:
         try:
-            base_destination = "/home/ubuntu/vaishali-work-dir/user_1"
+            base_destination = "/root/vaishali-work-dir/user_1"
             copied_directory = copy_directory_contents(directory_path, base_destination)
             process_all_files(copied_directory)
             documents = SimpleDirectoryReader(directory_path).load_data()
@@ -424,7 +424,7 @@ class CustomsDocumentProcessor:
 #                 txt_file.write(english_text + "\n\n")
 
 # class CustomsDocumentProcessor:
-#     def __init__(self, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+#     def __init__(self, rag_id, storage_dir="/root/vaishali-work-dir/hybrid_rag/data_new"):
 #         self.rag_id = rag_id
 #         self.storage_dir = os.path.join(storage_dir, rag_id)
 #         os.makedirs(self.storage_dir, exist_ok=True)
@@ -478,7 +478,7 @@ class CustomsDocumentProcessor:
 
 #     def upload_documents(self, directory_path: str, update_global=True) -> bool:
 #         try:
-#             base_destination = "/home/ubuntu/vaishali-work-dir/user_1"
+#             base_destination = "/root/vaishali-work-dir/user_1"
 #             copied_directory = copy_directory_contents(directory_path, base_destination)
 #             process_all_files(copied_directory)
 #             documents = SimpleDirectoryReader(directory_path).load_data()
@@ -760,7 +760,7 @@ class CustomsDocumentProcessor:
     
 
 # class CustomsDocumentProcessor:
-#     def __init__(self, rag_id, storage_dir=os.path.dirname("/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new")):
+#     def __init__(self, rag_id, storage_dir=os.path.dirname("/root/vaishali-work-dir/hybrid_rag/data_new")):
 #         self.rag_id = rag_id
 #         self.storage_dir = os.path.join(storage_dir, rag_id)
 #         os.makedirs(self.storage_dir, exist_ok=True)
@@ -838,7 +838,6 @@ class CustomsDocumentProcessor:
 #             print(f"Error uploading documents for {self.rag_id}: {e}")
 #             return False
 
-    
 
 #     def query(self, query_text: str) -> str:
 #         try:
