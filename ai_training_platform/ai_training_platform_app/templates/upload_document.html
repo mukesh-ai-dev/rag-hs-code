@@ -108,7 +108,7 @@
     <div class="typing-container">
         <div class="typing-content">
             <div class="typing-textarea">
-                <textarea id="chat-input-text" spellcheck="false" placeholder="Enter a prompt here" required></textarea>
+                <textarea id="chat-input-text" spellcheck="false" placeholder="Ask your queries" required></textarea>
                 <!-- <span id="send-btn" class="material-symbols-rounded">send</span> -->
                 <span id="send-btn">
                     <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
@@ -262,6 +262,11 @@
                     }
                 });
                 socket.on("model-query", function(data) {
+                    const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true'
+                    if (!hasFetchedRecentMessages) {
+                        console.log('inside upload documents fetchRecentMessages');
+                        window.fetchRecentMessages();
+                    }
                     var socket_data = data.response;
                     if (socket_data) {
                         if(csrf_token == data.csrf_token) {
@@ -284,6 +289,7 @@
                             `;
                             chatContainer.appendChild(chatIncoming);
                             setTimeout(scrollToBottom, 100);
+                            sessionStorage.setItem('hasFetchedRecentMessages', true);
                         }
                     }
                 });

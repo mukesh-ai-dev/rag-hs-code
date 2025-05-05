@@ -55,7 +55,7 @@
                     </li>
                   {% endif %}
                   <li><hr class="dropdown-divider"></li>
-                  <li><a class="dropdown-item" href="{% url 'delete_session' %}"><i class="fa fa-sign-out pe-2" aria-hidden="true"></i>Sign Out</a></li>
+                  <li><a class="dropdown-item" href="{% url 'delete_session' %}" id="sign_out"><i class="fa fa-sign-out pe-2" aria-hidden="true"></i>Sign Out</a></li>
                 </ul>
             </div>
         </div>
@@ -69,6 +69,12 @@
 
     </div>
 </header>
+
+<script>
+    $("#sign_out").click(function() {
+        sessionStorage.setItem('hasFetchedRecentMessages', false);
+    });
+</script>
 {% endblock content %}
 
 

@@ -636,40 +636,75 @@
         try {
             const isDetected = await walletManager.detectExtension();
             if (isDetected) {
-                const authToken = await walletManager.connectWallet();
-                if (authToken) {
-                    try {
+                //starts
+                let emailMatch = true;
+                await walletManager
+                .sendMessageToExtension("check_auth", {})
+                .then(async (response) => {
+                    if (response.success) {
                         const connectionResponse = await fetch("/fetch/user/", {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
                             },
-                            body: JSON.stringify({ token: authToken })
+                            body: JSON.stringify({ token: response.authToken })
                         });
-    
-    
-                        const data = await connectionResponse.json();
-                        if (connectionResponse.status === 200) {
-                            // document.getElementById("loader-overlay").classList.add("d-none");
-                            document.getElementById("step-1").style.display = "none";
-                            document.getElementById("step-2").style.display = "none";
-                            // document.getElementById("step-3").style.display = "none";
-                            sessionStorage.setItem("walletConnected", true);
-                            gotoStepNum(4, 5)
-                            // return true
 
-                        } else {
+                        const data = await connectionResponse.json();
+                    
+                        const email = document.querySelector('input[name="email"]').value;
+
+                        if (email !== data.user.email) {
+                            emailMatch = false;
+                        }
+                    }
+                });
+
+                //ends
+                if(emailMatch) {
+                    const authToken = await walletManager.connectWallet();
+                    if (authToken) {
+                        try {
+                            const connectionResponse = await fetch("/fetch/user/", {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                },
+                                body: JSON.stringify({ token: authToken })
+                            });
+        
+        
+                            const data = await connectionResponse.json();
+                            if (connectionResponse.status === 200) {
+                                // document.getElementById("loader-overlay").classList.add("d-none");
+                                document.getElementById("step-1").style.display = "none";
+                                document.getElementById("step-2").style.display = "none";
+                                // document.getElementById("step-3").style.display = "none";
+                                sessionStorage.setItem("walletConnected", true);
+                                gotoStepNum(4, 5)
+                                // return true
+
+                            } else {
+                                document.getElementById("loader-overlay").classList.add("d-none");
+                                return false
+                            }
+                        } catch (error) {
                             document.getElementById("loader-overlay").classList.add("d-none");
                             return false
                         }
-                    } catch (error) {
-                        document.getElementById("loader-overlay").classList.add("d-none");
-                        return false
                     }
-                }
-                else{
-                    document.getElementById("connectwalleterror").classList.remove("d-none");
-                    document.getElementById("connectwalleterror").innerText = "Please sign in to the extension."
+                    else{
+                        document.getElementById("connectwalleterror").classList.remove("d-none");
+                        document.getElementById("connectwalleterror").innerText = "Please sign in to the extension."
+                    }
+                } else {
+                    Swal.fire({
+                        text: "You are logged in with a different user. Please log in with the correct account associated with: {{email}}",
+                        icon: "warning",
+                        confirmButtonText: "OK",
+                    }).then(() => {
+                        location.reload();
+                    });
                 }
             } else {
                     Swal.fire({
