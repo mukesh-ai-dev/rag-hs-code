@@ -453,6 +453,7 @@
                         });
                         const data = await connectionResponse.json();
                         if (connectionResponse.status === 200) {
+                            sessionStorage.setItem('hasFetchedRecentMessages', false);
                             window.location.href = '/employee_landing';
                         } else {
                             connectButton.disabled = false;

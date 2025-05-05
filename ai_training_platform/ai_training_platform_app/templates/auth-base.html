@@ -165,38 +165,6 @@
 <!-- search bar -->
 <script>
     let suggestions = []
-    $(document).ready(function() {
-        function fetchRecentMessages() {
-            $.ajax({
-                url: "{% url 'fetch_recent_messages' %}",
-                type: "GET",
-                success: function(response) {
-
-                    suggestions = [];
-                    const { recent_messages, yesterday_messages, last_week_messages } = response;
-
-                    function generateMessageHtml(messages) {
-                        messages.forEach(function(chat) {
-                            const firstMessage = chat.chats.find(chat => chat.Owner === 'User');
-                            if (firstMessage) {
-                                const messageHtml = `
-                                    <a href="/${chat.id}">
-                                        <p id="chat-${chat.id}">${firstMessage.Message}</p>
-                                    </a>
-                                `;
-                                suggestions.push(messageHtml);
-                            }
-                        });
-                    }
-
-                    generateMessageHtml(recent_messages);
-                    generateMessageHtml(yesterday_messages);
-                    generateMessageHtml(last_week_messages);
-                }
-            });
-        }
-        setInterval(fetchRecentMessages, 3000);
-    });
     // const suggestions = ["Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grapes", "Honeydew", "Guava"];
     
     $(document).ready(function() {

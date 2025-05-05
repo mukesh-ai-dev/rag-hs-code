@@ -114,7 +114,7 @@
     </div>    
 </div>
 
-<script>
+<!-- <script>
     $(document).ready(function() {
         function fetchRecentMessages() {
             $.ajax({
@@ -146,6 +146,44 @@
 
         setInterval(fetchRecentMessages, 3000);
     })
+</script> -->
+
+<script>
+    $(document).ready(function() {
+        const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true'
+        if (!hasFetchedRecentMessages) {
+            console.log('insinde if');
+            window.fetchRecentMessages = function () {
+                console.log('function called sidebar')
+                $.ajax({
+                    url: "{% url 'fetch_recent_messages' %}",
+                    type: "GET",
+                    success: function(response) {
+
+                        const recentMessages = response.recent_messages;
+                        console.log('insinde ajax: ', recentMessages)
+
+                        $('#recent-chats-container').empty();
+
+                        recentMessages.forEach(function(recent_chat) {
+                            const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
+                            if (firstMessage) {
+                                const messageHtml = `
+                                    <a href="/${recent_chat.id}">
+                                        <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
+                                    </a>
+                                `;
+                                $('#recent-chats-container').append(messageHtml);
+                            }
+                        });
+                    },
+                    error: function(xhr, errmsg, err) {
+                        console.error('Error while fetching data');
+                    }
+                })
+            }
+        }
+    })
 </script>
 
 <script>
@@ -154,6 +192,7 @@
             url: "{% url 'create_new_chat' %}",
             type: "GET",
             success: function(response) {
+                sessionStorage.setItem('hasFetchedRecentMessages', false);
                 window.location.href = "{% url 'upload_documents' %}"
             },
             error: function(xhr, status, error) {
