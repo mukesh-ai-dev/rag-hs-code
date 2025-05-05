@@ -506,7 +506,7 @@
                 return;
             }
 
-            if (clickedEl.id === 'cancel-process-btn' || (clickedEl.type === 'button' && clickedEl.classList[0] === 'swal2-confirm') || (clickedEl.type === 'button' && clickedEl.classList[0] === 'swal2-cancel')) {
+            if (clickedEl.id === 'cancel-process-btn' || clickedEl.id === 'downloadButton' || (clickedEl.type === 'button' && clickedEl.classList[0] === 'swal2-confirm') || (clickedEl.type === 'button' && clickedEl.classList[0] === 'swal2-cancel')) {
                 return;
             }
 
@@ -557,6 +557,30 @@
     //         goToStep4()
     //     }
     // });
+
+    // Copy to clipboard functionality
+    document.getElementById("copyButton").addEventListener("click", function() {
+        const recoveryCode = document.getElementById("recoveryCode").innerText;
+        navigator.clipboard.writeText(recoveryCode);
+    });
+
+    // Download recovery code functionality
+    document.getElementById("downloadButton").addEventListener("click", function() {
+        const recoveryCode = document.getElementById("recoveryCode").innerText;
+        const blob = new Blob([recoveryCode], {
+            type: "text/plain"
+        });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "recovery-code.txt";
+        a.id = 'downloadButton';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    });
 
     let walletConnected = sessionStorage.getItem("walletConnected");
 
@@ -703,7 +727,7 @@
                         icon: "warning",
                         confirmButtonText: "OK",
                     }).then(() => {
-                        location.reload();
+                        // location.reload();
                     });
                 }
             } else {
