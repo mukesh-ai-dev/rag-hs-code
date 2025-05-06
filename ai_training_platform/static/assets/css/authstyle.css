@@ -515,7 +515,7 @@ textarea::-webkit-scrollbar-thumb {
     }
     .search_stickfooter{
       position: absolute !important;
-      bottom: 0px;
+      bottom: -110px;
       width: 99%;
     }
     .loader-container{
