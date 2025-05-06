@@ -577,18 +577,19 @@ def query_response(data):
         print('data from model-query: ', data)
         user_id = data.get('user_id')
         id = data.get('id')
-        bot_response = data.get('response', {}).get('response')
-        print('bot_response model-query: ', bot_response)
+        if data.get('response'):
+            bot_response = data.get('response', {}).get('response')
+            print('bot_response model-query: ', bot_response)
 
-        chat_data = ChatData.objects.get(user_id=user_id, id=id)
-        chat_data.chats.append({
-            'Owner': 'AI BOT',
-            'Message': bot_response,
-            'Timestamp': datetime.datetime.now().isoformat()
-        })
-        chat_data.save()
+            chat_data = ChatData.objects.get(user_id=user_id, id=id)
+            chat_data.chats.append({
+                'Owner': 'AI BOT',
+                'Message': bot_response,
+                'Timestamp': datetime.datetime.now().isoformat()
+            })
+            chat_data.save()
 
-        return JsonResponse({"message": "BOT response saved successfully"}, status=200)
+            return JsonResponse({"message": "BOT response saved successfully"}, status=200)
     except ChatData.DoesNotExist:
         print(f'ChatData not found for user_id={user_id} and id={id}')
         return JsonResponse({'error': 'Chat session not found'}, status=404)
