@@ -512,8 +512,16 @@ textarea::-webkit-scrollbar-thumb {
   @media(max-width:576px){
     .stickyFooter {
       padding-bottom: 5px;
-      bottom: -60px;
     }
+    .search_stickfooter{
+      position: absolute !important;
+      bottom: 0px;
+      width: 99%;
+    }
+    .loader-container{
+      bottom: 12%;
+    }
+   
   }
   
   .stickyContent {
