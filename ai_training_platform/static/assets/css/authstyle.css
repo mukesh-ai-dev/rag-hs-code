@@ -517,7 +517,8 @@ textarea::-webkit-scrollbar-thumb {
       position: fixed !important;
       width: 99%;
       bottom: -150px;
-      margin-bottom: 0 !important;
+      margin-bottom: 0  !important;
+      margin-top: 150px !important;
     }
     .loader-container{
       bottom: 12%;
