@@ -479,10 +479,11 @@ def employee_landing(request):
                 document = directory_path,
                 title = title,
                 model_type = model_type,
-                status = 'pending'
+                status = 'Pending'
             )
 
             document_id = document.id
+            print('status: ', document.status)
             socket_io_client.emit('global_model_training', {
                 'user_id': user_id,
                 'model_type': model_type,
@@ -582,12 +583,15 @@ def query_response(data):
             print('bot_response model-query: ', bot_response)
 
             chat_data = ChatData.objects.get(user_id=user_id, id=id)
+            print('id: ', id)
             chat_data.chats.append({
                 'Owner': 'AI BOT',
                 'Message': bot_response,
                 'Timestamp': datetime.datetime.now().isoformat()
             })
+            print('chat appended')
             chat_data.save()
+            print('chat after save')
 
             return JsonResponse({"message": "BOT response saved successfully"}, status=200)
     except ChatData.DoesNotExist:
@@ -612,6 +616,8 @@ def upload_document_response(data):
             return JsonResponse({"error": "Missing document_id"}, status=400)
         
         status = 'Trained' if response == 'rag created' else 'Failed'
+        document = Document.objects.filter(id=document_id).values('status').last()
+        print('status: ', document['status'])
         Document.objects.filter(id=document_id).update(status=status)
 
         return JsonResponse({"message": f"Document status updated to {status}"}, status=200)

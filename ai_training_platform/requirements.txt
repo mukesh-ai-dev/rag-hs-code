@@ -25,3 +25,10 @@ frontend
 tools
 llama-index
 python-socketio
+llama-index-vector-stores-qdrant
+llama-index-readers-file
+flask
+llama-index-llms-ollama
+llama-index-embeddings-huggingface
+markdown2
+docx2txt
