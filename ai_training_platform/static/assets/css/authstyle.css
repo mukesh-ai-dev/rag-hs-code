@@ -514,9 +514,11 @@ textarea::-webkit-scrollbar-thumb {
       padding-bottom: 5px;
     }
     .search_stickfooter{
-      position: absolute !important;
-      bottom: -110px;
+      position: fixed !important;
       width: 99%;
+      bottom: -150px;
+      margin-bottom: 0  !important;
+      margin-top: 150px !important;
     }
     .loader-container{
       bottom: 12%;
