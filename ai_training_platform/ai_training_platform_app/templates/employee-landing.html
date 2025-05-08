@@ -389,15 +389,15 @@
             console.log('data: ', data);
             if(data.response){
                 console.log('data.response: ', data.response);
-                const latestDocumentRow = document.getElementById(`latest-document-${data.document_id}`);
-                if(latestDocumentRow){
-                    const status = document.getElementById(`latest-status-${data.document_id}`);
-                    if(status){
-                        console.log('inside latest')
-                        status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
-                        status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
-                    }
-                }
+                // const latestDocumentRow = document.getElementById(`latest-document-${data.document_id}`);
+                // if(latestDocumentRow){
+                //     const status = document.getElementById(`latest-status-${data.document_id}`);
+                //     if(status){
+                //         console.log('inside latest')
+                //         status.innerHTML = data.response.toLowerCase() === 'rag created' ? "Trained" : "Failed";
+                //         status.className = data.response.toLowerCase() === 'rag created' ? "badge badge-success" : "badge badge-fail";
+                //     }
+                // }
 
                 // console.log('status: ', data.response.toLowerCase());
                 // console.log('matches: ', data.response.toLowerCase() === 'rag created')
