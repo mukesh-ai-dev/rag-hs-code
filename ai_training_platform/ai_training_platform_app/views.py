@@ -584,6 +584,12 @@ def query_response(data):
 
             chat_data = ChatData.objects.get(user_id=user_id, id=id)
             print('id: ', id)
+
+            # Avoid duplicate response
+            if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT' for chat in chat_data.chats):
+                print('Duplicate response detected, skipping append')
+                return JsonResponse({"message": "Duplicate response ignored"}, status=200)
+
             chat_data.chats.append({
                 'Owner': 'AI BOT',
                 'Message': bot_response,
