@@ -478,10 +478,11 @@ def employee_landing(request):
                 user_id = user_id,
                 document = directory_path,
                 title = title,
-                model_type = model_type,
-                status = 'Pending'
+                model_type = model_type
             )
 
+            document.status = 'Pending'
+            document.save()
             document_id = document.id
             print('status: ', document.status)
             socket_io_client.emit('global_model_training', {
@@ -630,6 +631,10 @@ def get_session_chat(request, id):
     Fetch and render chat session details for a given chat ID.
     """
     user_id = request.session.get('user_id')
+    is_employee = request.session.get('is_employee', False)
+    user_email = request.session.get('email')
+    is_employee = True
+    user_name = request.session.get('name') or 'User'
     chats = []
 
     if user_id:
@@ -650,7 +655,10 @@ def get_session_chat(request, id):
         'recent_messages': recent_messages,
         'yesterday_messages': yesterday_messages,
         'last_week_messages': last_week_messages,
-        'id': id
+        'id': id,
+        'is_employee': is_employee,
+        'user_email': user_email,
+        'user_name': user_name
     }
 
     return render(request, 'upload_document.html', context)
