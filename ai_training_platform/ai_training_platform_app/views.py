@@ -478,11 +478,10 @@ def employee_landing(request):
                 user_id = user_id,
                 document = directory_path,
                 title = title,
-                model_type = model_type
+                model_type = model_type,
+                status = 'Pending'
             )
 
-            document.status = 'Pending'
-            document.save()
             document_id = document.id
             print('status: ', document.status)
             socket_io_client.emit('global_model_training', {
@@ -612,13 +611,14 @@ def upload_document_response(data):
         print('data from global_model_training: ', data)
         response = str(data.get('response', '')).strip().lower()
         document_id = data.get('document_id')
+        print('response: ', response)
 
-        if not document_id:
+        if not document_id or not response:
             return JsonResponse({"error": "Missing document_id"}, status=400)
         
         status = 'Trained' if response == 'rag created' else 'Failed'
-        document = Document.objects.filter(id=document_id).values('status').last()
-        print('status: ', document['status'])
+        # document = Document.objects.filter(id=document_id).values('status').last()
+        # print('status: ', document['status'])
         Document.objects.filter(id=document_id).update(status=status)
 
         return JsonResponse({"message": f"Document status updated to {status}"}, status=200)
