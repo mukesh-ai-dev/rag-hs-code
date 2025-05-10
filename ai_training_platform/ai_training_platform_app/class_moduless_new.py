@@ -163,13 +163,13 @@ class CustomsDocumentProcessor:
         self.user_memories = {}  # ⬅️ Added: Per-user chat history
         self._load_existing_index()
 
-    def _get_user_chat_engine(self, user_id):
-        if user_id not in self.user_memories:
-            self.user_memories[user_id] = ChatMemoryBuffer.from_defaults(token_limit=1500)
+    def _get_user_chat_engine(self, session_id):
+        if session_id not in self.user_memories:
+            self.user_memories[session_id] = ChatMemoryBuffer.from_defaults(token_limit=1500)
         return CondensePlusContextChatEngine.from_defaults(
             retriever=self.index.as_retriever(),
             llm=llm,
-            memory=self.user_memories[user_id]
+            memory=self.user_memories[session_id]
         )
 
     def _load_existing_index(self):
@@ -239,7 +239,7 @@ class CustomsDocumentProcessor:
             print(f"Error uploading documents for {self.rag_id}: {e}")
             return False
 
-    def query(self, query_text: str, user_id: str) -> str:
+    def query(self, query_text: str, user_id: str,session_id:str) -> str:
         try:
             if check_personal_words(query_text):
                 return "Hi, I am Dubai Customs chatbot."
@@ -249,7 +249,7 @@ class CustomsDocumentProcessor:
             print(f"✅ Detected user query language: {query_language}")
 
             if self.documents_loaded:
-                chat_engine = self._get_user_chat_engine(user_id)
+                chat_engine = self._get_user_chat_engine(session_id)
                 response = chat_engine.chat(cleaned_input)
                 answer = str(response.response).strip()
 
