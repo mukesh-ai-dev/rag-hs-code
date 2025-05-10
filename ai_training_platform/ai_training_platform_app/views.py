@@ -535,7 +535,7 @@ def query(request, id=''):
     query_text = request.POST.get('query_text')
     model_type = request.POST.get('model_type')
     csrf_token = request.POST.get('csrfmiddlewaretoken')
-    session_id = str(request.COOKIES.get('sessionid', None))
+    session_id = str(request.COOKIES.get('sessionid') or csrf_to_uuid(csrf_token))
     user_id = request.session.get('user_id') or csrf_to_uuid(csrf_token)
 
     if not query_text:
@@ -560,7 +560,8 @@ def query(request, id=''):
             'query_text': query_text,
             'model_type': model_type,
             'id': str(chat_data.id),
-            'csrf_token': csrf_token
+            'csrf_token': csrf_token,
+            'session_id': session_id
         })
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
     except Exception as e:
@@ -580,14 +581,12 @@ def query_response(data):
         id = data.get('id')
         if data.get('response'):
             bot_response = data.get('response', {}).get('response')
-            print('bot_response model-query: ', bot_response)
 
             chat_data = ChatData.objects.get(user_id=user_id, id=id)
-            print('id: ', id)
 
             # Avoid duplicate response
             if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT' for chat in chat_data.chats):
-                print('Duplicate response detected, skipping append')
+                # print('Duplicate response detected, skipping append')
                 return JsonResponse({"message": "Duplicate response ignored"}, status=200)
 
             chat_data.chats.append({
@@ -595,9 +594,7 @@ def query_response(data):
                 'Message': bot_response,
                 'Timestamp': datetime.datetime.now().isoformat()
             })
-            print('chat appended')
             chat_data.save()
-            print('chat after save')
 
             return JsonResponse({"message": "BOT response saved successfully"}, status=200)
     except ChatData.DoesNotExist:
