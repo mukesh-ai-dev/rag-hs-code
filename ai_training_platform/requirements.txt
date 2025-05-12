@@ -32,3 +32,4 @@ llama-index-llms-ollama
 llama-index-embeddings-huggingface
 markdown2
 docx2txt
+pdfplumber
