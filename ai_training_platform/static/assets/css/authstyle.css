@@ -520,12 +520,12 @@ textarea::-webkit-scrollbar-thumb {
   @media(max-width:576px){
     .stickyFooter {
       padding-bottom: 5px;
-      margin-bottom: 260px !important;
+      margin-bottom: 0px !important;
     }
     .search_stickfooter{
       position: fixed !important;
       width: 99%;
-      /* bottom: 0px; */
+      bottom: 0px;
       margin-bottom: 0  !important;
       margin-top: 150px !important;
     }
@@ -588,7 +588,6 @@ textarea::-webkit-scrollbar-thumb {
   }
   .main_wrapper .auth_wrapper {
     border-radius: 25px;
-    /* background: #fff; */
   }
   .main_wrapper .talisman-btn{
     background: var(--primary-bg-color);
@@ -596,9 +595,6 @@ textarea::-webkit-scrollbar-thumb {
   }
 
   .suggestion-box {
-    /* position: absolute; */
-    /* border-bottom-left-radius: 25px;
-    border-bottom-right-radius: 25px; */
     background: white;
     border: 1px solid #ddd;
     width: 100%;
