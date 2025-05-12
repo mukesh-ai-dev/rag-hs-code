@@ -91,7 +91,7 @@ def on_message(data):
         print(f"Error processing message: {e}")
 
 
-def query_system(query_text, user_id,rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+def query_system(query_text, user_id, session_id, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
     """
     Function to query the system.
     Parameters:
@@ -108,17 +108,18 @@ def query_system(query_text, user_id,rag_id, storage_dir="/home/ubuntu/vaishali-
 
     print(f"User ID: {rag_id} is making a query: {query_text}")
     
-    response = rag_ids[rag_id].query(query_text)
+    response = rag_ids[rag_id].query(query_text,user_id,session_id)
 
     if response:
         return {
             "rag_id": rag_id,
             "user_id": user_id,
+            "session_id":session_id,
             "query": query_text,
             "response": response
         }
     else:
-        return {"error": "Failed to process query.", "user_id": user_id}
+        return {"error": "Failed to process query.", "user_id": user_id,"session_id":session_id}
 
 
 @sio.on('model-query')
@@ -133,7 +134,7 @@ def on_message(data):
         query_text = data.get("query_text", "")
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
-        #rag_id = "UserTest"
+        session_id = data.get("session_id", "")
         history_id=data.get("id","")
         csrf_token=data.get("csrf_token","")
         
@@ -145,7 +146,7 @@ def on_message(data):
             return
 
         # Call query function
-        response = query_system(query_text,user_id,rag_id)
+        response = query_system(query_text,user_id,session_id,rag_id)
         # print("Response:", response)
         formatted_text = get_notice_html(response['response'])
         response['response']=formatted_text
@@ -154,7 +155,7 @@ def on_message(data):
         #print("Response3333333333333333333:",response['response'])
 
         # Emit response back
-        sio.emit('model-query', {"user_id":user_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token})
+        sio.emit('model-query', {"user_id":user_id,"session_id":session_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token})
 
     except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")
