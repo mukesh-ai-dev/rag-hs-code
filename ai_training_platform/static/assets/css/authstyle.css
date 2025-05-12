@@ -195,6 +195,12 @@ body {
   .stickyContent > .chat-container{
     width: 90%;
   }
+  .stickyContent{
+    height: 100vh;
+  }
+  .chat-container:has(div) {
+     height: 100%;
+  }
 }
 /* @media(min-width:1281px){
     .main-content:not(.default) > .chat-container{
@@ -299,6 +305,8 @@ body {
 @media(max-width:576px){
   .chat-container .material-symbols-rounded{
     font-size: 14px !important;
+    position: relative;
+    top: 4px;
   } 
 }
 
@@ -512,13 +520,19 @@ textarea::-webkit-scrollbar-thumb {
   @media(max-width:576px){
     .stickyFooter {
       padding-bottom: 5px;
+      margin-bottom: 260px !important;
     }
     .search_stickfooter{
       position: fixed !important;
       width: 99%;
-      bottom: -150px;
+      /* bottom: 0px; */
       margin-bottom: 0  !important;
       margin-top: 150px !important;
+    }
+    .search_stickfooter .typing-container{
+      position: fixed !important;
+      width: 100%;
+      bottom: 0px;
     }
     .loader-container{
       bottom: 12%;
