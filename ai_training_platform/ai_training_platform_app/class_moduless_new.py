@@ -11,6 +11,7 @@ import shutil
 from rich.markdown import Markdown
 from rich.console import Console
 from rich.text import Text
+import pdfplumber
 
 # ✅ Language detection and translation imports
 from langdetect import detect
@@ -46,6 +47,20 @@ def clean_text(text):
     cleaned_text = re.sub(r'[\/\\\(\)\{\}\[\]\-\:]', ' ', text)
     cleaned_text = re.sub(r'\s+', ' ', cleaned_text)
     return cleaned_text.strip()
+
+def clean_table_text(value):
+    if value is None:
+        return ""
+    if isinstance(value, str):
+        return re.sub(r'\s+', ' ', value.replace('\n', ' ')).strip()
+    return str(value)
+
+def fix_bidi_number(text):
+    if text:
+        parts = text.split()
+        if all(part.isdigit() for part in parts):
+            return ' '.join(reversed(parts))
+    return text
 
 def sanitize_output(text: str) -> str:
     replacements = [
@@ -102,6 +117,26 @@ def process_all_files(directory_path):
         if file_type == 'image':
             images = [Image.open(file_path)]
         elif file_type == 'pdf':
+            new_tables = []
+            new_texts = []
+
+            with pdfplumber.open(file_path) as pdf:
+                for page_num, page in enumerate(pdf.pages, start=1):
+                    text = page.extract_text()
+                    if text and text.strip():
+                        cleaned_text = re.sub(r'\s+', ' ', text.replace('\n', ' ')).strip()
+                        new_texts.append(cleaned_text)
+
+                    tables = page.extract_tables()
+                    if tables:
+                        for table in tables:
+                            temp_table = [
+                                row for row in table
+                                if not (row.count(None) >= len(row) - 1 or row.count("") >= len(row) - 1)
+                            ]
+                            if temp_table:
+                                new_tables.append(temp_table)
+
             doc = fitz.open(file_path)
             for i in range(len(doc)):
                 pix = doc[i].get_pixmap(dpi=300)
@@ -142,6 +177,21 @@ def process_all_files(directory_path):
                 txt_file.write(f"--- Image {i+1} ---\n")
                 txt_file.write(arabic_text + "\n\n")
                 txt_file.write(english_text + "\n\n")
+
+                for i, data in enumerate(new_tables):
+                    # Clean table
+                    cleaned_table = [[clean_table_text(cell) for cell in row] for row in data]
+
+                    headers = cleaned_table[0]
+                    rows = cleaned_table[1:]
+
+                    # Create a formatted text table string
+                    table_text = f"--- Table {i+1} ---\n"
+                    table_text += ' | '.join(headers) + '\n'
+                    table_text += '-' * (len(table_text)) + '\n'
+                    for row in rows:
+                        table_text += ' | '.join(row) + '\n'
+                    txt_file.write(table_text + "\n\n")
 
 # ✅ Main Class
 class CustomsDocumentProcessor:
