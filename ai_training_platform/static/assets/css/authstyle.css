@@ -524,8 +524,8 @@ textarea::-webkit-scrollbar-thumb {
   }
   @media(max-width:576px){
     .stickyFooter {
-      padding-bottom: 5px;
-      margin-bottom: 30px !important;
+      /* padding-bottom: 5px; */
+      margin-bottom: 35px !important;
     }
     .search_stickfooter{
       position: fixed !important;
