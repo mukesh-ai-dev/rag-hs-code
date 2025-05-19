@@ -298,7 +298,8 @@ def signup(request):
         try:
             headers = {
                 'Content-Type': 'application/json',
-                'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s'
+                'Cookie': 'csrftoken=' + request.COOKIES.get('csrftoken', '') + '; sessionid=bahx51u2m33plb382cudc8abzil5x96s',
+                'Authorization': 'Token ' + os.getenv('REGISTER_API_AUTHORIZATION_TOKEN')
             }
 
             payload = {
