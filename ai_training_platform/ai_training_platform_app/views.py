@@ -708,3 +708,7 @@ def create_new_chat(request):
 
 def usage(request):
     return render(request, 'usage.html', {'sidebar_active_tab': 'usage'})
+
+
+def update_profile(request):
+    return render(request, 'update-profile.html')
