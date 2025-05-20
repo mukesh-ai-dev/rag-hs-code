@@ -1,0 +1,192 @@
+{% extends "secondary-base.html" %}
+{% load static %}
+{% load custom_filters %}
+{% block content %}
+
+    <style>
+        .table-container {
+            width: 100%;
+            overflow-x: auto; 
+        }
+
+        .table {
+            min-width: 800px; 
+            white-space: nowrap; 
+        }
+    </style>
+
+
+
+<div class="py-0 p-3 mt-2 mb-5">
+    <!-- Tabs Content -->
+    <div class="tab-content" id="myTabContent">
+        <!-- <div class="pt-0 p-3 heading-section">
+            <h3 class="sub-heading mb-3 mt-3">Update Profile</h3>
+        </div> -->
+        <div class="tab-pane fade show active" id="all" role="tabpanel" aria-labelledby="all-tab">
+            <div class="d-flex flex-wrap">
+                <div class="col col-md-12">
+                    <div class=" table_status_wrap list_table_wrap mt-3">
+                        <section class="auth_main steps_section d-flex justify-content-center align-items-center">
+                            <div class="auth_wrapper_multisteps col-12 col-sm-8 col-md-6 col-lg-6 col-xxl-4">
+                                <div class="text-center p-4">
+                                    <div>
+                                    </div>
+                                    <div class="auth_header">
+                                        <h3 class="primary-text mt-3 fw-bold">Update Profile</h3>
+                                    </div>
+                                    <div class="reg-download-content my-4">
+                                        <p class="fs-14">Refresh your profile for improved security and easier access.</p>
+                                    </div>
+
+                                    <form id="profile-form" class="row g-3 form_field needs-validation text-start" method="POST"
+                                        enctype="multipart/form-data" novalidate action="">
+
+                                        <div class="profile-container">
+                                            <img id="profileImage" src="{% static 'assets/uploads/default-profile.png' %}"
+                                                alt="Profile Picture" class="profile-picture">
+                                            <input type="file" class="d-none" id="profileInput" name="profile_pic"
+                                                accept=".png, .jpg, .jpeg">
+                                            <button type="button" class="btn btn-primary py-2" onclick="changePicture()">Change picture</button>
+                                            <button type="button" class="btn btn-outline-primary py-2" onclick="deletePicture()">Delete
+                                                picture</button>
+                                        </div>
+
+                                        <input type="hidden" name="register_token" value="">
+
+                                        <div class="col-md-6">
+                                            <label for="firstName" class="form-label">First Name</label>
+                                            <input type="text" pattern="[A-Za-z\s]+" class="form-control" name="first_name"
+                                                placeholder="Ex:- John" required value="" />
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label for="lastName" class="form-label">Last Name</label>
+                                            <input type="text" pattern="[A-Za-z\s]+" class="form-control" name="last_name"
+                                                placeholder="Ex:- Wright" required value="" />
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label for="email" class="form-label">Email</label>
+                                            <input type="email" class="form-control" name="email" placeholder="example@email.com" readonly
+                                                disabled value="" />
+                                        </div>
+
+                                        <div class="col-lg-12 col-12">
+                                            <label for="contactNo" class="label-name mb-2">Contact No</label>
+                                            <div class="input-group">
+                                                <div class="countrycode-wrap d-flex align-items-end">
+                                                    <div class="dropdown" id="countryDropdown">
+                                                        <div class="dropdown-toggle" id="selectedCountry">Country</div>
+                                                        <div class="dropdown-menu">
+                                                            <input type="hidden" name="country_flag" value="">
+                                                            <input type="text" class="search-input" placeholder="Search countries..."
+                                                                oninput="filterOptions(event)">
+                                                            <div id="optionsContainer"></div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                <input type="tel" name="contact_number" class="form-control contact-input"
+                                                    placeholder="xxxxxxxxxx"
+                                                    value="">
+                                            </div>
+                                        </div>
+
+
+                                        <div class="d-flex justify-content-center">
+                                            <button id="profileButton" class="btn-primary border-0 profileupdatebtn text-white fs-6 my-3"
+                                                type="submit">
+                                                <span>Update Profile</span>
+                                                <div class="spinner-border spinner-border-sm profile-loader" style="display: none;"
+                                                    role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </button>
+                                        </div>
+
+                                    </form>
+
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const getFlagEmoji = (countryCode) => {
+    return countryCode
+        .toUpperCase()
+        .split('')
+        .map(char => String.fromCodePoint(127397 + char.charCodeAt()))
+        .join('');
+    };
+
+    const dropdown = document.getElementById('countryDropdown');
+    const selected = document.getElementById('selectedCountry');
+    const optionsContainer = document.getElementById('optionsContainer');
+    let countries = [];
+
+    function renderOptions(filter = "") {
+    optionsContainer.innerHTML = "";
+    countries
+        .filter(c =>
+            c.name.toLowerCase().includes(filter.toLowerCase()) ||
+            c.phone.toLowerCase().includes(filter.toLowerCase())
+        )
+        .forEach(c => {
+            const option = document.createElement('div');
+            option.className = 'option';
+            option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.name} ${c.phone}`;
+            option.onclick = () => {
+            selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.phone}`;
+            dropdown.classList.remove('open');
+            };
+            optionsContainer.appendChild(option);
+        });
+    }
+
+    function filterOptions(e) {
+        renderOptions(e.target.value);
+    }
+
+    selected.addEventListener('click', () => {
+        dropdown.classList.toggle('open');
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!dropdown.contains(e.target)) {
+            dropdown.classList.remove('open');
+        }
+    });
+
+    fetch('/static/assets/media/documents/countries.json')
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network error: ' + response.statusText);
+        }
+        return response.json();
+    })
+    .then(data => {
+        countries = data.map(country => ({
+            ...country,
+            flag: getFlagEmoji(country.code)
+        }));
+
+        // Set default country (e.g., AE - United Arab Emirates)
+        const defaultCountry = countries.find(c => c.phone.toLowerCase() === "+91");
+        if (defaultCountry) {
+            selected.innerHTML = `<img src="https://flagcdn.com/w40/${defaultCountry.code.toLowerCase()}.png"> ${defaultCountry.phone}`;
+        }
+
+        renderOptions();
+    })
+    .catch(error => {
+        console.error('Failed to load country data:', error);
+    });
+  </script>
+{% endblock content %}

@@ -25,5 +25,6 @@ urlpatterns = [
     path("signupsteps/", views.signupsteps, name="signupsteps"),
     path("delete_user/", views.delete_user, name="delete_user"),
     path("login_qr_code/", views.login_qr_code, name="login_qr_code"),
+    path('update-profile/', views.update_profile, name='update_profile'),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
