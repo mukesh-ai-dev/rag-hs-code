@@ -1891,3 +1891,8 @@ html.dark .profile-container{
   background-color: var(--primary-text-color);
 }
 /* ==== end profile update ==== */
+
+.dissable-field{
+  background: #eee !important;
+  /* color: #000 !important; */
+}

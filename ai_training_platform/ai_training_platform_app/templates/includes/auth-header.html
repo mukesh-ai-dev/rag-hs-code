@@ -62,7 +62,7 @@
                     </button>
                     <ul class="dropdown-menu shadow rounded">
                     {% if is_employee %} 
-                        <li><a class="dropdown-item" href="{% url 'employee_landing' %}"><i class="fa fa-address-book-o pe-2" aria-hidden="true"></i>Profile</a></li>
+                        <li><a class="dropdown-item" href="{% url 'employee_landing' %}"><i class="fa fa-address-book-o pe-2" aria-hidden="true"></i>Employee Space</a></li>
                     {% else %}
                         <li>
                             <a class="dropdown-item" href="">
@@ -77,6 +77,8 @@
                             </a>
                         </li>
                     {% endif %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'update_profile' %}"><i class="fa fa-address-book-o pe-2" aria-hidden="true"></i>Profile</a></li>
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="{% url 'delete_session' %}"><i class="fa fa-sign-out pe-2" aria-hidden="true"></i>Sign Out</a></li>
                     </ul>

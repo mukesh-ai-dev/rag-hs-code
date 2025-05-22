@@ -21,10 +21,12 @@ urlpatterns = [
     path("mobileOtpVerification/", views.mobileOtpVerification, name="mobileOtpVerification"),
     path("availService/", views.availService, name="availService"),
     path("resendOtp/", views.resendOtp, name="resendOtp"),
-    path("settings/", views.settings, name="settings"),
+    path("settings_page/", views.settings_page, name="settings_page"),
     path("signupsteps/", views.signupsteps, name="signupsteps"),
     path("delete_user/", views.delete_user, name="delete_user"),
     path("login_qr_code/", views.login_qr_code, name="login_qr_code"),
     path('update-profile/', views.update_profile, name='update_profile'),
+    path('api/get-user-details/', views.get_user_details, name='get_user_details'),
+    path('user/profile/update/', views.update_user_profile, name='update_user_profile'),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
