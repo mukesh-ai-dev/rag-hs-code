@@ -27,6 +27,7 @@ from .utils import csrf_to_uuid, time_since
 from django.core.paginator import Paginator
 from django.http import HttpResponseNotAllowed
 from django.views.decorators.http import require_GET, require_POST
+from django.contrib import messages
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -98,6 +99,7 @@ def fetch_user_info(request):
                     request.session['email'] = result['email']
                     request.session['is_employee'] = result['is_employee']
                     # request.session['username'] = result['username']
+                    request.session['register_token'] = result['register_token']
                     request.session['token'] = token
                     request.session['services'] = result.get("services")
                     return JsonResponse({'status': 'success', 'user': result})
@@ -453,7 +455,7 @@ def signupsteps(request):
     return render(request, 'signup-steps.html', context)
 
 @require_GET
-def settings(request):
+def settings_page(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
 def employee_landing(request):
@@ -712,3 +714,99 @@ def usage(request):
 
 def update_profile(request):
     return render(request, 'update-profile.html')
+
+def get_user_details(request):
+    register_token = request.session.get('register_token')
+    if not register_token:
+        return JsonResponse({'status': 'error', 'message': 'User not logged in'}, status=403)
+    
+    headers = {
+        'Authorization': f'token {register_token}',
+    }
+
+    try:
+        response = requests.get(f"{os.getenv('IAM_URL')}/api/update-profile/", headers=headers)
+        data = response.json()
+        return JsonResponse(data)
+    except Exception as e:
+        return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
+    
+@require_POST
+def update_user_profile(request):
+
+    required_fields = ['first_name', 'last_name', 'contact_number', 'country_flag', 'register_token']
+    for field in required_fields:
+        if not request.POST.get(field):
+            messages.error(request, f"{field.replace('_', ' ').capitalize()} is required.")
+            return redirect('update_profile')
+    
+    # Basic manual validation
+    contact_number = request.POST.get('contact_number')
+    if not contact_number.isdigit() or not (7 <= len(contact_number) <= 15):
+        messages.error(request, "Contact number must be between 7 and 15 digits.")
+        return redirect('update_profile')
+
+    token = request.session.get('register_token')
+    headers = {
+        'Authorization': f'token {token}',
+        'Cookie': 'csrftoken=EyQIguySYO7Rb5Fw1qUuOgl558ZR17yO; sessionid=189voxh21dpo3gpj4gn3vegz7nczjo53; csrftoken=v6D9d9YPCY4S4WdZJauPco1q25u1Ulne; sessionid=25f744qd12r5d7q20rut52217w819d2k'
+    }
+
+    payload = {
+        'first_name': request.POST.get('first_name'),
+        'last_name': request.POST.get('last_name'),
+        'contact_number': request.POST.get('contact_number'),
+        'country_flag': request.POST.get('country_flag'),
+    }
+
+    files = {}
+    if request.POST.get('is_deleted') == 'false':
+        if request.FILES.get('profile_pic'):
+            profile_pic = request.FILES['profile_pic']
+            if profile_pic.content_type not in ['image/jpeg', 'image/png', 'image/webp']:
+                messages.error(request, "Profile picture must be JPG, JPEG, PNG, or WEBP format.")
+                return redirect('update_profile')
+
+            if profile_pic.size > 2 * 1024 * 1024:
+                messages.error(request, "Profile picture must not exceed 2MB.")
+                return redirect('update_profile')
+            
+            files['profile_pic'] = (profile_pic.name, profile_pic.file, profile_pic.content_type)
+            response = requests.put(
+                f"{os.getenv('IAM_URL')}/api/update-profile/",
+                data=payload,
+                headers=headers,
+                files=files
+            )
+        else:
+            response = requests.put(
+                f"{os.getenv('IAM_URL')}/api/update-profile/",
+                data=payload,
+                headers=headers,
+                files=files
+            )
+    else:
+        default_image_path = os.path.join(settings.BASE_DIR, 'static/assets/uploads/default-profile.png')
+
+        with open(default_image_path, 'rb') as f:
+            files['profile_pic'] = ('no-user.png', f, 'image/png')
+            response = requests.put(
+                f"{os.getenv('IAM_URL')}/api/update-profile/",
+                data=payload,
+                headers=headers,
+                files=files
+            )
+        
+    try:
+        response_data = response.json()
+
+        if response.status_code == 200 and response_data.get('status') == 'success':
+            messages.success(request, response_data.get('message', 'Profile updated successfully.'))
+            request.session['name'] = f"{payload['first_name']} {payload['last_name']}"
+        else:
+            messages.error(request, response_data.get('message', 'Something went wrong.'))
+
+    except Exception as e:
+        messages.error(request, f"Error: {str(e)}")
+
+    return redirect('update_profile')
