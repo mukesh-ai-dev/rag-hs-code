@@ -713,7 +713,19 @@ def usage(request):
 
 
 def update_profile(request):
-    return render(request, 'update-profile.html')
+    register_token = request.session.get('register_token')
+    if not register_token:
+        return redirect('login')
+    headers = {
+        'Authorization': f'token {register_token}',
+    }
+    try:
+        response = requests.get(f"{settings.IAM_URL}/api/update-profile/", headers=headers)
+        data = response.json()
+        print('data',data)
+        return render(request, 'update-profile.html', {'profile_data': data})
+    except Exception as e:
+        return render(request, 'update-profile.html', {'error_message': str(e)})
 
 def get_user_details(request):
     register_token = request.session.get('register_token')
