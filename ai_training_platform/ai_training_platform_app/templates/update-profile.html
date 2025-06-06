@@ -44,8 +44,17 @@
                                         {% csrf_token %}
 
                                         <div class="profile-container">
-                                            <img id="profileImage" src="{% static 'assets/uploads/default-profile.png' %}"
-                                                alt="Profile Picture" class="profile-picture">
+                                            <img id="profileImage" 
+                                            src="{% if profile_data.data.profile_pic %}{{ iam_url }}{{ profile_data.data.profile_pic }}{% else %}{% static 'assets/uploads/default-profile.png' %}{% endif %}"
+                                            alt="Profile Picture"
+                                            class="profile-picture">
+
+                                            <!-- Hidden field for existing profile picture (for backend reference) -->
+                                            <input type="hidden" name="existing_profile_pic" value="{{ profile_data.data.profile_pic }}">
+
+                                            <!-- Hidden flag to indicate image deletion -->
+                                            <input type="hidden" id="delete_profile_flag" name="delete_profile" value="false">
+
                                             <input type="file" class="d-none" id="profileInput" name="profile_pic"
                                                 accept=".png, .jpg, .jpeg">
                                             <button type="button" class="btn btn-primary py-2" onclick="changePicture()">Change picture</button>
@@ -59,21 +68,21 @@
                                         <div class="col-md-6">
                                             <label for="firstName" class="form-label">First Name</label>
                                             <input type="text" pattern="[A-Za-z\s]+" class="form-control" name="first_name" id="first_name"
-                                                placeholder="Ex:- John" required value="" />
+                                                placeholder="Ex:- John" required value="{{ profile_data.data.first_name }}" />
                                             <small id="nameError" class="text-danger invalid-feedback">Enter valid first name.</small>
                                         </div>
 
                                         <div class="col-md-6">
                                             <label for="lastName" class="form-label">Last Name</label>
                                             <input type="text" pattern="[A-Za-z\s]+" class="form-control" name="last_name" id="last_name"
-                                                placeholder="Ex:- Wright" required value="" />
+                                                placeholder="Ex:- Wright" required value="{{ profile_data.data.last_name }}" />
                                             <small id="nameError" class="text-danger invalid-feedback">Enter valid last name.</small>
                                         </div>
 
                                         <div class="col-12">
                                             <label for="email_id" class="form-label">Email</label>
                                             <input type="text" class="form-control dissable-field" name="email_id" id="email_id" placeholder="example@email.com" readonly
-                                                disabled value="" />
+                                                disabled value="{{ profile_data.data.email }}" />
                                             <small id="emailError" class="text-danger invalid-feedback">Enter valid email address.</small>
                                         </div>
 
@@ -84,7 +93,7 @@
                                                     <div class="dropdown" id="countryDropdown">
                                                         <div class="dropdown-toggle" id="selectedCountry">Country</div>
                                                         <div class="dropdown-menu">
-                                                            <input type="hidden" name="country_flag" value="">
+                                                            <input type="hidden" name="country_flag" value="{{ profile_data.data.country_flag }}">
                                                             <input type="text" class="search-input" placeholder="Search countries..." id="country_flag" name="country_flag"
                                                                 oninput="filterOptions(event)">
                                                             <div id="optionsContainer"></div>
@@ -94,7 +103,7 @@
 
                                                 <input type="tel" name="contact_number" id="contact_number" class="form-control contact-input"
                                                     placeholder="xxxxxxxxxx"
-                                                    value="">
+                                                    value="{{ profile_data.data.contact_number }}">
                                                 <div class="invalid-feedback invalid-feedback">Contact Number is required.</div>
                                             </div>
                                         </div>
@@ -181,6 +190,9 @@
                 event.preventDefault(); // prevent form submission
                 event.stopPropagation();
                 return false;
+            } else {
+                // Show loader only if the form is valid
+                showLoader();
             }
         })
     })
