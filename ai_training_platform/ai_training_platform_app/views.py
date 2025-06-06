@@ -803,6 +803,12 @@ def update_user_profile(request):
         if response.status_code == 200 and response_data.get('status') == 'success':
             messages.success(request, response_data.get('message', 'Profile updated successfully.'))
             request.session['name'] = f"{payload['first_name']} {payload['last_name']}"
+            profile_pic_url = response_data.get('data', {}).get('profile_pic', '')
+            if profile_pic_url:
+                request.session['profile_pic'] = os.getenv('IAM_URL') + profile_pic_url
+            else:
+                request.session['profile_pic'] = '/static/assets/uploads/default-profile.png'
+            request.session.save()
         else:
             messages.error(request, response_data.get('message', 'Something went wrong.'))
 
