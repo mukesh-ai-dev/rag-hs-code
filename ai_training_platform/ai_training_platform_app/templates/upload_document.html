@@ -155,23 +155,26 @@
     </script>
 
     <script>
-        const dropdownItems = document.querySelectorAll('.model_type');
-        let is_employee = '{{ is_employee }}';
-        let model_type = 'User';
-        if (is_employee === 'True') {
-            model_type = 'Employee';
-        }
+        // Set the model type based on the selected tab
+let model_type = localStorage.getItem('model_type') || '{{ model_type }}';
+document.querySelectorAll('.model_type').forEach(i => i.classList.remove('active'));
+if (model_type === 'Employee') {
+    document.querySelector(`[data-value="Employee"]`).classList.add('active');
+} else {
+    document.querySelector(`[data-value="User"]`).classList.add('active');
+}
 
-        dropdownItems.forEach(item  => {
-            item.addEventListener('click', function(event) {
-                event.preventDefault();
-
-                model_type = item.getAttribute('data-value');
-                dropdownItems.forEach(i => i.classList.remove('active'));
-                item.classList.add('active');
-                console.log('model_type: ', model_type);
-            })
-        })
+// Update the model type when a tab is clicked
+document.querySelectorAll('.model_type').forEach(item => {
+    item.addEventListener('click', function(event) {
+        event.preventDefault();
+        model_type = item.getAttribute('data-value');
+        localStorage.setItem('model_type', model_type);
+        document.querySelectorAll('.model_type').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        console.log('model_type: ', model_type);
+    })
+});
         const sendButton = $("#send-btn");
         const queryTextInput = document.getElementById("chat-input-text");
         sendButton.on('click', () => {
