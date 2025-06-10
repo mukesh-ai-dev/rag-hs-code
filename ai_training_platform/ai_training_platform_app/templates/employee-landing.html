@@ -373,11 +373,27 @@
                     window.location.href = "{% url 'employee_landing' %}";
                 },
                 error: function (error) {
-                    console.error('Error submitting the form:', error);
-                    loader.style.display = 'none';
-                    formContainer.style.filter = 'none';
-                    alert("An error occurred while submitting the form.");
-                }
+    console.error('Error submitting the form:', error);
+    loader.style.display = 'none';
+    formContainer.style.filter = 'none';
+
+    let message = "An unexpected error occurred. Please try again.";
+
+    if (error.status === 400) {
+        message = "Submission failed: Please check your input and uploaded files.";
+    } else if (error.status === 413) {
+        message = "Upload failed: File size exceeds the allowed limit.";
+    } else if (error.status === 415) {
+        message = "Upload failed: Unsupported file format.";
+    } else if (error.status === 500) {
+        message = "Server error: Please try again later or contact support.";
+    } else if (error.status === 0) {
+        message = "Network error: Please check your internet connection.";
+    }
+
+    alert(message);
+}
+
             });
         });
     });
