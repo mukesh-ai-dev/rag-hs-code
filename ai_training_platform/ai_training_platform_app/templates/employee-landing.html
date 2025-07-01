@@ -276,7 +276,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h1 class="modal-title fs-5" id="staticBackdropLabel">Create a new Fine-tuned</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" id="close_icon" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -305,7 +305,7 @@
                 </div>
 
                 <div class="d-flex justify-content-end py-3">
-                    <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" style="background-color: #EAEAEA;color: #333;border: 1px solid #EAEAEA;">Cancel</button>
+                    <button type="button" class="btn btn-secondary me-2" data-bs-dismiss="modal" style="background-color: #EAEAEA;color: #333;border: 1px solid #EAEAEA;" id="cancelButton">Cancel</button>
                     <button type="submit" class="btn btn-primary theme_btn" id="submit_button">Create Finetune</button>
                 </div>
                 <div class="loader" id="loader" style="display: none;"></div>
@@ -313,6 +313,42 @@
         </div>
     </div>
 </div>
+
+
+
+<!-- JavaScript to Reset Input Fields -->
+<script>
+    // Function to reset all input fields and file list
+    function resetModalInputs() {
+        // Reset text input
+        document.getElementById('titleInput').value = '';
+
+        // Reset select dropdown to default option
+        document.getElementById('modelTypeSelect').value = '';
+
+        // Reset file input
+        document.getElementById('fileInput').value = '';
+
+        // Clear file list
+        const fileList = document.getElementById('fileList');
+        fileList.innerHTML = ''; // Remove all listed files
+    }
+
+    // Reset inputs when Cancel button is clicked
+    document.getElementById('cancelButton').addEventListener('click', function() {
+        resetModalInputs();
+    });
+
+    // Reset inputs when Close button is clicked (using Bootstrap's modal hidden event)
+    document.getElementById('close_icon').addEventListener('click', function() {
+        resetModalInputs();
+    });
+</script>
+
+
+
+
+
 
 <script>
     $(document).ready(function () {
