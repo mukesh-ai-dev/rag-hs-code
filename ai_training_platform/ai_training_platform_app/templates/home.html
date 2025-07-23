@@ -194,7 +194,8 @@ function nextPrev(n) {
      const isDetected = await walletManager.detectExtension();
      if (isDetected) {
        connectButton.innerText = "Connecting...";
-       const authToken = await walletManager.connectWallet();
+       const walletResponse = await walletManager.connectWallet();
+       const authToken = walletResponse?.authToken || walletResponse;
        console.log(authToken, "authToken");
        if (authToken) {
          try {
