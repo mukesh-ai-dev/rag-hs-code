@@ -195,7 +195,7 @@ def process_all_files(directory_path):
 
 # ✅ Main Class
 class CustomsDocumentProcessor:
-    def __init__(self, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    def __init__(self, rag_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new", use_disk_storage=True):
         self.rag_id = rag_id
         self.storage_dir = os.path.join(storage_dir, rag_id)
         os.makedirs(self.storage_dir, exist_ok=True)
@@ -210,7 +210,8 @@ class CustomsDocumentProcessor:
             enable_hybrid=True,
             batch_size=20,
         )
-        self.user_memories = {}  # ⬅️ Added: Per-user chat history
+        self.user_memories = {}  # Per-user chat history
+        self.use_disk_storage = use_disk_storage
         self._load_existing_index()
 
     def _get_user_chat_engine(self, session_id):
@@ -289,7 +290,7 @@ class CustomsDocumentProcessor:
             print(f"Error uploading documents for {self.rag_id}: {e}")
             return False
 
-    def query(self, query_text: str, user_id: str,session_id:str) -> str:
+    def query(self, query_text: str, user_id=None, session_id=None) -> str:
         try:
             if check_personal_words(query_text):
                 return "Hi, I am Dubai Customs chatbot."
@@ -299,7 +300,7 @@ class CustomsDocumentProcessor:
             print(f"✅ Detected user query language: {query_language}")
 
             if self.documents_loaded:
-                chat_engine = self._get_user_chat_engine(session_id)
+                chat_engine = self._get_user_chat_engine(session_id or user_id or "default")
                 response = chat_engine.chat(cleaned_input)
                 answer = str(response.response).strip()
 
