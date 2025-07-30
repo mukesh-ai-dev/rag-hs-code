@@ -102,7 +102,23 @@ def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage
     Returns:
         dict: Response containing the query result or an error message.
     """
-    if rag_id != "RiskEngine":
+    if rag_id == "RiskEngine":
+        if not query_text or not rag_id:
+            print("Invalid data received: Missing 'query_text' or 'rag_id'")
+            return {"error": "Both 'query_text' and 'rag_id' are required"}
+        if rag_id not in rag_ids:
+            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
+        print(f"RiskEngine is making a query: {query_text}")
+        response = rag_ids[rag_id].query(query_text, rag_id)
+        if response:
+            return {
+                "rag_id": rag_id,
+                "query": query_text,
+                "response": response
+            }
+        else:
+            return {"error": "Failed to process query."}
+    else:
         if not query_text or not rag_id:
             print("Invalid data received: Missing 'query_text' or 'rag_id'")
             return {"error": "Both 'query_text' and 'rag_id' are required"}
@@ -120,23 +136,6 @@ def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage
             }
         else:
             return {"error": "Failed to process query.", "user_id": user_id, "session_id": session_id}
-    else:
-        # For RiskEngine, we assume a different processing logic
-        if not query_text or not rag_id:
-            print("Invalid data received: Missing 'query_text' or 'rag_id'")
-            return {"error": "Both 'query_text' and 'rag_id' are required"}
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
-        print(f"RiskEngine is making a query: {query_text}")
-        response = rag_ids[rag_id].query(query_text, rag_id)
-        if response:
-            return {
-                "rag_id": rag_id,
-                "query": query_text,
-                "response": response
-            }
-        else:
-            return {"error": "Failed to process query."}
 
 
 @sio.on('model-query')
@@ -152,8 +151,8 @@ def on_message(data):
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
         session_id = data.get("session_id", "")
-        history_id=data.get("id","")
-        csrf_token=data.get("csrf_token","")
+        history_id = data.get("id","")
+        csrf_token = data.get("csrf_token","")
         
         
         if rag_id != "RiskEngine":
@@ -172,7 +171,8 @@ def on_message(data):
         response['response']=formatted_text
 
         # Print the formatted output
-        #print("Response3333333333333333333:",response['response'])
+        print("Formatted Response:----->>", response['response'])
+        print(json.dumps({"user_id":user_id,"session_id":session_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token}, default=str))
 
         # Emit response back
         sio.emit('model-query', {"user_id":user_id,"session_id":session_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token})
