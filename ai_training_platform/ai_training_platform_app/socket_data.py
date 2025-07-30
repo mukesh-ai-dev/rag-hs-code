@@ -151,36 +151,35 @@ def on_message(data):
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
         session_id = data.get("session_id", "")
-        history_id = data.get("id","")
-        csrf_token = data.get("csrf_token","")
-        
-        
-        if rag_id != "RiskEngine":
-        # Ensure required fields exist
-            if not query_text or not rag_id:
-                print("Invalid data received: Missing 'query_text' or 'rag_id'")
-                return
+        history_id = data.get("id", "")
+        csrf_token = data.get("csrf_token", "")
 
-            # Call query function
-            response = query_system(query_text,user_id,session_id,rag_id)
+        # Ensure required fields exist
+        if not query_text or not rag_id:
+            print("Invalid data received: Missing 'query_text' or 'rag_id'")
+            return
+
+        # Call query function with correct logic for RiskEngine
+        if rag_id == "RiskEngine":
+            response = query_system(query_text, rag_id=rag_id)
         else:
-            # For RiskEngine, we assume a different processing logic
-            response = query_system(query_text,rag_id)
-        # print("Response:", response)
-        formatted_text = get_notice_html(response['response'])
-        response['response']=formatted_text
+            response = query_system(query_text, user_id, session_id, rag_id)
+
+        # Format response text if present
+        if response and "response" in response:
+            formatted_text = get_notice_html(response['response'])
+            response['response'] = formatted_text
 
         # Print the formatted output
-        print("Formatted Response:----->>", response['response'])
-        print(json.dumps({"user_id":user_id,"session_id":session_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token}, default=str))
+        print("Formatted Response:----->>", response.get('response', ''))
+        print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
 
         # Emit response back
-        sio.emit('model-query', {"user_id":user_id,"session_id":session_id,"model_type":rag_id, "response": response,"id":history_id,"csrf_token":csrf_token})
+        sio.emit('model-query', {"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token})
 
     except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")
     except Exception as e:
         print(f"Error processing message: {e}")
-        #print(f"Error processing message: {e}")
 
 sio.wait()
