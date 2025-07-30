@@ -49,10 +49,16 @@ def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/
     if not directory_path or not rag_id:
         return {"error": "Both 'directory_path' and 'rag_id' are required"}
 
-    if rag_id not in rag_ids:
-        rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
+    # For RiskEngine, use_disk_storage=True and ignore user_id
+    if rag_id == "RiskEngine":
+        if rag_id not in rag_ids:
+            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir, use_disk_storage=True)
+        success = rag_ids[rag_id].upload_documents(directory_path)
+    else:
+        if rag_id not in rag_ids:
+            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
+        success = rag_ids[rag_id].upload_documents(directory_path, user_id)
 
-    success = rag_ids[rag_id].upload_documents(directory_path)
     return "Rag Created" if success else {"error": "Failed to upload documents."}
 
 # Initialize SocketIO client
@@ -71,19 +77,20 @@ def on_message(data):
         # Ensure data is a dictionary by parsing if necessary
         if isinstance(data, str):  
             data = json.loads(data)
-            # print("11111111111111111111111111111111111111111111111111111",data)
 
         directory_path = data.get("directory_path", "")
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
-        #rag_id = "UserTest"
-        history_id=data.get("document_id","")
-        
-        response = upload_documents(directory_path,rag_id,user_id)
-        # print("Responseoooooooooooooooooo:", response)
+        history_id = data.get("document_id", "")
+
+        # For RiskEngine, only pass rag_id and directory_path
+        if rag_id == "RiskEngine":
+            response = upload_documents(directory_path, rag_id, None)
+        else:
+            response = upload_documents(directory_path, rag_id, user_id)
 
         # Emit response back
-        sio.emit('global_model_training', {"user_id": user_id,"model_type":rag_id, "response": response,"document_id":history_id})
+        sio.emit('global_model_training', {"user_id": user_id, "model_type": rag_id, "response": response, "document_id": history_id})
 
     except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")
