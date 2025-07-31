@@ -19,6 +19,7 @@ EXTENSTION_URL = os.getenv('EXTENSTION_URL')
 EXTENSION_ID = os.getenv('EXTENSION_ID')
 IAM_URL = os.getenv('IAM_URL')
 SOCKET_IO_SERVER = os.getenv('SOCKET_IO_SERVER')
+GRAPHQL_URL = os.getenv('GRAPHQL_URL')
 
 STATIC_URL = '/static/'
 MEDIA_URL = '/media/'
