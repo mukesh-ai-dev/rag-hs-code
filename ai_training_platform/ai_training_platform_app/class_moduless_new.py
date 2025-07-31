@@ -290,10 +290,10 @@ class CustomsDocumentProcessor:
             print(f"Error uploading documents for {self.rag_id}: {e}")
             return False
 
-    def query(self, query_text: str, user_id=None, session_id=None) -> str:
+    def query(self, query_text: str, user_id=None, session_id=None) -> dict:
         try:
             if check_personal_words(query_text):
-                return "Hi, I am Dubai Customs chatbot."
+                return {"response": "Hi, I am Dubai Customs chatbot."}
 
             cleaned_input = clean_text(query_text)
             query_language = detect(query_text)
@@ -333,12 +333,49 @@ class CustomsDocumentProcessor:
                         print(f"⚠️ Translation failed: {e}")
                         pass
 
-                return sanitize_output(llm_response)
+                if self.rag_id == "RiskEngine":
+                    risk_level = self.assess_risk(llm_response)
+                    risk_factors = self.identify_risk_factors(llm_response)
+                    suggested_actions = self.suggest_actions(risk_level, risk_factors)
 
-            return "⚠️ No documents uploaded yet."
+                    return {
+                        "declaration_details": json.loads(query_text),
+                        "risk_assessment": {
+                            "risk_level": risk_level,
+                            "risk_factors": risk_factors
+                        },
+                        "suggested_actions": suggested_actions,
+                        "response": sanitize_output(llm_response)
+                    }
+
+                return {"response": sanitize_output(llm_response)}
+
+            return {"response": "⚠️ No documents uploaded yet."}
 
         except Exception as e:
-            return f"❌ Error processing query: {e}"
+            return {"response": f"❌ Error processing query: {e}"}
+
+    def assess_risk(self, response):
+        risk_keywords = ["high risk", "suspicious", "fraudulent"]
+        if any(keyword in response.lower() for keyword in risk_keywords):
+            return "High"
+        else:
+            return "Low"
+
+    def identify_risk_factors(self, response):
+        risk_factors = []
+        if "suspicious" in response.lower():
+            risk_factors.append("Suspicious activity detected")
+        if "fraudulent" in response.lower():
+            risk_factors.append("Fraudulent activity detected")
+        return risk_factors
+
+    def suggest_actions(self, risk_level, risk_factors):
+        suggested_actions = []
+        if risk_level == "High":
+            suggested_actions.append("Verify declaration details")
+            suggested_actions.append("Investigate suspicious activity")
+        return suggested_actions
 
 ###################################3old code 2
 # import os
