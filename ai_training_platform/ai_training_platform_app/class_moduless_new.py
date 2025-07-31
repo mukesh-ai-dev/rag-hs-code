@@ -332,25 +332,30 @@ class CustomsDocumentProcessor:
 
                 if self.rag_id == "RiskEngine":
                     try:
-                        declaration_details = json.loads(query_text)
+                        if isinstance(query_text, str):
+                            declaration_details = json.loads(query_text)
+                        else:
+                            declaration_details = query_text
                         risk_level = self.assess_risk(llm_response)
                         risk_factors = self.identify_risk_factors(llm_response)
                         suggested_actions = self.suggest_actions(risk_level, risk_factors)
 
                         return {
-                            "declaration_details": declaration_details,
-                            "risk_assessment": {
-                                "risk_level": risk_level,
-                                "risk_factors": risk_factors
-                            },
-                            "suggested_actions": suggested_actions,
-                            "response": sanitize_output(llm_response)
+                            "rag_id": self.rag_id,
+                            "query": query_text,
+                            "response": {
+                                "declaration_details": declaration_details,
+                                "risk_assessment": {
+                                    "risk_level": risk_level,
+                                    "risk_factors": risk_factors
+                                },
+                                "suggested_actions": suggested_actions
+                            }
                         }
                     except json.JSONDecodeError:
                         return {"response": "Invalid JSON format in query text."}
                     except Exception as e:
                         return {"response": f"Error processing RiskEngine query: {e}"}
-
                 return {"response": sanitize_output(llm_response)}
 
             return {"response": "No documents uploaded yet."}
