@@ -168,7 +168,10 @@ def on_message(data):
 
         # Call query function with correct logic for RiskEngine
         if rag_id == "RiskEngine":
-            query_text = f"Give me all suggestions on this declaration data: {query_text}. Is it risky or not? If yes, provide details of the fields that are risky. If no, provide details of the fields that are good and non-risky. Also, provide all department details."
+            query_text = json.dumps({
+                "declaration_details": query_text,
+                "question": "Give me all suggestions on this declaration details data : Is it risky or not? If yes, provide details of the fields that are risky. If no, provide details of the fields that are good and non-risky. Also, provide all department details."
+            })
             response = query_system(query_text, rag_id=rag_id)
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
