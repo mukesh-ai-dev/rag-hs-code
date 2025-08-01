@@ -175,7 +175,10 @@ def on_message(data):
         # Format response text if present
         if response and "response" in response:
             if isinstance(response['response'], dict):
-                formatted_text = str(response['response'])
+                if 'response' in response['response']:
+                    formatted_text = get_notice_html(response['response']['response'])
+                else:
+                    formatted_text = str(response['response'])
             else:
                 formatted_text = get_notice_html(str(response['response']))
             response['response'] = formatted_text
