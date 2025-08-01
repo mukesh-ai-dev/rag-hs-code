@@ -341,9 +341,8 @@ class CustomsDocumentProcessor:
                         suggested_actions = self.suggest_actions(risk_level, risk_factors)
                         print(f"Risk Level: {risk_level}, Risk Factors: {risk_factors}, Suggested Actions: {suggested_actions}")
                         return {
-                            "rag_id": self.rag_id,
-                            "query": query_text,
-                            "response": {
+                            "RiskEngine": {
+                                "rag_response": sanitize_output(llm_response),
                                 "declaration_details": declaration_details,
                                 "risk_assessment": {
                                     "risk_level": risk_level,
