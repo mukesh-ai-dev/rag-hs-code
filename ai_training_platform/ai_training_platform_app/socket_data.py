@@ -168,12 +168,16 @@ def on_message(data):
 
         # Call query function with correct logic for RiskEngine
         if rag_id == "RiskEngine":
+            query_text = f"Give me all suggestions on this declaration data: {query_text}. Is it risky or not? If yes, provide details of the fields that are risky. If no, provide details of the fields that are good and non-risky. Also, provide all department details."
             response = query_system(query_text, rag_id=rag_id)
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
 
         # Format response text if present
-        if response and "response" in response:
+        if response and "RiskEngine" in response:
+            response["RiskEngine"]["rag_response"] = get_notice_html(str(response["RiskEngine"]["rag_response"]))
+            formatted_text = response["RiskEngine"]
+        elif response and "response" in response:
             if isinstance(response['response'], dict):
                 if 'response' in response['response']:
                     formatted_text = get_notice_html(response['response']['response'])
