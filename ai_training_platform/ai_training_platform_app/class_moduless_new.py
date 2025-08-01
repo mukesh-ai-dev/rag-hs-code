@@ -339,7 +339,7 @@ class CustomsDocumentProcessor:
                         risk_level = self.assess_risk(llm_response)
                         risk_factors = self.identify_risk_factors(llm_response)
                         suggested_actions = self.suggest_actions(risk_level, risk_factors)
-
+                        print(f"Risk Level: {risk_level}, Risk Factors: {risk_factors}, Suggested Actions: {suggested_actions}")
                         return {
                             "rag_id": self.rag_id,
                             "query": query_text,
