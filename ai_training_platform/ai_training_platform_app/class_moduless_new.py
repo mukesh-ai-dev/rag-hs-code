@@ -331,19 +331,16 @@ class CustomsDocumentProcessor:
                         pass
 
                 if self.rag_id == "RiskEngine":
-                    print("RiskEngine query detected")
                     try:
-                        print("Query text:", query_text)
-                        declaration_details = query_text  # assume query_text is already a dictionary
-                        print("Declaration details:", declaration_details)
+                        if isinstance(query_text, str):
+                            declaration_details = json.loads(query_text)
+                        else:
+                            declaration_details = query_text
                         risk_level = self.assess_risk(llm_response)
-                        print("Risk level:", risk_level)
                         risk_factors = self.identify_risk_factors(llm_response)
-                        print("Risk factors:", risk_factors)
                         suggested_actions = self.suggest_actions(risk_level, risk_factors)
-                        print("Suggested actions:", suggested_actions)
 
-                        response = {
+                        return {
                             "rag_id": self.rag_id,
                             "query": query_text,
                             "response": {
@@ -355,10 +352,9 @@ class CustomsDocumentProcessor:
                                 "suggested_actions": suggested_actions
                             }
                         }
-                        print("Response:", response)
-                        return response
+                    except json.JSONDecodeError:
+                        return {"response": "Invalid JSON format in query text."}
                     except Exception as e:
-                        print("Error processing RiskEngine query:", e)
                         return {"response": f"Error processing RiskEngine query: {e}"}
                 return {"response": sanitize_output(llm_response)}
 
