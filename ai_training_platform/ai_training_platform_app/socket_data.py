@@ -171,7 +171,7 @@ def on_message(data):
             context = """
                 You are an AI risk analysis expert trained to evaluate international trade declaration data.
                 Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
-                Instructions:
+                Instructions: on the starting of response give me summary of the declaration details.
                 Analyze the data for inconsistencies, unusual patterns, or compliance risks.
                 Compare details against regulatory norms, historical risk markers, and known fraud indicators.
                 Classify risks into categories (e.g., Valuation Risk, Tariff Misclassification, Documentation Gap, Origin-based Risk, Repeated Pattern Anomaly, etc.).
