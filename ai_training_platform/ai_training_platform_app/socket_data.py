@@ -168,9 +168,22 @@ def on_message(data):
 
         # Call query function with correct logic for RiskEngine
         if rag_id == "RiskEngine":
+            context = """
+                You are an AI risk analysis expert trained to evaluate international trade declaration data.
+                Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
+                Instructions:
+                Analyze the data for inconsistencies, unusual patterns, or compliance risks.
+                Compare details against regulatory norms, historical risk markers, and known fraud indicators.
+                Classify risks into categories (e.g., Valuation Risk, Tariff Misclassification, Documentation Gap, Origin-based Risk, Repeated Pattern Anomaly, etc.).
+                Output a table with:
+                - Risk Type
+                - Description
+                - Confidence Score (High / Medium / Low)
+                - Recommended Action (e.g., Send to Risk Team, Hold, Approve with Caution)
+                """
             query_text = json.dumps({
                 "declaration_details": query_text,
-                "question": "Give me all suggestions on this declaration details data : Is it risky or not? If yes, provide details of the fields that are risky. If no, provide details of the fields that are good and non-risky. Also, provide all department details."
+                "question": context
             })
             response = query_system(query_text, rag_id=rag_id)
         else:
