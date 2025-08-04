@@ -1,11 +1,16 @@
 import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import glob
 import shutil
-from class_moduless_new import CustomsDocumentProcessor
+# from class_moduless_new import CustomsDocumentProcessor
+from ai_training_platform_app.class_moduless_new import CustomsDocumentProcessor
+
 import socketio
 from dotenv import load_dotenv
 import json
 load_dotenv()
+
 
 from flask import Flask, request, jsonify
 def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
@@ -168,31 +173,9 @@ def on_message(data):
 
         # Call query function with correct logic for RiskEngine
         if rag_id == "RiskEngine":
-            context = """
-                You are an AI risk analysis expert trained to evaluate international trade declaration data.
-                Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
-                Instructions:
-                Begin your response with a brief summary of the Risk Engine in a paragraph and title should be "Risk Engine Summary"(approximately 80 words).
-                Analyze the declaration data for inconsistencies, unusual patterns, or compliance risks.
-                Compare the information against regulatory norms, historical risk patterns, and known fraud indicators.
-                Classify identified risks into appropriate categories, such as:
-                -Valuation Risk
-                -Tariff Misclassification
-                -Documentation Gap
-                -Origin-Based Risk
-                -Repeated Pattern Anomaly
-                -Others as applicable
-
-                Output Format:
-                -Present the results in a table with the following columns:
-                -Risk Type
-                -Description
-                -Confidence Score (High / Medium / Low)
-                -Recommended Action (e.g., Send to Risk Team, Hold, Approve with Caution)
-                """
             query_text = json.dumps({
                 "declaration_details": query_text,
-                "question": context
+                "question": "Give me all suggestions on this declaration details data : Is it risky or not? If yes, provide details of the fields that are risky. If no, provide details of the fields that are good and non-risky. Also, provide all department details."
             })
             response = query_system(query_text, rag_id=rag_id)
         else:

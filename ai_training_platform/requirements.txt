@@ -17,7 +17,7 @@ flask
 markdown2
 rich
 pytesseract
-cv2
+#cv2
 opencv-python
 langdetect
 fitz
