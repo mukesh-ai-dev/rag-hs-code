@@ -1,8 +1,8 @@
 import graphene
-from .utils import process_data
+
 
 class MutationType(graphene.ObjectType):
-    post_data = graphene.String(
+    postData = graphene.String(
         query_text=graphene.String(required=True),
         rag_id=graphene.String(required=True),
         user_id=graphene.String(),
@@ -11,7 +11,7 @@ class MutationType(graphene.ObjectType):
         csrf_token=graphene.String()
     )
 
-    def resolve_post_data(self, info, query_text, rag_id, user_id=None, session_id=None, history_id=None, csrf_token=None):
+    def resolve_postData(self, info, query_text, rag_id, user_id=None, session_id=None, history_id=None, csrf_token=None):
         data = {
             "query_text": query_text,
             "model_type": rag_id,
@@ -20,7 +20,11 @@ class MutationType(graphene.ObjectType):
             "id": history_id,
             "csrf_token": csrf_token
         }
-        process_data(data)
+        from .socket_data import on_message_query
+        on_message_query(data)
         return "Data processed successfully"
 
-schema = graphene.Schema(query=MutationType)
+class QueryType(graphene.ObjectType):
+    pass
+
+schema = graphene.Schema(query=QueryType, mutation=MutationType)
