@@ -227,16 +227,18 @@ def on_message(data):
 sio.wait()
 
 def on_message_query(data):
-    print("Raw received data:", data)  # Debugging step to see what data looks like
+    print("Raw received data graphql:", data)  # Debugging step to see what data looks like
 
     try:
-        # Ensure data is a dictionary by parsing if necessary
+        # Ensure data is a dictionary
         if isinstance(data, str):  
             data = json.loads(data)
 
+        # Extract relevant fields
         query_text = data.get("query_text", "")
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
+        print('rag_id:', rag_id)
         session_id = data.get("session_id", "")
         history_id = data.get("id", "")
         csrf_token = data.get("csrf_token", "")
@@ -244,10 +246,11 @@ def on_message_query(data):
         # Ensure required fields exist
         if not query_text or not rag_id:
             print("Invalid data received: Missing 'query_text' or 'rag_id'")
-            return
+            return json.dumps({"error": "Missing required fields"})
 
-        # Call query function with correct logic for RiskEngine
+        # Process the query
         if rag_id == "RiskEngine":
+            # Your RiskEngine logic here
             context = """
                 You are an AI risk analysis expert trained to evaluate international trade declaration data.
                 Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
@@ -294,14 +297,17 @@ def on_message_query(data):
 
         # Print the formatted output
         print("Formatted Response:----->>", response.get('response', ''))
-        print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
-
-        # Emit response back
-        # sio.emit('model-query', {"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token})
+        response_data = {
+            "user_id": user_id,
+            "session_id": session_id,
+            "model_type": rag_id,
+            "response": response,
+            "id": history_id,
+            "csrf_token": csrf_token
+        }
+        return json.dumps(response_data, default=str)
 
     except json.JSONDecodeError as e:
-        print(f"JSON decode error: {e}")
+        return json.dumps({"error": f"JSON decode error: {str(e)}"})
     except Exception as e:
-        print(f"Error processing message: {e}")
-
-
+        return json.dumps({"error": f"Error processing message: {str(e)}"})
