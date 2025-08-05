@@ -14,15 +14,13 @@ class QueryResponseType(graphene.ObjectType):
     model_type = graphene.String()
     response = graphene.String()
     id = graphene.String()
-    csrf_token = graphene.String()
 
-    def __init__(self, user_id, session_id, model_type, response, id, csrf_token):
+    def __init__(self, user_id, session_id, model_type, response, id):
         self.user_id = user_id
         self.session_id = session_id
         self.model_type = model_type
         self.response = str(response)
         self.id = id
-        self.csrf_token = csrf_token
 
 class MutationType(graphene.ObjectType):
     postData = graphene.Field(QueryResponseType,
@@ -31,18 +29,16 @@ class MutationType(graphene.ObjectType):
         user_id=graphene.String(),
         session_id=graphene.String(),
         history_id=graphene.String(),
-        csrf_token=graphene.String()
     )
 
-    def resolve_postData(self, info, query_text, rag_id, user_id=None, session_id=None, history_id=None, csrf_token=None):
+    def resolve_postData(self, info, query_text, rag_id, user_id=None, session_id=None, history_id=None):
         # Call on_message_query function
         data = {
             "query_text": query_text,
             "model_type": rag_id,
             "user_id": user_id,
             "session_id": session_id,
-            "id": history_id,
-            "csrf_token": csrf_token
+            "id": history_id
         }
         print("Processing data by graphql:", data)
         from .socket_data import on_message_query
@@ -59,7 +55,6 @@ class MutationType(graphene.ObjectType):
             model_type=response.get("model_type", ""),
             response=response.get("response", ""),
             id=response.get("id", ""),
-            csrf_token=response.get("csrf_token", "")
         )
 
 schema = graphene.Schema(query=QueryType, mutation=MutationType)
