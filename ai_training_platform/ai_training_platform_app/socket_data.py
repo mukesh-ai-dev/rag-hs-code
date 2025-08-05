@@ -1,11 +1,16 @@
 import os
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import glob
 import shutil
-from class_moduless_new import CustomsDocumentProcessor
+# from class_moduless_new import CustomsDocumentProcessor
+from ai_training_platform_app.class_moduless_new import CustomsDocumentProcessor
+
 import socketio
 from dotenv import load_dotenv
 import json
 load_dotenv()
+
 
 from flask import Flask, request, jsonify
 def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
