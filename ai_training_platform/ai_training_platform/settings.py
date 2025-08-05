@@ -46,7 +46,6 @@ INSTALLED_APPS = [
     'ai_training_platform_app',
     'rest_framework',
     'corsheaders',
-    'graphene_django',
 ]
 
 MIDDLEWARE = [
@@ -58,13 +57,6 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
-
-GRAPHENE = {
-    "SCHEMA": "ai_training_platform_app.schema.schema",  # Path to your schema.py
-    "MIDDLEWARE": [
-        "graphene_django.debug.DjangoDebugMiddleware",
-    ],
-}
 
 ROOT_URLCONF = 'ai_training_platform.urls'
 ASGI_APPLICATION = 'ai_training_platform.asgi.application'
