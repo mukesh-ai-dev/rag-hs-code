@@ -25,6 +25,9 @@ class MutationType(graphene.ObjectType):
         return "Data processed successfully"
 
 class QueryType(graphene.ObjectType):
-    pass
+    dummy = graphene.String()
+
+    def resolve_dummy(self, info):
+        return "Dummy field for GraphQL schema requirement"
 
 schema = graphene.Schema(query=QueryType, mutation=MutationType)
