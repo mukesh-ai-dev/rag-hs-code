@@ -241,7 +241,6 @@ def on_message_query(data):
         print('rag_id:', rag_id)
         session_id = data.get("session_id", "")
         history_id = data.get("id", "")
-        csrf_token = data.get("csrf_token", "")
 
         # Ensure required fields exist
         if not query_text or not rag_id:
@@ -303,7 +302,6 @@ def on_message_query(data):
             "model_type": rag_id,
             "response": response,
             "id": history_id,
-            "csrf_token": csrf_token
         }
         return json.dumps(response_data, default=str)
 
