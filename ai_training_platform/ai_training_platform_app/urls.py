@@ -2,6 +2,9 @@ from django.urls import path
 from . import views
 from django.conf import settings
 from django.conf.urls.static import static
+from graphene_django.views import GraphQLView
+from django.views.decorators.csrf import csrf_exempt
+from ai_training_platform_app.schema import schema
 
 urlpatterns = [
     path('', views.upload_documents, name='upload_documents'),
@@ -28,5 +31,6 @@ urlpatterns = [
     path('update-profile/', views.update_profile, name='update_profile'),
     path('api/get-user-details/', views.get_user_details, name='get_user_details'),
     path('user/profile/update/', views.update_user_profile, name='update_user_profile'),
+    path("graphql/", csrf_exempt(GraphQLView.as_view(graphiql=True, schema=schema))),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

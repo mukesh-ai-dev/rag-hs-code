@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     'ai_training_platform_app',
     'rest_framework',
     'corsheaders',
+    'graphene_django',
 ]
 
 MIDDLEWARE = [
