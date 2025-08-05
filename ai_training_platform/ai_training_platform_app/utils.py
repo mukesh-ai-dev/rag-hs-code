@@ -3,6 +3,7 @@ import hashlib
 import pytz
 from datetime import timedelta
 from django.utils import timezone
+from .socket_data import on_message_query
 
 def csrf_to_uuid(csrf_token):
     hashed_token = hashlib.sha256(csrf_token.encode('utf-8')).hexdigest()
@@ -33,3 +34,7 @@ def time_since(chats):
             last_week_messages.append(session_chat)
         
     return recent_messages, yesterday_messages, last_week_messages
+
+def process_data(data):
+    print("Processing data:", data)  # Debugging step to see what data looks like
+    on_message_query(data)

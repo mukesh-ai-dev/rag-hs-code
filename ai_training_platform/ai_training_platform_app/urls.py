@@ -30,6 +30,6 @@ urlpatterns = [
     path('update-profile/', views.update_profile, name='update_profile'),
     path('api/get-user-details/', views.get_user_details, name='get_user_details'),
     path('user/profile/update/', views.update_user_profile, name='update_user_profile'),
-    path('graphql/', GraphQLView.as_view('graphql', schema=schema, graphiql=True)),
+    path('graphql/', GraphQLView.as_view(schema=schema, graphiql=False, batch=True)),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
