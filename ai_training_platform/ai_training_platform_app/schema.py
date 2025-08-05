@@ -3,15 +3,17 @@ import json
 from graphene_django import DjangoObjectType
 from .socket_data import query_system, upload_documents, get_notice_html
 
-class QueryType(graphene.ObjectType):
-    model_query = graphene.String(
-        query_text=graphene.String(required=True),
-        user_id=graphene.String(),
-        session_id=graphene.String(),
-        rag_id=graphene.String(required=True)
-    )
+class MutationType(graphene.ObjectType):
+    post_data = graphene.Field(graphene.String, 
+                               query_text=graphene.String(required=True), 
+                               user_id=graphene.String(), 
+                               session_id=graphene.String(), 
+                               rag_id=graphene.String(required=True))
 
-    def resolve_model_query(self, info, query_text, rag_id, user_id=None, session_id=None):
+    def resolve_post_data(self, info, query_text, rag_id, user_id=None, session_id=None):
+        # Your existing code here...
+
+        # Call the other functionality after the data is posted
         if rag_id == "RiskEngine":
             context = """
                 You are an AI risk analysis expert trained to evaluate international trade declaration data.
@@ -43,6 +45,7 @@ class QueryType(graphene.ObjectType):
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
 
+        # Format response text if present
         if response and "RiskEngine" in response:
             response["RiskEngine"]["rag_response"] = get_notice_html(str(response["RiskEngine"]["rag_response"]))
             formatted_text = response["RiskEngine"]
@@ -57,22 +60,3 @@ class QueryType(graphene.ObjectType):
             response['response'] = formatted_text
 
         return json.dumps(response)
-
-
-class MutationType(graphene.ObjectType):
-    global_model_training = graphene.String(
-        directory_path=graphene.String(required=True),
-        user_id=graphene.String(),
-        rag_id=graphene.String(required=True)
-    )
-
-    def resolve_global_model_training(self, info, directory_path, rag_id, user_id=None):
-        if rag_id == "RiskEngine":
-            response = upload_documents(directory_path, rag_id, None)
-        else:
-            response = upload_documents(directory_path, rag_id, user_id)
-
-        return json.dumps(response)
-
-
-schema = graphene.Schema(query=QueryType, mutation=MutationType)
