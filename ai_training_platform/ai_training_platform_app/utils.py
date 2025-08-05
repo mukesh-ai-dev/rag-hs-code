@@ -35,6 +35,7 @@ def time_since(chats):
         
     return recent_messages, yesterday_messages, last_week_messages
 
+
 def process_data(data):
-    print("Processing data:", data)  # Debugging step to see what data looks like
-    on_message_query(data)
+    print("Processing data:", data)
+    on_message_query(data) 

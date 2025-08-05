@@ -22,3 +22,5 @@ class MutationType(graphene.ObjectType):
         }
         process_data(data)
         return "Data processed successfully"
+
+schema = graphene.Schema(query=MutationType)
