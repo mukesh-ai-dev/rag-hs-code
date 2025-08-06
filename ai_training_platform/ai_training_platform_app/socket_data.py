@@ -1,7 +1,7 @@
 import os
 import glob
 import shutil
-from ai_training_platform_app.class_moduless_new import CustomsDocumentProcessor
+from class_moduless_new import CustomsDocumentProcessor
 import socketio
 from dotenv import load_dotenv
 import json
