@@ -300,7 +300,7 @@ def on_message_query(data):
             "user_id": user_id,
             "session_id": session_id,
             "model_type": rag_id,
-            "response": response,
+            "response": str(response),  # Convert response to string
             "id": history_id,
         }
         return json.dumps(response_data, default=str)
