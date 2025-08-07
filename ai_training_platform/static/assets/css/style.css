@@ -282,16 +282,17 @@ body {
 } */
 .typing-textarea textarea {
     resize: none;
-    height: 55px;
+    height: 35px;
     width: 100%;
     border: none;
-    padding: 5px 45px 15px 20px;
+    padding: 5px 45px 5px 20px;
     margin-top: 15px;
+    margin-bottom: 15px;
     margin-right: 5px;
     color: #343541;
     font-size: 1rem;
     border-radius: 25px;
-    max-height: 250px;
+    max-height: 200px;
     overflow-y: auto;
     /* background: var(--incoming-chat-bg); */
     /* outline: 1px solid var(--incoming-chat-border); */
