@@ -282,6 +282,8 @@
                 <div class="mb-3">
                     <label for="titleInput" class="form-label">Title</label>
                     <input type="text" class="form-control" id="titleInput" name="title" required>
+                    <small id="nameError" class="text-danger" style="display: none;">Please enter title name</small>
+
                 </div>
                 <div class="mb-3">
                     <label for="modelTypeSelect" class="form-label">Select Model</label>
@@ -299,6 +301,7 @@
                         <option value="Unusual_price_per_kg_anomalies">Unusual Price Per Kg Anomalies</option>
                         <option value="Denied_party_screening">Denied Party Screening</option>
                     </select>
+                    <small id="modelTypeSelecterror" class="text-danger" style="display: none;">Select at least one Model.</small>
                 </div>
                 <div class="mb-3 d-flex flex-column">
                     <label class="form-label">Upload</label>
@@ -311,6 +314,7 @@
                         </div>
                         <ul id="fileList" class=""></ul>
                     </div>
+                    <small id="fileInputerror" class="text-danger" style="display: none;">Upload at least one file</small>
                 </div>
 
                 <div class="d-flex justify-content-end py-3">
@@ -367,6 +371,12 @@
         const formContainer = document.querySelector('.modal-content');
         const modal = new bootstrap.Modal(document.getElementById('staticBackdrop'));
 
+        const titleInput = document.getElementById('titleInput');
+        const modelTypeSelect = document.getElementById('modelTypeSelect');
+        const nameError = document.getElementById('nameError');
+        const modelTypeSelecterror = document.getElementById('modelTypeSelecterror');
+        const fileInputerror = document.getElementById('fileInputerror');
+
         function getCookie(name) {
             let cookieValue = null;
             if (document.cookie && document.cookie !== '') {
@@ -382,16 +392,68 @@
             return cookieValue;
         }
 
+        // Remove errors dynamically as user types/selects/files
+        titleInput.addEventListener('keyup', function () {
+            if (titleInput.value.trim().length > 0) {
+                nameError.style.display = 'none';
+            }
+        });
+
+        modelTypeSelect.addEventListener('change', function () {
+            if (modelTypeSelect.value.trim().length > 0) {
+                modelTypeSelecterror.style.display = 'none';
+            }
+        });
+
+        fileInput.addEventListener('change', function () {
+            if (fileInput.files.length > 0) {
+                fileInputerror.style.display = 'none';
+            }
+        });
+
         submit_button.addEventListener('click', function () {
+            // const formData = new FormData();
+            // const title = document.getElementById('titleInput').value;
+            // const modelType = document.getElementById('modelTypeSelect').value;
+            // const files = fileInput.files;
+
             const formData = new FormData();
-            const title = document.getElementById('titleInput').value;
-            const modelType = document.getElementById('modelTypeSelect').value;
+            const title = titleInput.value.trim();
+            const modelType = modelTypeSelect.value.trim();
             const files = fileInput.files;
 
-            if (!title || !modelType || files.length === 0) {
-                alert("Please fill out all required fields and choose at least one file.");
+            let isValid = true;
+
+            // Validation
+            if (title === '') {
+                nameError.style.display = 'block';
+                isValid = false;
+            } else {
+                nameError.style.display = 'none';
+            }
+
+            if (modelType === '') {
+                modelTypeSelecterror.style.display = 'block';
+                isValid = false;
+            } else {
+                modelTypeSelecterror.style.display = 'none';
+            }
+
+            if (files.length === 0) {
+                fileInputerror.style.display = 'block';
+                isValid = false;
+            } else {
+                fileInputerror.style.display = 'none';
+            }
+
+            if (!isValid) {
                 return;
             }
+
+            // if (!title || !modelType || files.length === 0) {
+            //     alert("Please fill out all required fields and choose at least one file.");
+            //     return;
+            // }
 
             formData.append('title', title);
             formData.append('model_type', modelType);
