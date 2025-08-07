@@ -114,12 +114,12 @@
                     <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
                 </span>
             </div>
-            <div class="file d-flex align-items-center">
+            <!-- <div class="file d-flex align-items-center">
                 <label id="upload-btn" for="input-file" class="px-3">
-                    <!-- <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt=""> -->
+                    <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
                 </label>
-                <!-- <input id="input-file" type="file" disabled> -->
-            </div>
+                <input id="input-file" type="file" disabled>
+            </div> -->
         </div>
     </div>
     <button id="scrollToBottomBtn" class="scrollToBottomBtn shadow-sm" style="display: none;">
@@ -128,23 +128,44 @@
     </footer>
       
 
-    <script>
-        $(function() {
-            $("#upload-btn").click(function() {
-                $("#input-file").trigger("click"); // Ensure it triggers only the intended file input
-            });
+ <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        
+        $("#upload-btn").click(function () {
+            $("#input-file").trigger("click");
         });
 
-   
         const chatInput = document.querySelector("#chat-input-text");
+
         const initialInputHeight = chatInput.scrollHeight;
-    
-        chatInput.addEventListener("input", () => {   
-            // Adjust the height of the input field dynamically based on its content
-            chatInput.style.height = `${initialInputHeight}px`;
+
+        chatInput.addEventListener("input", () => {
+            chatInput.style.height = `${initialInputHeight}px`; 
             chatInput.style.height = `${chatInput.scrollHeight}px`;
         });
-    </script>
+
+        function resetInputHeightTo100px() {
+            chatInput.style.height = "100px";
+        }
+
+        chatInput.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault(); 
+                chatInput.value = ""; 
+                resetInputHeightTo100px();
+            }
+        });
+
+        const sendBtn = document.querySelector("#send-btn");
+        if (sendBtn) {
+            sendBtn.addEventListener("click", function () {
+                chatInput.value = ""; 
+                resetInputHeightTo100px();
+            });
+        }
+    });
+</script>
+
 
     <script>
         userMessage = document.getElementsByClassName('chat-outgoing')
