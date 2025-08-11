@@ -61,41 +61,41 @@ def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/
 
     return "Rag Created" if success else {"error": "Failed to upload documents."}
 
-# Initialize SocketIO client
-sio = socketio.Client()
-# Connect to the external Socket.IO server
-socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
-try:
-    sio.connect(socket_io_server_url)
-except Exception as e:
-    pass
-@sio.on('global_model_training')
-def on_message(data):
-    print("Raw received data:", data)  # Debugging step to see what data looks like
+# # Initialize SocketIO client
+# sio = socketio.Client()
+# # Connect to the external Socket.IO server
+# socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
+# try:
+#     sio.connect(socket_io_server_url)
+# except Exception as e:
+#     pass
+# @sio.on('global_model_training')
+# def on_message(data):
+#     print("Raw received data:", data)  # Debugging step to see what data looks like
 
-    try:
-        # Ensure data is a dictionary by parsing if necessary
-        if isinstance(data, str):  
-            data = json.loads(data)
+#     try:
+#         # Ensure data is a dictionary by parsing if necessary
+#         if isinstance(data, str):  
+#             data = json.loads(data)
 
-        directory_path = data.get("directory_path", "")
-        user_id = data.get("user_id", "")
-        rag_id = data.get("model_type", "")
-        history_id = data.get("document_id", "")
+#         directory_path = data.get("directory_path", "")
+#         user_id = data.get("user_id", "")
+#         rag_id = data.get("model_type", "")
+#         history_id = data.get("document_id", "")
 
-        # For RiskEngine, only pass rag_id and directory_path
-        if rag_id == "RiskEngine":
-            response = upload_documents(directory_path, rag_id, None)
-        else:
-            response = upload_documents(directory_path, rag_id, user_id)
+#         # For RiskEngine, only pass rag_id and directory_path
+#         if rag_id == "RiskEngine":
+#             response = upload_documents(directory_path, rag_id, None)
+#         else:
+#             response = upload_documents(directory_path, rag_id, user_id)
 
-        # Emit response back
-        sio.emit('global_model_training', {"user_id": user_id, "model_type": rag_id, "response": response, "document_id": history_id})
+#         # Emit response back
+#         sio.emit('global_model_training', {"user_id": user_id, "model_type": rag_id, "response": response, "document_id": history_id})
 
-    except json.JSONDecodeError as e:
-        print(f"JSON decode error: {e}")
-    except Exception as e:
-        print(f"Error processing message: {e}")
+#     except json.JSONDecodeError as e:
+#         print(f"JSON decode error: {e}")
+#     except Exception as e:
+#         print(f"Error processing message: {e}")
 
 
 def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
