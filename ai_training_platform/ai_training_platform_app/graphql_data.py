@@ -1,7 +1,7 @@
 import os
 import glob
 import shutil
-from ai_training_platform_app.class_moduless_new import CustomsDocumentProcessor
+from class_moduless_new import CustomsDocumentProcessor
 import socketio
 from dotenv import load_dotenv
 import json
@@ -61,41 +61,6 @@ def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/
 
     return "Rag Created" if success else {"error": "Failed to upload documents."}
 
-# # Initialize SocketIO client
-# sio = socketio.Client()
-# # Connect to the external Socket.IO server
-# socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
-# try:
-#     sio.connect(socket_io_server_url)
-# except Exception as e:
-#     pass
-# @sio.on('global_model_training')
-# def on_message(data):
-#     print("Raw received data:", data)  # Debugging step to see what data looks like
-
-#     try:
-#         # Ensure data is a dictionary by parsing if necessary
-#         if isinstance(data, str):  
-#             data = json.loads(data)
-
-#         directory_path = data.get("directory_path", "")
-#         user_id = data.get("user_id", "")
-#         rag_id = data.get("model_type", "")
-#         history_id = data.get("document_id", "")
-
-#         # For RiskEngine, only pass rag_id and directory_path
-#         if rag_id == "RiskEngine":
-#             response = upload_documents(directory_path, rag_id, None)
-#         else:
-#             response = upload_documents(directory_path, rag_id, user_id)
-
-#         # Emit response back
-#         sio.emit('global_model_training', {"user_id": user_id, "model_type": rag_id, "response": response, "document_id": history_id})
-
-#     except json.JSONDecodeError as e:
-#         print(f"JSON decode error: {e}")
-#     except Exception as e:
-#         print(f"Error processing message: {e}")
 
 
 def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
@@ -145,86 +110,6 @@ def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage
             return {"error": "Failed to process query.", "user_id": user_id, "session_id": session_id}
 
 
-# @sio.on('model-query')
-# def on_message(data):
-#     print("Raw received data:", data)  # Debugging step to see what data looks like
-
-#     try:
-#         # Ensure data is a dictionary by parsing if necessary
-#         if isinstance(data, str):  
-#             data = json.loads(data)
-
-#         query_text = data.get("query_text", "")
-#         user_id = data.get("user_id", "")
-#         rag_id = data.get("model_type", "")
-#         session_id = data.get("session_id", "")
-#         history_id = data.get("id", "")
-#         csrf_token = data.get("csrf_token", "")
-
-#         # Ensure required fields exist
-#         if not query_text or not rag_id:
-#             print("Invalid data received: Missing 'query_text' or 'rag_id'")
-#             return
-
-#         # Call query function with correct logic for RiskEngine
-#         if rag_id == "RiskEngine":
-#             context = """
-#                 You are an AI risk analysis expert trained to evaluate international trade declaration data.
-#                 Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
-#                 Instructions:
-#                 Begin your response with a brief summary of the Risk Engine in a paragraph and title should be "Risk Engine Summary"(approximately 80 words).
-#                 Analyze the declaration data for inconsistencies, unusual patterns, or compliance risks.
-#                 Compare the information against regulatory norms, historical risk patterns, and known fraud indicators.
-#                 Classify identified risks into appropriate categories, such as:
-#                 -Valuation Risk
-#                 -Tariff Misclassification
-#                 -Documentation Gap
-#                 -Origin-Based Risk
-#                 -Repeated Pattern Anomaly
-#                 -Others as applicable
-
-#                 Output Format:
-#                 -Present the results in a table with the following columns:
-#                 -Risk Type
-#                 -Description
-#                 -Confidence Score (High / Medium / Low)
-#                 -Recommended Action (e.g., Send to Risk Team, Hold, Approve with Caution)
-#                 """
-#             query_text = json.dumps({
-#                 "declaration_details": query_text,
-#                 "question": context
-#             })
-#             response = query_system(query_text, rag_id=rag_id)
-#         else:
-#             response = query_system(query_text, user_id, session_id, rag_id)
-
-#         # Format response text if present
-#         if response and "RiskEngine" in response:
-#             response["RiskEngine"]["rag_response"] = get_notice_html(str(response["RiskEngine"]["rag_response"]))
-#             formatted_text = response["RiskEngine"]
-#         elif response and "response" in response:
-#             if isinstance(response['response'], dict):
-#                 if 'response' in response['response']:
-#                     formatted_text = get_notice_html(response['response']['response'])
-#                 else:
-#                     formatted_text = str(response['response'])
-#             else:
-#                 formatted_text = get_notice_html(str(response['response']))
-#             response['response'] = formatted_text
-
-#         # Print the formatted output
-#         print("Formatted Response:----->>", response.get('response', ''))
-#         print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
-
-#         # Emit response back
-#         sio.emit('model-query', {"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token})
-
-#     except json.JSONDecodeError as e:
-#         print(f"JSON decode error: {e}")
-#     except Exception as e:
-#         print(f"Error processing message: {e}")
-
-# sio.wait()
 
 def on_message_query(data):
     print("Raw received data graphql:", data)  # Debugging step to see what data looks like
