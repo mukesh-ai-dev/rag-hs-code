@@ -41,7 +41,7 @@ class MutationType(graphene.ObjectType):
             "id": history_id
         }
         print("Processing data by graphql:", data)
-        from .graphql_data import on_message_query
+        from ai_training_platform_app.graphql_data import on_message_query
         response = on_message_query(data)
         print("Response from on_message_query:", response)  # Debugging step to see the response
         try:
