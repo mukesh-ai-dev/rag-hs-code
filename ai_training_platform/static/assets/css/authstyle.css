@@ -361,16 +361,17 @@ body {
 } */
 .typing-textarea textarea {
     resize: none;
-    height: 55px;
+    height: 35px;
     width: 100%;
     border: none;
-    padding: 5px 45px 15px 20px;
+    padding: 5px 45px 5px 20px;
     margin-top: 15px;
+    margin-bottom: 15px;
     margin-right: 5px;
     color: rgb(33, 37, 41);
     font-size: 1rem;
     border-radius: 25px;
-    max-height: 250px;
+    max-height: 200px;
     overflow-y: auto;
     /* background: var(--incoming-chat-bg); */
     /* outline: 1px solid var(--incoming-chat-border); */
@@ -412,7 +413,7 @@ body {
     padding: 20px;
     border-radius: 50%;
     right: 15px;
-    bottom: -45px;
+    bottom: 13px;
     color: #000;
 }
 /* .typing-controls {
@@ -541,10 +542,10 @@ textarea::-webkit-scrollbar-thumb {
     .search_stickfooter .typing-container{
       position: fixed !important;
       width: 100%;
-      bottom: 0px;
+      bottom: 20px;
     }
     .loader-container{
-      bottom: 6%;
+      bottom: 10%;
     }
    
   }
@@ -973,6 +974,11 @@ color: #312F2F;
   cursor: pointer;
   display: block;
 }
+ @media (max-width: 576px) {
+  .scrollToBottomBtn{
+    top: -118px;
+  }
+ }
 /* show more less */
 
 .dropdown-theme{
