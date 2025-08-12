@@ -5,9 +5,11 @@ from ai_training_platform_app.class_moduless_new import CustomsDocumentProcessor
 import socketio
 from dotenv import load_dotenv
 import json
+import traceback
 load_dotenv()
 
 from flask import Flask, request, jsonify
+
 def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
     rags = {}
     rag_dirs = glob.glob(f"{storage_dir}/*")
@@ -16,125 +18,89 @@ def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/da
         rags[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
     return rags
 
-
-
 import re
 def replace_bullets(text):
-    # Replace * with • and ensure they are on separate lines
     formatted_text = re.sub(r'\s*\*\s*', '\n• ', text)
-    
-    # Clean extra spaces and ensure proper formatting
     formatted_text = re.sub(r'\n{2,}', '\n\n', formatted_text).strip()
-
     return formatted_text
-
 
 import markdown2
 
 def get_notice_html(text: str) -> str:
-    """
-    Converts markdown-styled text to HTML for frontend display.
-
-    Args:
-        text (str): Markdown formatted text with ** for bold.
-
-    Returns:
-        str: HTML formatted string with <strong> tags.
-    """
     return markdown2.markdown(text)
 
 rag_ids = load_existing_rags()
-from flask import Flask, request, jsonify
+
 def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
-    if not directory_path or not rag_id:
-        return {"error": "Both 'directory_path' and 'rag_id' are required"}
+    try:
+        if not directory_path or not rag_id:
+            return {"error": "Both 'directory_path' and 'rag_id' are required"}
 
-    # For RiskEngine, use_disk_storage=True and ignore user_id
-    if rag_id == "RiskEngine":
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir, use_disk_storage=True)
-        success = rag_ids[rag_id].upload_documents(directory_path)
-    else:
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
-        success = rag_ids[rag_id].upload_documents(directory_path, user_id)
+        if rag_id == "RiskEngine":
+            if rag_id not in rag_ids:
+                rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir, use_disk_storage=True)
+            success = rag_ids[rag_id].upload_documents(directory_path)
+        else:
+            if rag_id not in rag_ids:
+                rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
+            success = rag_ids[rag_id].upload_documents(directory_path, user_id)
 
-    return "Rag Created" if success else {"error": "Failed to upload documents."}
-
-
+        return "Rag Created" if success else {"error": "Failed to upload documents."}
+    except Exception as e:
+        traceback.print_exc()
+        return {"error": f"Error: {str(e)}"}
 
 def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
-    """
-    Function to query the system.
-    Parameters:
-        query_text (str): The query string.
-        user_id (str): The user ID.
-        session_id (str): The session ID.
-        rag_id (str): The model type or RAG ID.
-    Returns:
-        dict: Response containing the query result or an error message.
-    """
-    if rag_id == "RiskEngine":
-        if not query_text or not rag_id:
-            print("Invalid data received: Missing 'query_text' or 'rag_id'")
-            return {"error": "Both 'query_text' and 'rag_id' are required"}
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
-        print(f"RiskEngine is making a query: {query_text}")
-        response = rag_ids[rag_id].query(query_text, rag_id)
-        if response:
-            return {
-                "rag_id": rag_id,
-                "query": query_text,
-                "response": response
-            }
+    try:
+        if rag_id == "RiskEngine":
+            if not query_text or not rag_id:
+                return {"error": "Both 'query_text' and 'rag_id' are required"}
+            if rag_id not in rag_ids:
+                rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
+            response = rag_ids[rag_id].query(query_text, rag_id)
+            if response:
+                return {
+                    "rag_id": rag_id,
+                    "query": query_text,
+                    "response": response
+                }
+            else:
+                return {"error": "Failed to process query."}
         else:
-            return {"error": "Failed to process query."}
-    else:
-        if not query_text or not rag_id:
-            print("Invalid data received: Missing 'query_text' or 'rag_id'")
-            return {"error": "Both 'query_text' and 'rag_id' are required"}
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
-        print(f"User ID: {user_id} is making a query: {query_text}")
-        response = rag_ids[rag_id].query(query_text, user_id, session_id)
-        if response:
-            return {
-                "rag_id": rag_id,
-                "user_id": user_id,
-                "session_id": session_id,
-                "query": query_text,
-                "response": response
-            }
-        else:
-            return {"error": "Failed to process query.", "user_id": user_id, "session_id": session_id}
-
-
+            if not query_text or not rag_id:
+                return {"error": "Both 'query_text' and 'rag_id' are required"}
+            if rag_id not in rag_ids:
+                rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
+            response = rag_ids[rag_id].query(query_text, user_id, session_id)
+            if response:
+                return {
+                    "rag_id": rag_id,
+                    "user_id": user_id,
+                    "session_id": session_id,
+                    "query": query_text,
+                    "response": response
+                }
+            else:
+                return {"error": "Failed to process query.", "user_id": user_id, "session_id": session_id}
+    except Exception as e:
+        traceback.print_exc()
+        return {"error": f"Error: {str(e)}"}
 
 def on_message_query(data):
-    print("Raw received data graphql:", data)  # Debugging step to see what data looks like
-
     try:
-        # Ensure data is a dictionary
         if isinstance(data, str):  
             data = json.loads(data)
 
-        # Extract relevant fields
         query_text = data.get("query_text", "")
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
-        print('rag_id:', rag_id)
         session_id = data.get("session_id", "")
         history_id = data.get("id", "")
 
-        # Ensure required fields exist
         if not query_text or not rag_id:
-            print("Invalid data received: Missing 'query_text' or 'rag_id'")
             return json.dumps({"error": "Missing required fields"})
 
-        # Process the query
         if rag_id == "RiskEngine":
-            # Your RiskEngine logic here
             context = """
                 You are an AI risk analysis expert trained to evaluate international trade declaration data.
                 Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
@@ -165,7 +131,6 @@ def on_message_query(data):
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
 
-        # Format response text if present
         if response and "RiskEngine" in response:
             response["RiskEngine"]["rag_response"] = get_notice_html(str(response["RiskEngine"]["rag_response"]))
             formatted_text = response["RiskEngine"]
@@ -179,18 +144,18 @@ def on_message_query(data):
                 formatted_text = get_notice_html(str(response['response']))
             response['response'] = formatted_text
 
-        # Print the formatted output
-        print("Formatted Response:----->>", response.get('response', ''))
         response_data = {
             "user_id": user_id,
             "session_id": session_id,
             "model_type": rag_id,
-            "response": str(response),  # Convert response to string
+            "response": str(response),  
             "id": history_id,
         }
         return json.dumps(response_data, default=str)
 
     except json.JSONDecodeError as e:
+        traceback.print_exc()
         return json.dumps({"error": f"JSON decode error: {str(e)}"})
     except Exception as e:
+        traceback.print_exc()
         return json.dumps({"error": f"Error processing message: {str(e)}"})
