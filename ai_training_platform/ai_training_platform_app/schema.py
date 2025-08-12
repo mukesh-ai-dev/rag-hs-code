@@ -1,6 +1,7 @@
 import graphene
 from graphene import ObjectType
 import json
+import traceback
 
 class QueryType(ObjectType):
     dummy = graphene.String()
@@ -32,29 +33,32 @@ class MutationType(graphene.ObjectType):
     )
 
     def resolve_postData(self, info, query_text, rag_id, user_id=None, session_id=None, history_id=None):
-        # Call on_message_query function
-        data = {
-            "query_text": query_text,
-            "model_type": rag_id,
-            "user_id": user_id,
-            "session_id": session_id,
-            "id": history_id
-        }
-        print("Processing data by graphql:", data)
-        from ai_training_platform_app.graphql_data import on_message_query
-        response = on_message_query(data)
-        print("Response graphql from on_message_query:", response)  # Debugging step to see the response
         try:
+            data = {
+                "query_text": query_text,
+                "model_type": rag_id,
+                "user_id": user_id,
+                "session_id": session_id,
+                "id": history_id
+            }
+            from ai_training_platform_app.graphql_data import on_message_query
+            response = on_message_query(data)
             response = json.loads(response)
-        except json.JSONDecodeError:
-            response = {"error": "Invalid JSON response"}
-
-        return QueryResponseType(
-            user_id=response.get("user_id", ""),
-            session_id=response.get("session_id", ""),
-            model_type=response.get("model_type", ""),
-            response=response.get("response", ""),
-            id=response.get("id", ""),
-        )
+            return QueryResponseType(
+                user_id=response.get("user_id", ""),
+                session_id=response.get("session_id", ""),
+                model_type=response.get("model_type", ""),
+                response=response.get("response", ""),
+                id=response.get("id", ""),
+            )
+        except Exception as e:
+            traceback.print_exc()
+            return QueryResponseType(
+                user_id="",
+                session_id="",
+                model_type="",
+                response=f"Error: {str(e)}",
+                id="",
+            )
 
 schema = graphene.Schema(query=QueryType, mutation=MutationType)
