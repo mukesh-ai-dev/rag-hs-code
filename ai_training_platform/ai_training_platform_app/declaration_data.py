@@ -162,7 +162,7 @@ def post_data_to_graphql(graphql_data):
             GRAPHQL_URL,
             json={"query": query, "variables": variables},
             headers=HEADERS,
-            timeout=10
+            timeout=30
         )
 
         response.raise_for_status()
@@ -170,11 +170,21 @@ def post_data_to_graphql(graphql_data):
         return response.json()
 
     except requests.RequestException as e:
-        logging.error(f"Request failed: {e}")
-        return {'error': f"Request failed: {str(e)}"}
-    except Exception as e:
-        logging.error(f"An error occurred: {e}")
-        return {'error': f"An error occurred: {str(e)}"}
+        for i in range(2):
+            try:
+                response = requests.post(
+                    GRAPHQL_URL,
+                    json={"query": query, "variables": variables},
+                    headers=HEADERS,
+                    timeout=30
+                )
+                response.raise_for_status()
+                return response.json()
+            except Exception as e:
+                if i < 2:
+                    time.sleep(1)
+                else:
+                    raise
 
 # Fetch GraphQL data
 declaration_id = "f487dd59-a6b7-4415-855e-478e6e0240a1"  
