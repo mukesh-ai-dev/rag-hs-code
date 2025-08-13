@@ -7,15 +7,10 @@ from graphql import GraphQLError
 def authenticate_request(info):
     # Get the Authorization header from the request
     auth_header = info.context.headers.get('Authorization')
-    print("Authorization header:", auth_header)  # Debugging step to see the header
-    # Check if the Authorization header is present and valid
+    print("Authorization header:", auth_header)
     if not auth_header or not auth_header.startswith('Bearer '):
         raise GraphQLError('Unauthorized')
-
-    # Extract the token from the Authorization header
     token = auth_header.split(' ')[1]
-
-    # Validate the token (you can replace this with your own validation logic)
     if token != '2104abc2000abc':
         raise GraphQLError('Invalid token')
 
