@@ -2,14 +2,32 @@ import graphene
 from graphene import ObjectType
 import json
 import traceback
+from graphql import GraphQLError
+
+def authenticate_request(info):
+    # Get the Authorization header from the request
+    auth_header = info.context.headers.get('Authorization')
+    print("Authorization header:", auth_header)  # Debugging step to see the header
+    # Check if the Authorization header is present and valid
+    if not auth_header or not auth_header.startswith('Bearer '):
+        raise GraphQLError('Unauthorized')
+
+    # Extract the token from the Authorization header
+    token = auth_header.split(' ')[1]
+
+    # Validate the token (you can replace this with your own validation logic)
+    if token != '2104abc2000abc':
+        raise GraphQLError('Invalid token')
 
 class QueryType(ObjectType):
+    """Dummy query for GraphQL schema requirement"""
     dummy = graphene.String()
 
     def resolve_dummy(self, info):
         return "Dummy field for GraphQL schema requirement"
 
 class QueryResponseType(graphene.ObjectType):
+    """Response type for postData mutation"""
     user_id = graphene.String()
     session_id = graphene.String()
     model_type = graphene.String()
@@ -24,6 +42,7 @@ class QueryResponseType(graphene.ObjectType):
         self.id = id
 
 class MutationType(graphene.ObjectType):
+    """Mutation type for postData"""
     postData = graphene.Field(QueryResponseType,
         query_text=graphene.String(required=True),
         rag_id=graphene.String(required=True),
@@ -34,6 +53,9 @@ class MutationType(graphene.ObjectType):
 
     def resolve_postData(self, info, query_text, rag_id, user_id=None, session_id=None, history_id=None):
         try:
+            # Authenticate the request
+            authenticate_request(info)
+
             data = {
                 "query_text": query_text,
                 "model_type": rag_id,
@@ -51,6 +73,8 @@ class MutationType(graphene.ObjectType):
                 response=response.get("response", ""),
                 id=response.get("id", ""),
             )
+        except GraphQLError as e:
+            raise e
         except Exception as e:
             traceback.print_exc()
             return QueryResponseType(
