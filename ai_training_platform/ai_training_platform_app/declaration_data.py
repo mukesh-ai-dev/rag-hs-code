@@ -1,12 +1,12 @@
 import json
 import requests
 import logging
-
+import time 
 # Initialize logger
 logging.basicConfig(level=logging.ERROR)
 
 # GraphQL URL and headers
-GRAPHQL_URL = "https://octa.finloge.com/graphql"
+GRAPHQL_URL = "https://octa.finloge.com/graphql/"
 HEADERS = {
     "Content-Type": "application/json",
     "Authorization": "Bearer 2104abc2000abc"
