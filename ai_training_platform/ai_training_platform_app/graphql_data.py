@@ -148,7 +148,7 @@ def on_message_query(data):
             "user_id": user_id,
             "session_id": session_id,
             "model_type": rag_id,
-            "response": str(response),  
+            "response": response,  
             "id": history_id,
         }
         return json.dumps(response_data, default=str)
