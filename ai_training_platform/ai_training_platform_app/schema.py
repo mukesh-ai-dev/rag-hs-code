@@ -60,14 +60,7 @@ class MutationType(graphene.ObjectType):
             }
             from ai_training_platform_app.graphql_data import on_message_query
             response = on_message_query(data)
-            response = json.loads(response)
-            return QueryResponseType(
-                user_id=response.get("user_id", ""),
-                session_id=response.get("session_id", ""),
-                model_type=response.get("model_type", ""),
-                response=response.get("response", ""),
-                id=response.get("id", ""),
-            )
+            return response
         except GraphQLError as e:
             raise e
         except Exception as e:
