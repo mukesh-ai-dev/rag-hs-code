@@ -834,15 +834,14 @@ def update_user_profile(request):
 @require_http_methods(["POST"])
 def risk_summary(request):
     auth_token = request.headers.get('Authorization')
-    expected_token = '2104abc2000abc'
-    if auth_token != expected_token:
+    if auth_token != '2104abc2000abc':
         return JsonResponse({"error": "Unauthorized"}, status=401)
     
     try:
-        data = json.loads(request.body)
-        response_data = on_message_query(data)
-        return JsonResponse(json.loads(response_data))
+        data = json.loads(request.body.decode('utf-8')) # Decode bytes to str
+        response_data =on_message_query(data)
+        return JsonResponse(response_data)
     except json.JSONDecodeError as e:
         return JsonResponse({"error": f"JSON decode error: {str(e)}"}, status=400)
     except Exception as e:
-        return JsonResponse({"error": f"Error handling POST data: {str(e)}"}, status=500)
+        return JsonResponse({"error": f"An error occurred: {str(e)}"}, status=500)
