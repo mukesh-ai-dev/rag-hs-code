@@ -28,6 +28,8 @@ from django.core.paginator import Paginator
 from django.http import HttpResponseNotAllowed
 from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
+from django.views.decorators.http import require_http_methods
+from .graphql_data import on_message_query
 
 # Initialize the Socket.IO client
 socket_io_client = socketio.Client()
@@ -828,3 +830,19 @@ def update_user_profile(request):
         messages.error(request, f"Error: {str(e)}")
 
     return redirect('update_profile')
+
+@require_http_methods(["POST"])
+def risk_summary(request):
+    auth_token = request.headers.get('Authorization')
+    expected_token = '2104abc2000abc'
+    if auth_token != expected_token:
+        return JsonResponse({"error": "Unauthorized"}, status=401)
+    
+    try:
+        data = json.loads(request.body)
+        response_data = on_message_query(data)
+        return JsonResponse(json.loads(response_data))
+    except json.JSONDecodeError as e:
+        return JsonResponse({"error": f"JSON decode error: {str(e)}"}, status=400)
+    except Exception as e:
+        return JsonResponse({"error": f"Error handling POST data: {str(e)}"}, status=500)

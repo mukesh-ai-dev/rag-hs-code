@@ -87,17 +87,18 @@ def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage
         return {"error": f"Error: {str(e)}"}
 
 def on_message_query(data):
+    print("Raw received data from API :", data)  # Debugging step to see what data looks like
+
     try:
         if isinstance(data, str):  
             data = json.loads(data)
 
         query_text = data.get("query_text", "")
-        user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
-        session_id = data.get("session_id", "")
-        history_id = data.get("id", "")
+        print('rag_id:', rag_id)
 
         if not query_text or not rag_id:
+            print("Invalid data received: Missing 'query_text' or 'rag_id'")
             return json.dumps({"error": "Missing required fields"})
 
         if rag_id == "RiskEngine":
@@ -129,7 +130,7 @@ def on_message_query(data):
             })
             response = query_system(query_text, rag_id=rag_id)
         else:
-            response = query_system(query_text, user_id, session_id, rag_id)
+            response = query_system(query_text, rag_id=rag_id) # Assuming user_id, session_id aren't needed here
 
         if response and "RiskEngine" in response:
             response["RiskEngine"]["rag_response"] = get_notice_html(str(response["RiskEngine"]["rag_response"]))
@@ -144,18 +145,14 @@ def on_message_query(data):
                 formatted_text = get_notice_html(str(response['response']))
             response['response'] = formatted_text
 
+        print("Formatted Response:----->>", response.get('response', ''))
         response_data = {
-            "user_id": user_id,
-            "session_id": session_id,
             "model_type": rag_id,
-            "response": response,  
-            "id": history_id,
+            "response": response
         }
-        return json.dumps(response_data, default=str)
+        return response_data
 
     except json.JSONDecodeError as e:
-        traceback.print_exc()
-        return json.dumps({"error": f"JSON decode error: {str(e)}"})
+        return {"error": f"JSON decode error: {str(e)}"}
     except Exception as e:
-        traceback.print_exc()
-        return json.dumps({"error": f"Error processing message: {str(e)}"})
+        return {"error": f"Error processing message: {str(e)}"}
