@@ -217,7 +217,14 @@ def on_message(data):
         print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
 
         # Emit response back
-        sio.emit('model-query', {"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token})
+        if response and "RiskEngine" in response:
+            formatted_response = get_notice_html(response["RiskEngine"]["rag_response"])
+            sio.emit('model-query', {
+                "model_type": "RiskEngine",
+                "response": formatted_response,
+            })
+        else:
+            sio.emit('model-query', {"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token})
 
     except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")
