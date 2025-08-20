@@ -154,6 +154,7 @@ def on_message(data):
         if isinstance(data, str):  
             data = json.loads(data)
 
+        # Extract required fields
         query_text = data.get("query_text", "")
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
@@ -161,7 +162,7 @@ def on_message(data):
         history_id = data.get("id", "")
         csrf_token = data.get("csrf_token", "")
 
-        # Ensure required fields exist
+        # Validate required fields
         if not query_text or not rag_id:
             print("Invalid data received: Missing 'query_text' or 'rag_id'")
             return
@@ -198,33 +199,34 @@ def on_message(data):
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
 
-        # Format response text if present
-        if response and "RiskEngine" in response:
-            response["RiskEngine"]["rag_response"] = get_notice_html(str(response["RiskEngine"]["rag_response"]))
-            formatted_text = response["RiskEngine"]
-        elif response and "response" in response:
-            if isinstance(response['response'], dict):
-                if 'response' in response['response']:
-                    formatted_text = get_notice_html(response['response']['response'])
-                else:
-                    formatted_text = str(response['response'])
-            else:
-                formatted_text = get_notice_html(str(response['response']))
-            response['response'] = formatted_text
-
-        # Print the formatted output
-        print("Formatted Response:----->>", response.get('response', ''))
-        print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
-
-        # Emit response back
+        # Format response
         if response and "RiskEngine" in response:
             formatted_response = get_notice_html(response["RiskEngine"]["rag_response"])
+            print("Formatted Response for RiskEngine:----->>", formatted_response)
             sio.emit('model-query', {
                 "model_type": "RiskEngine",
                 "response": formatted_response,
             })
         else:
-            sio.emit('model-query', {"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token})
+            if response and "response" in response:
+                if isinstance(response['response'], dict):
+                    if 'response' in response['response']:
+                        response['response'] = get_notice_html(response['response']['response'])
+                    else:
+                        response['response'] = str(response['response'])
+                else:
+                    response['response'] = get_notice_html(str(response['response']))
+
+            print("Formatted Response:----->>", response.get('response', ''))
+            print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
+            sio.emit('model-query', {
+                "user_id": user_id,
+                "session_id": session_id,
+                "model_type": rag_id,
+                "response": response,
+                "id": history_id,
+                "csrf_token": csrf_token
+            })
 
     except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")
@@ -232,7 +234,6 @@ def on_message(data):
         print(f"Error processing message: {e}")
 
 sio.wait()
-
 # def on_message_query(data):
 #     print("Raw received data graphql:", data)  # Debugging step to see what data looks like
 
