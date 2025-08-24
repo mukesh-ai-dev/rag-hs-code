@@ -584,24 +584,25 @@ def query_response(data):
         print('data from model-query: ', data)
         user_id = data.get('user_id')
         id = data.get('id')
-        if data.get('response'):
-            bot_response = data.get('response', {}).get('response')
+        if data.get('rag_id') == 'RiskEngine':
+            if data.get('response'):
+                bot_response = data.get('response', {}).get('response')
 
-            chat_data = ChatData.objects.get(user_id=user_id, id=id)
+                chat_data = ChatData.objects.get(user_id=user_id, id=id)
 
-            # Avoid duplicate response
-            if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT' for chat in chat_data.chats):
-                # print('Duplicate response detected, skipping append')
-                return JsonResponse({"message": "Duplicate response ignored"}, status=200)
+                # Avoid duplicate response
+                if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT' for chat in chat_data.chats):
+                    # print('Duplicate response detected, skipping append')
+                    return JsonResponse({"message": "Duplicate response ignored"}, status=200)
 
-            chat_data.chats.append({
-                'Owner': 'AI BOT',
-                'Message': bot_response,
-                'Timestamp': datetime.datetime.now().isoformat()
-            })
-            chat_data.save()
+                chat_data.chats.append({
+                    'Owner': 'AI BOT',
+                    'Message': bot_response,
+                    'Timestamp': datetime.datetime.now().isoformat()
+                })
+                chat_data.save()
 
-            return JsonResponse({"message": "BOT response saved successfully"}, status=200)
+                return JsonResponse({"message": "BOT response saved successfully"}, status=200)
     except ChatData.DoesNotExist:
         print(f'ChatData not found for user_id={user_id} and id={id}')
         return JsonResponse({'error': 'Chat session not found'}, status=404)

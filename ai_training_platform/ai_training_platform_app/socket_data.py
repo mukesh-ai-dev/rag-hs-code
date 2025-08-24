@@ -151,7 +151,7 @@ def on_message(data):
 
     try:
         # Ensure data is a dictionary by parsing if necessary
-        if isinstance(data, str):  
+        if isinstance(data, str):
             data = json.loads(data)
 
         # Extract required fields
@@ -173,7 +173,7 @@ def on_message(data):
                 You are an AI risk analysis expert trained to evaluate international trade declaration data.
                 Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
                 Instructions:
-                Begin your response with a brief summary of the Risk Engine in a paragraph and title should be "Risk Summary"(approximately 80 words).
+                Begin your response with a brief summary of the declaration data in a paragraph and title should be "Risk Summary"(approximately 80 words).
                 Analyze the declaration data for inconsistencies, unusual patterns, or compliance risks.
                 Compare the information against regulatory norms, historical risk patterns, and known fraud indicators.
                 Classify identified risks into appropriate categories, such as:
@@ -190,6 +190,7 @@ def on_message(data):
                 -Description
                 -Confidence Score (High / Medium / Low)
                 -Recommended Action (e.g., Send to Risk Team, Hold, Approve with Caution)
+                and dont add any additional notes after recomded action.
                 """
             query_text = json.dumps({
                 "declaration_details": query_text,
@@ -198,10 +199,10 @@ def on_message(data):
             response = query_system(query_text, rag_id=rag_id)
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
-
+        print("rag response is here :-----",response)
         # Format response
-        if response and "RiskEngine" in response:
-            formatted_response = get_notice_html(response["RiskEngine"]["rag_response"])
+        if response.get('rag_id') == 'RiskEngine':
+            formatted_response = response["response"]["RiskEngine"]["rag_response"]
             print("Formatted Response for RiskEngine:----->>", formatted_response)
             sio.emit('model-query', {
                 "model_type": "RiskEngine",
@@ -234,6 +235,7 @@ def on_message(data):
         print(f"Error processing message: {e}")
 
 sio.wait()
+
 # def on_message_query(data):
 #     print("Raw received data graphql:", data)  # Debugging step to see what data looks like
 
