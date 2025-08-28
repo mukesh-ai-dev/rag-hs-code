@@ -48,6 +48,39 @@
                 transform: rotate(360deg);
             }
         }
+
+        .try-again-loader {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .try-again-loader .loader-container {
+            position: relative;
+            width: 30px;
+            height: 30px;
+        }
+
+        .try-again-loader .circle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #3498db;
+            border-radius: 50%;
+            border-top: 2px solid transparent;
+            animation: rotate 1s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
     </style>
     <main class="stickyContent" id="chat1-content">
     <!-- landing page text  -->
@@ -266,19 +299,29 @@
                     if (isUserSendingMessage) {
                         console.error('Socket connection failed:', error);
                         $("#main_loader").fadeOut();
-                        const chatContainer = document.querySelector(".chat-container");
-                        const chatIncoming = document.createElement("div");
-                        chatIncoming.classList.add("chat-incoming");
-                        chatIncoming.innerHTML = `
-                            <div class='chat-content'>
-                                <div class='chat-details'>
-                                    <p>Sorry for the inconvenience! It seems that the server is currently unavailable. Our team is working to resolve the issue, and we'll be back online shortly. Please try again later.</p>
-                                </div>
-                                <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
+                        
+                        // Display try again loader above the input box
+                        const searchWrap = document.querySelector(".search-wrap");
+                        const tryAgainLoader = document.createElement("div");
+                        tryAgainLoader.classList.add("try-again-loader");
+                        tryAgainLoader.innerHTML = `
+                            <div class="loader-container" style="position: relative; width: 30px; height: 30px;">
+                                <div class="circle" style="width: 20px; height: 20px;"></div>
                             </div>
+                            <span>Try Again</span>
                         `;
-                        chatContainer.appendChild(chatIncoming);
-                        setTimeout(scrollToBottom, 100);
+                        tryAgainLoader.style.position = "absolute";
+                        tryAgainLoader.style.top = "-40px";
+                        tryAgainLoader.style.left = "0";
+                        tryAgainLoader.style.display = "flex";
+                        tryAgainLoader.style.alignItems = "center";
+                        searchWrap.appendChild(tryAgainLoader);
+
+                        // Hide the loader after 2 seconds
+                        setTimeout(() => {
+                            tryAgainLoader.remove();
+                        }, 9000);
+
                         isUserSendingMessage = false
                     }
                 });
