@@ -598,7 +598,7 @@ def query_response(data):
 
             # Case 2: response is a dictionary
             elif isinstance(raw_response, dict):
-                declaration_id = raw_response.get("declaration_id") or str(uuid.uuid4())
+                declaration_id = raw_response.get("declaration_id") or  str(uuid.uuid4())
                 summary_text = raw_response.get("response", "No summary")
                 rating = raw_response.get("ratings", 0)
 
@@ -672,7 +672,7 @@ def update_and_get_summary(request):
         try:
             body = json.loads(request.body.decode("utf-8"))
             declaration_id = body.get("declaration_id")
-            feedback = body.get("feedback")   
+            summary_rating = body.get("summary_rating")   
 
             if not declaration_id:
                 return JsonResponse({"error": "declaration_id is required"}, status=400)
@@ -682,15 +682,14 @@ def update_and_get_summary(request):
             except RiskSummary.DoesNotExist:
                 return JsonResponse({"error": "Declaration not found"}, status=404)
 
-           
-            if feedback is not None:
+            
+            if summary_rating is not None:
                 try:
-                    risk_summary.summary_rating = float(feedback)
+                    risk_summary.summary_rating = float(summary_rating)
                     risk_summary.save()
                 except ValueError:
-                    return JsonResponse({"error": "Feedback must be a number"}, status=400)
+                    return JsonResponse({"error": "summary_rating must be a number"}, status=400)
 
-           
             return JsonResponse({
                 "declaration_id": str(risk_summary.declaration_id),
                 "summary_rating": risk_summary.summary_rating,
