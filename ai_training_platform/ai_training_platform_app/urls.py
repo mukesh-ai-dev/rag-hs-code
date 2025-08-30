@@ -32,5 +32,6 @@ urlpatterns = [
     path('user/profile/update/', views.update_user_profile, name='update_user_profile'),
     # path('graphql/', GraphQLView.as_view(graphiql=True, schema=schema)),
     # path('risk_summary/', views.risk_summary, name='risk_summary'),
+    path("api/declaration/feedback/", views.update_and_get_summary, name="update_and_get_summary"),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
