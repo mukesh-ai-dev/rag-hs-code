@@ -664,7 +664,44 @@ def query_response(data):
 
     except Exception as e:
         print(f"Unexpected error in query_response: {e}")
-        return JsonResponse({"error": "Internal server error"}, status=500)    
+        return JsonResponse({"error": "Internal server error"}, status=500)
+    
+@csrf_exempt
+def update_and_get_summary(request):
+    if request.method == "POST":
+        try:
+            body = json.loads(request.body.decode("utf-8"))
+            declaration_id = body.get("declaration_id")
+            feedback = body.get("feedback")   
+
+            if not declaration_id:
+                return JsonResponse({"error": "declaration_id is required"}, status=400)
+
+            try:
+                risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
+            except RiskSummary.DoesNotExist:
+                return JsonResponse({"error": "Declaration not found"}, status=404)
+
+           
+            if feedback is not None:
+                try:
+                    risk_summary.summary_rating = float(feedback)
+                    risk_summary.save()
+                except ValueError:
+                    return JsonResponse({"error": "Feedback must be a number"}, status=400)
+
+           
+            return JsonResponse({
+                "declaration_id": str(risk_summary.declaration_id),
+                "summary_rating": risk_summary.summary_rating,
+                "declaration_summary": risk_summary.declaration_summary
+            }, status=200)
+
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+    return JsonResponse({"error": "Only POST method allowed"}, status=405)
+    
     
 @socket_io_client.on('global_model_training')
 def upload_document_response(data):
