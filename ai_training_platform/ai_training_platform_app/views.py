@@ -5,7 +5,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import AllowAny
 from rest_framework import status
-from .models import Document, ChatData
+from .models import Document, ChatData, RiskSummary
 from django.http import JsonResponse
 from .forms import DocumentUploadForm
 from django.shortcuts import render,redirect
@@ -579,20 +579,74 @@ def query_response(data):
     """
     Handles the response from the model and stores the bot's reply
     in the corresponding ChatData entry.
+    Also saves RiskEngine responses in RiskSummary with versioning.
     """
     try:
         print('data from model-query: ', data)
         user_id = data.get('user_id')
-        id = data.get('id')
-        if data.get('rag_id') == 'RiskEngine':
+        chat_id = data.get('id')   
+
+        # RISK ENGINE RESPONSE
+        if data.get('rag_id') == 'RiskEngine' or data.get('model_type') == 'RiskEngine':
+            raw_response = data.get('response')
+
+            # Case 1: response is a plain string
+            if isinstance(raw_response, str):
+                summary_text = raw_response
+                declaration_id = str(uuid.uuid4())   # fallback unique ID
+                rating = 0
+
+            # Case 2: response is a dictionary
+            elif isinstance(raw_response, dict):
+                declaration_id = raw_response.get("declaration_id") or str(uuid.uuid4())
+                summary_text = raw_response.get("response", "No summary")
+                rating = raw_response.get("ratings", 0)
+
+            else:
+                return JsonResponse({"error": "Unsupported response format"}, status=400)
+
+            # Save/update RiskSummary with versioning
+            risk_summary, created = RiskSummary.objects.get_or_create(
+                declaration_id=declaration_id,
+                defaults={
+                    "summary_rating": rating,
+                    "declaration_summary": [{
+                        "declaration_version": 0,
+                        "summary": summary_text
+                    }]
+                }
+            )
+
+            if not created:
+                # Existing record -> add new version
+                existing_versions = risk_summary.declaration_summary or []
+                latest_version = max(
+                    [item.get("declaration_version", 0) for item in existing_versions],
+                    default=-1
+                )
+                new_version = latest_version + 1
+
+                existing_versions.append({
+                    "declaration_version": new_version,
+                    "summary": summary_text
+                })
+
+                risk_summary.declaration_summary = existing_versions
+                risk_summary.summary_rating = rating
+                risk_summary.save()
+
+            return JsonResponse({"message": "RiskEngine suggestion version saved"}, status=200)
+
+        # NORMAL BOT RESPONSE
+        else:
             if data.get('response'):
                 bot_response = data.get('response', {}).get('response')
 
-                chat_data = ChatData.objects.get(user_id=user_id, id=id)
+                chat_data = ChatData.objects.get(user_id=user_id, id=chat_id)
 
-                # Avoid duplicate response
-                if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT' for chat in chat_data.chats):
-                    # print('Duplicate response detected, skipping append')
+                # Avoid duplicate BOT responses
+                if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT'
+                       for chat in chat_data.chats):
                     return JsonResponse({"message": "Duplicate response ignored"}, status=200)
 
                 chat_data.chats.append({
@@ -603,13 +657,15 @@ def query_response(data):
                 chat_data.save()
 
                 return JsonResponse({"message": "BOT response saved successfully"}, status=200)
+
     except ChatData.DoesNotExist:
-        print(f'ChatData not found for user_id={user_id} and id={id}')
+        print(f'ChatData not found for user_id={user_id} and id={chat_id}')
         return JsonResponse({'error': 'Chat session not found'}, status=404)
+
     except Exception as e:
         print(f"Unexpected error in query_response: {e}")
-        return JsonResponse({"error": "Internal server error"}, status=500)
-
+        return JsonResponse({"error": "Internal server error"}, status=500)    
+    
 @socket_io_client.on('global_model_training')
 def upload_document_response(data):
     """
