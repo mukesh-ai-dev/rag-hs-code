@@ -594,13 +594,13 @@ def query_response(data):
             if isinstance(raw_response, str):
                 summary_text = raw_response
                 declaration_id = str(uuid.uuid4())   # fallback unique ID
-                rating = 0
+                summary_rating = 0
 
             # Case 2: response is a dictionary
             elif isinstance(raw_response, dict):
                 declaration_id = raw_response.get("declaration_id") or  str(uuid.uuid4())
                 summary_text = raw_response.get("response", "No summary")
-                rating = raw_response.get("ratings", 0)
+                summary_rating = raw_response.get("summary_rating", 0)
 
             else:
                 return JsonResponse({"error": "Unsupported response format"}, status=400)
@@ -609,7 +609,7 @@ def query_response(data):
             risk_summary, created = RiskSummary.objects.get_or_create(
                 declaration_id=declaration_id,
                 defaults={
-                    "summary_rating": rating,
+                    "summary_rating": summary_rating,
                     "declaration_summary": [{
                         "declaration_version": 0,
                         "summary": summary_text
@@ -632,7 +632,7 @@ def query_response(data):
                 })
 
                 risk_summary.declaration_summary = existing_versions
-                risk_summary.summary_rating = rating
+                risk_summary.summary_rating = summary_rating
                 risk_summary.save()
 
             return JsonResponse({"message": "RiskEngine suggestion version saved"}, status=200)
