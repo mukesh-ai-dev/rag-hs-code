@@ -29,6 +29,7 @@ from django.http import HttpResponseNotAllowed
 from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
+from django.shortcuts import get_object_or_404
 # from .graphql_data import on_message_query
 
 # Initialize the Socket.IO client
@@ -532,6 +533,13 @@ def employee_landing(request):
     return render(request, 'employee-landing.html', context)
 
 @require_POST
+def delete_document(request, document_id):
+    user_id = request.session.get('user_id')
+    document = get_object_or_404(Document, id=document_id, user_id=user_id)
+    document.delete()
+    return JsonResponse({'success': True, 'message': 'Document deleted successfully'})
+
+@require_POST
 def query(request, id=''):
     """
     Handles user query submission and stores the query in ChatData.
@@ -785,6 +793,8 @@ def fetch_recent_messages(request):
         'yesterday_messages': yesterday_messages,
         'last_week_messages': last_week_messages,
     })
+    
+    
     
 def create_new_chat(request):
     """

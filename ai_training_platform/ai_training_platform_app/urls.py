@@ -33,5 +33,7 @@ urlpatterns = [
     # path('graphql/', GraphQLView.as_view(graphiql=True, schema=schema)),
     # path('risk_summary/', views.risk_summary, name='risk_summary'),
     path("api/get-octa-ai/suggestions/", views.update_and_get_summary, name="update_and_get_summary"),
+    path('delete-document/<uuid:document_id>/', views.delete_document, name='delete_document'),
+    
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
