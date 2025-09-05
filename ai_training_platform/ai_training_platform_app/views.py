@@ -30,6 +30,7 @@ from django.views.decorators.http import require_GET, require_POST
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
+from .models import ChatData
 # from .graphql_data import on_message_query
 
 # Initialize the Socket.IO client
@@ -53,10 +54,10 @@ def upload_documents(request):
 
     chats = []
     if user_id:
-        chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id).last()
+        chat_data = ChatData.objects.filter(user_id=user_id, session_id=session_id,is_deleted=False).last()
         chats = chat_data.chats if chat_data else []
-    
-    side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+
+    side_bar_chats = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
 
     recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
 
@@ -747,11 +748,11 @@ def get_session_chat(request, id):
     chats = []
 
     if user_id:
-        chat_data = ChatData.objects.filter(id=id, user_id=user_id).last()
+        chat_data = ChatData.objects.filter(id=id, user_id=user_id, is_deleted=False).last()
         if chat_data:
             chats = chat_data.chats
 
-        side_bar_chats = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+        side_bar_chats = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
     else:
         side_bar_chats = []
@@ -785,7 +786,8 @@ def fetch_recent_messages(request):
     last_week_messages = []
 
     if user_id:
-        chat_queryset = ChatData.objects.filter(user_id=user_id).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+        chat_queryset = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id','is_deleted').order_by('-created_at')
+        print("chat query_response:",chat_queryset)
         recent_messages, yesterday_messages, last_week_messages = time_since(chat_queryset)
     
     return JsonResponse({
@@ -794,8 +796,19 @@ def fetch_recent_messages(request):
         'last_week_messages': last_week_messages,
     })
     
-    
-    
+def delete_chat(request):
+    if request.method == 'POST':
+        chat_id = request.POST.get('chat_id')
+        print("deleted chat id:", chat_id)
+        try:
+            chat_data = ChatData.objects.get(id=chat_id)
+            chat_data.is_deleted = True
+            chat_data.save()
+            return JsonResponse({'status': 'success'})
+        except ChatData.DoesNotExist:
+            return JsonResponse({'status': 'error', 'message': 'Chat not found'})
+    return JsonResponse({'status': 'error', 'message': 'Invalid request'})
+
 def create_new_chat(request):
     """
     Clears the current session and starts a new chat by preserving essential user info.
