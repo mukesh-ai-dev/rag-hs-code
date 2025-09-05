@@ -1,6 +1,37 @@
 {% block content %}
 {% load static %}
+<style>
 
+.sidebarsearch-list #recent-chats-container .has-dropdown,
+.sidebarsearch-list #yesterday-chats-container .has-dropdown,
+.sidebarsearch-list #last-week-chats-container .has-dropdown {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 5px 8px !important;    
+  margin-bottom: 4px !important;
+  border-radius: 6px;
+  transition: background 0.2s;
+}
+
+.main_list_anchor p {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-size: 14.8px !important;    
+  line-height: 1.3 !important;    
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.sidebardropdown .dropdown-toggle {
+  font-size: 13px !important;     
+  padding: 0 !important;
+}
+
+
+</style>
 
 <!-- Sidebar -->
 <div id="sidebar" class="sidebar">
@@ -21,61 +52,55 @@
             </button>
         </div>
     </div>
-    <!-- <div class="sidebar-hero-content">
-        <div class="d-flex gap-2 align-items-center mb-3">
-            <a href="#" class="text-decoration-none">
-                <img src="{% static 'assets/media/images/train-icon.svg' %}" alt="">
-            </a>
-            <span><strong>Train New Model</strong></span>
-        </div>
-        <div class="d-flex gap-2 align-items-center mb-3">
-            <a href="#" class="text-decoration-none">
-                <img src="{% static 'assets/media/images/global-icon.svg' %}" alt="">
-            </a>
-            <span><strong>Global Model</strong></span>
-        </div>
-    </div> -->
+
     <div class="sidebar-main-content py-2 mt-5">
         <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
-            <!-- <li class="nav-item">
-               <a class="nav-link active" aria-current="page" href="#">
-                  <div><img src="/static/assets/uploads/dashboard-icon.svg" alt="" class="img-fluid me-2"> Dashboard</div>
-                  <div><img src="/static/assets/uploads/menu-active-arrow.svg" alt="" class="img-fluid arrow-icon"></div>
-               </a>
-            </li> -->
-         </ul>
-        
+            <!-- Optional: add nav items here -->
+        </ul>
 
-        {% if recent_messages %}
-        <div class="sidebarsearch-items mb-3">
-            <div class="sidebarsearch-list">
-                <h5>Recent</h5>
-                <div id="recent-chats-container">
-                    {% for recent_chat in recent_messages %}
-                        {% for recent_message in recent_chat.chats %}
-                            {% if forloop.first and recent_message.Owner == 'User' %}
-                            <div class="has-dropdown">
-                                <a href="/{{recent_chat.id}}" class="main_list_anchor">
-                                    <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
-                                </a>
-                                <div class="dropdown sidebardropdown">
-                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                    </button>
-                                    <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                        <li><a class="dropdown-item text-danger text-center py-2" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                    </ul>
-                                </div>
+        <!-- Recent Messages -->
+       {% if recent_messages %}
+    <div class="sidebarsearch-items mb-3">
+        <div class="sidebarsearch-list">
+            <h5>Recent</h5>
+            <div id="recent-chats-container">
+                {% for recent_chat in recent_messages %}
+                    {% for recent_message in recent_chat.chats %}
+                        {% if forloop.first and recent_message.Owner == 'User' %}
+                        <div class="has-dropdown {% if forloop.parentloop.counter > 3 %}d-none extra-chat{% endif %}">
+                            <a href="/{{recent_chat.id}}" class="main_list_anchor">
+                                <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
+                            </a>
+                            <div class="dropdown sidebardropdown">
+                                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
+                                </button>
+                                <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
+                                    <li>
+                                        <a class="dropdown-item text-danger text-center py-2" href="#">
+                                            <i class="fa-solid fa-trash fa text-danger ps-0"></i> Delete
+                                        </a>
+                                    </li>
+                                </ul>
                             </div>
-                            {% endif %}
-                        {% endfor %}
+                        </div>
+                        {% endif %}
                     {% endfor %}
-                </div>
+                {% endfor %}
             </div>
-            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-       </div>
-        {% endif %}
+        </div>
 
+        {# More button only if chats > 3 #}
+        {% if recent_messages|length > 3 %}
+        <button class="toggle-button">
+            <i class="fa fa-angle-down me-1" aria-hidden="true"></i> More
+        </button>
+        {% endif %}
+    </div>
+{% endif %}
+
+
+        <!-- Yesterday Messages -->
         {% if yesterday_messages %}
         <div class="sidebarsearch-items mb-3">
             <div class="sidebarsearch-list">
@@ -93,11 +118,10 @@
                 </div>
             </div>
             <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-
         </div>
         {% endif %}
 
-
+        <!-- Last Week Messages -->
         {% if last_week_messages %}
         <div class="sidebarsearch-items mb-3">
             <div class="sidebarsearch-list">
@@ -115,158 +139,177 @@
                                         <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
                                     </button>
                                     <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                        <li><a class="dropdown-item text-danger text-center py-2" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
+                                        <li><a class="dropdown-item text-danger text-center py-2" href="#"><i class="fa-solid fa-trash fa text-danger ps-0"></i> Delete</a></li>
                                     </ul>
                                 </div>
                             </div>
-                                
                             {% endif %}
                         {% endfor %}
                     {% endfor %}
                 </div>
             </div>
             <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-
         </div>
         {% endif %}
-       
-       
-
-
-    </div>    
+    </div>
 </div>
 
-<!-- <script>
-    $(document).ready(function() {
-        function fetchRecentMessages() {
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteChatModal" tabindex="-1" aria-labelledby="deleteChatModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteChatModalLabel">Delete Chat</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to delete this chat? 
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteChat">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    let chatIdToDelete = null;
+    let $chatDivToDelete = null;
+
+    // Open modal on delete button click
+    $(document).on('click', '.dropdown-item.text-danger', function(e) {
+        e.preventDefault();
+        $chatDivToDelete = $(this).closest('.has-dropdown');
+        chatIdToDelete = $chatDivToDelete.find('p').attr('id');
+
+        const deleteModal = new bootstrap.Modal(document.getElementById('deleteChatModal'));
+        deleteModal.show();
+    });
+
+    // Confirm delete
+    $('#confirmDeleteChat').on('click', function() {
+        if (!chatIdToDelete) return;
+
+        $.ajax({
+            url: "{% url 'delete_chat' %}",
+            type: "POST",
+            data: {
+                'chat_id': chatIdToDelete,
+                'csrfmiddlewaretoken': '{{ csrf_token }}'
+            },
+            success: function(response) {
+                if (response.status === 'success') {
+                    $chatDivToDelete.remove();
+                } else {
+                    alert('Failed to delete chat');
+                }
+
+                const deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteChatModal'));
+                deleteModal.hide();
+
+                chatIdToDelete = null;
+                $chatDivToDelete = null;
+            },
+            error: function(xhr, status, error) {
+                console.error('Error deleting chat:', error);
+            }
+        });
+    });
+
+    // New chat button
+   document.getElementById("new_chat_icon").addEventListener("click", function() {
+        $.ajax({
+            url: "{% url 'create_new_chat' %}",
+            type: "GET",
+            success: function(response) {
+                sessionStorage.setItem('hasFetchedRecentMessages', false);
+                window.location.href = "{% url 'upload_documents' %}";
+            },
+            error: function(xhr, status, error) {
+                console.error('An error occurred: ', error);
+            }
+        });
+    });
+
+    // Toggle buttons
+    document.querySelectorAll(".toggle-button").forEach(button => {
+        const list = button.previousElementSibling;
+        if (list.scrollHeight < 130) button.style.display = "none";
+
+        button.addEventListener("click", function() {
+            if (list.classList.contains("expanded")) {
+                list.style.maxHeight = "130px";
+                list.classList.remove("expanded");
+                this.innerHTML = '<i class="fa fa-angle-down me-1"></i> More';
+            } else {
+                list.style.maxHeight = list.scrollHeight + "px";
+                list.classList.add("expanded");
+                this.innerHTML = '<i class="fa fa-angle-up me-1"></i> Less';
+            }
+        });
+    })
+
+    // Fetch recent messages
+      // Fetch recent messages
+    const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true';
+    if (!hasFetchedRecentMessages) {
+        window.fetchRecentMessages = function () {
             $.ajax({
                 url: "{% url 'fetch_recent_messages' %}",
                 type: "GET",
                 success: function(response) {
-
                     const recentMessages = response.recent_messages;
-
                     $('#recent-chats-container').empty();
-
                     recentMessages.forEach(function(recent_chat) {
                         const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
                         if (firstMessage) {
-                            const messageHtml = `
-                                <a href="/${recent_chat.id}">
+                            $('#recent-chats-container').append(`
+                            <div class="has-dropdown">
+                                <a href="/${recent_chat.id}" class="main_list_anchor">
                                     <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
                                 </a>
-                            `;
-                            $('#recent-chats-container').append(messageHtml);
+                                <div class="dropdown sidebardropdown">
+                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
+                                    </button>
+                                    <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
+                                        <li>
+                                            <a class="dropdown-item text-danger text-center py-2" href="#">
+                                                <i class="fa-solid fa-trash fa text-danger ps-0"></i> Delete
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        `);
+
                         }
                     });
                 },
                 error: function(xhr, errmsg, err) {
                     console.error('Error while fetching data');
                 }
-            })
+            });
         }
+    }
+});
 
-        setInterval(fetchRecentMessages, 3000);
-    })
-</script> -->
-
-<script>
-    $(document).ready(function() {
-        const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true'
-        if (!hasFetchedRecentMessages) {
-            console.log('insinde if');
-            window.fetchRecentMessages = function () {
-                console.log('function called sidebar')
-                $.ajax({
-                    url: "{% url 'fetch_recent_messages' %}",
-                    type: "GET",
-                    success: function(response) {
-
-                        const recentMessages = response.recent_messages;
-                        console.log('insinde ajax: ', recentMessages)
-
-                        $('#recent-chats-container').empty();
-
-                        recentMessages.forEach(function(recent_chat) {
-                            const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
-                            if (firstMessage) {
-                                const messageHtml = `
-                                    <a href="/${recent_chat.id}">
-                                        <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
-                                    </a>
-                                `;
-                                $('#recent-chats-container').append(messageHtml);
-                            }
-                        });
-                    },
-                    error: function(xhr, errmsg, err) {
-                        console.error('Error while fetching data');
-                    }
-                })
-            }
-        }
-    })
-</script>
-
-<script>
-    document.getElementById("new_chat_icon").addEventListener("click", function() {
-        $.ajax({
-            url: "{% url 'create_new_chat' %}",
-            type: "GET",
-            success: function(response) {
-                sessionStorage.setItem('hasFetchedRecentMessages', false);
-                window.location.href = "{% url 'upload_documents' %}"
-            },
-            error: function(xhr, status, error) {
-                console.error("An error occurred: ", error);
-            }
+document.addEventListener("DOMContentLoaded", function() {
+    const toggleBtn = document.querySelector(".toggle-button");
+    if (toggleBtn) {
+        toggleBtn.addEventListener("click", function() {
+            document.querySelectorAll(".extra-chat").forEach(el => el.classList.toggle("d-none"));
+            this.classList.toggle("active");
+            this.innerHTML = this.classList.contains("active") 
+                ? '<i class="fa fa-angle-up me-1"></i> Less' 
+                : '<i class="fa fa-angle-down me-1"></i> More';
         });
-    });
+    }
+});
+
 </script>
-
-   <!-- End of Sidebar -->
-
-<!--   
-<script>
-    document.querySelectorAll(".toggle-button").forEach(button => {
-        button.addEventListener("click", function() {
-            const list = this.previousElementSibling;
-            if (list.classList.contains("expanded")) {
-                list.style.maxHeight = "130px";
-                list.classList.remove("expanded");
-                this.innerHTML = '<i class="fa fa-angle-down me-1"></i> More';
-            } else {
-                list.style.maxHeight = list.scrollHeight + "px";
-                list.classList.add("expanded");
-                this.innerHTML = '<i class="fa fa-angle-up me-1"></i> Less';
-            }
-        });
-    });
-</script> -->
-
-<script>
-    document.querySelectorAll(".toggle-button").forEach(button => {
-        const list = button.previousElementSibling;
-
-        // Hide the button on page load if the list height is less than 130px
-        if (list.scrollHeight < 130) {
-            button.style.display = "none";
-        }
-
-        button.addEventListener("click", function() {
-            if (list.classList.contains("expanded")) {
-                list.style.maxHeight = "130px";
-                list.classList.remove("expanded");
-                this.innerHTML = '<i class="fa fa-angle-down me-1"></i> More';
-            } else {
-                list.style.maxHeight = list.scrollHeight + "px";
-                list.classList.add("expanded");
-                this.innerHTML = '<i class="fa fa-angle-up me-1"></i> Less';
-            }
-        });
-    });
-</script>
-
 
 
 {% endblock content %}
