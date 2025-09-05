@@ -114,16 +114,16 @@ body {
   border-radius: 8px;
 }
 .main_list_anchor:hover p{
-  padding-left: 5px;
+  padding-left: 10px;
   transition: all 0.3s ease;
 }
 .sidebar-main-content p{
-    width: 200px;
+    width: 150px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    margin-bottom: 1rem;
     padding: 5px 0;
+    margin-bottom: 0rem;
 }
 .sidebar-main-content{
     max-height: 100vh;
@@ -1921,7 +1921,7 @@ html.dark .profile-container{
 .sidebardropdown {
     position: absolute;
     right: 0;
-    bottom: 0;
+    bottom: -2.4px;
     display: none;
 }
 .has-dropdown:hover .sidebardropdown{
@@ -1932,18 +1932,29 @@ html.dark .profile-container{
     border: 0;
     color: #0d0d0d;
 }
+.has-dropdown:hover .main_list_anchor {
+  background-color: #eaeaea !important;
+  border-radius: 8px;
+}
+.has-dropdown:hover .main_list_anchor p{
+  padding-left: 10px;
+  transition: all 0.3s ease;
+}
 .sidebardropdown .custom-dropdown-menu {
-    width: 100px;
+    width: 75px;
     border-radius: 16px;
-    min-width: 100px;
+    min-width: 75px;
     transform: translate(0px, 28px) !important;
+    left: -39px !important;
+    top: -56px !important;
+    height: fit-content;
 }
 .sidebar_wrapper .sidebar li {
     border-radius: 10px;
 }
 .sidebardropdown .dropdown-menu .dropdown-item {
-    font-size: 14px;
-    padding: 2px 5px;
+    font-size: 13px;
+    padding: 6px 3px 3px;
     font-weight: 600;
 }
 .sidebardropdown .dropdown-menu .dropdown-item:hover, .sidebardropdown .dropdown-menu .dropdown-item:active {
@@ -1952,12 +1963,12 @@ html.dark .profile-container{
 }
 
 .sidebardropdown .dropdown-menu .dropdown-item .fa {
-    font-size: 15px;
+    font-size: 13px;
     padding: 0 6px;
 }
 .sidebardropdown .btn:first-child:active{
     color: #000;
-    background-color: #f6f7fc;
+    background-color: transparent;
 }
 .dropdown-toggle::after{
     display: none;
