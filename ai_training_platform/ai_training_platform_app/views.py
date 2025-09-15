@@ -961,3 +961,9 @@ def update_user_profile(request):
 #         return JsonResponse({"error": f"JSON decode error: {str(e)}"}, status=400)
 #     except Exception as e:
 #         return JsonResponse({"error": f"An error occurred: {str(e)}"}, status=500)
+
+def custom_404(request, exception):
+    return render(request, '404.html', status=404)
+
+def custom_500(request):
+    return render(request, '505.html', status=500)
