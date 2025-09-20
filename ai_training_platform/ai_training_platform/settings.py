@@ -11,7 +11,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent  # Use Path for consistency
 SECRET_KEY = 'django-insecure-sq&cr&4ay18k@ukfv^30jh$m5!mu^o9vx-y7a_76kog3qeda%c'
 
 # Debug mode should be False in production for security
-DEBUG = True
+DEBUG = os.environ.get('DEBUG').lower() == 'true'
 
 # Replace with the actual URL of your walletmanager.js hosted on the CDN
 CDN_URL = os.getenv('CDN_URL') # Correct CDN URL

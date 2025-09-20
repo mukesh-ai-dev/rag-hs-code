@@ -18,9 +18,17 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
+import os
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
     path('', include('ai_training_platform_app.urls')),
     
 ] 
+
+if os.environ.get('DJANGO_ADMIN', 'False').lower() == 'true':
+    urlpatterns += [
+        path('admin/', admin.site.urls),
+    ]
+
+handler404 = 'ai_training_platform_app.views.custom_404'
+handler500 = 'ai_training_platform_app.views.custom_500'
