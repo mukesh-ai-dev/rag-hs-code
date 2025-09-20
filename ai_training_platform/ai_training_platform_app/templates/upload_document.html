@@ -283,85 +283,153 @@
             }
             setTimeout(scrollToBottom, 100);
             $("#main_loader").fadeIn();
+            disableChatInput();
         }
     </script>
+<script>
+    const csrf_token = "{{ csrf_token }}";
+    let isUserSendingMessage = false;
 
-    <script>
-        const csrf_token = "{{ csrf_token }}";
-        $(document).ready(function() {
-            try {
-                var socket = io("{{socket_io_server_url}}");
-                socket.on('connect', function() {
-                    console.log('Connected to socket server');
-                });
-                console.log('isUserSendingMessage: ', isUserSendingMessage)
-                socket.on('connect_error', function(error) {
-                    if (isUserSendingMessage) {
-                        console.error('Socket connection failed:', error);
+    $(document).ready(function () {
+        try {
+            var socket = io("{{socket_io_server_url}}");
+
+            socket.on("connect", function () {
+                console.log("Connected to socket server");
+                console.log("Checking for retry flag...");
+                
+                if (localStorage.getItem("retry") === "true") {
+                    let retryMessage = localStorage.getItem("retryMessage");
+                    if (retryMessage && retryMessage.trim() !== '') {
+                        console.log("Retrying with message:", retryMessage);
+                        socket.emit("user-message", retryMessage);
+                        localStorage.removeItem("retry");
+                        localStorage.removeItem("retryMessage");
+                    } else {
+                        console.warn("Retry flag found, but retryMessage is empty. Aborting retry.");
+                    }
+                } 
+                else {
+                    let lastUserMessage = localStorage.getItem("lastUserMessage");
+                    if (lastUserMessage) {
+                        socket.emit("user-message", lastUserMessage);
+                    }
+                }
+            });
+
+            socket.on("connect_error", function (error) {
+                if (isUserSendingMessage) {
+                    console.error("Socket connection failed:", error);
+                    $("#main_loader").fadeOut();
+                    enableChatInput(); 
+                    const searchWrap = document.querySelector(".search-wrap");
+                    const tryAgainLoader = document.createElement("div");
+                    tryAgainLoader.classList.add("try-again-loader");
+                    tryAgainLoader.innerHTML = `
+                        <div class="loader-container" style="position: relative; width: 30px; height: 30px;">
+                            <div class="circle" style="width: 20px; height: 20px;"></div>
+                        </div>
+                        <span>Try Again</span>
+                    `;
+                    tryAgainLoader.style.position = "absolute";
+                    tryAgainLoader.style.top = "-40px";
+                    tryAgainLoader.style.left = "0";
+                    tryAgainLoader.style.display = "flex";
+                    tryAgainLoader.style.alignItems = "center";
+                    searchWrap.appendChild(tryAgainLoader);
+                    tryAgainLoader.addEventListener("click", function () {
+                        console.log("Retry button clicked. Saving retry info...");
+                        localStorage.setItem("retry", "true");
+                        localStorage.setItem("retryMessage", localStorage.getItem("lastUserMessage"));
+                        console.log("localStorage saved. Now reloading.");
+                       onclick="showRetryMessage()"
+
+                    });
+                    setTimeout(() => {
+                        tryAgainLoader.remove();
+                    }, 9000);
+                    isUserSendingMessage = false;
+                }
+            });
+
+            window.sendUserMessage = function(message) {
+                if (message && message.trim() !== '') {
+                    isUserSendingMessage = true;
+                    console.log("Saving message to localStorage:", message);
+                    localStorage.setItem("lastUserMessage", message);
+                    socket.emit("user-message", message);
+                } else {
+                    console.warn("Message is empty. Not sending or saving.");
+                }
+            };
+
+            socket.on("model-query", function (data) {
+                console.log("Received 'model-query' event. Full data object:", data);
+                const hasFetchedRecentMessages =
+                    sessionStorage.getItem("hasFetchedRecentMessages") === "true";
+                if (!hasFetchedRecentMessages) {
+                    window.fetchRecentMessages();
+                }
+                var socket_data = data.response;
+                console.log("Checking condition: socket_data is valid?", !!socket_data, "and CSRF token matches?", csrf_token === data.csrf_token);
+
+                if (socket_data && csrf_token == data.csrf_token) {
+                    let responseText = socket_data.response;
+                    console.log("Condition met. Processing server response. Response Text:", responseText);
+                    if (
+                       typeof responseText === "string" && 
+                        responseText.includes("Error processing direct query: expected string or bytes-like object")
+                    ) {
                         $("#main_loader").fadeOut();
-                        
-                        // Display try again loader above the input box
-                        const searchWrap = document.querySelector(".search-wrap");
-                        const tryAgainLoader = document.createElement("div");
-                        tryAgainLoader.classList.add("try-again-loader");
-                        tryAgainLoader.innerHTML = `
-                            <div class="loader-container" style="position: relative; width: 30px; height: 30px;">
-                                <div class="circle" style="width: 20px; height: 20px;"></div>
+                        disableChatInput();
+                        const chatContainer = document.querySelector(".chat-container");
+                        const chatIncoming = document.createElement("div");
+                        chatIncoming.classList.add("chat-incoming");
+                        // Unique ID create (timestamp use karun)
+                        const retryId = "retry-block-" + Date.now();
+                        chatIncoming.setAttribute("id", retryId);
+
+                        chatIncoming.innerHTML = `
+                            <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+                                <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
+                                    onclick="showRetryMessage('${retryId}')">
+                                    <i class="fa fa-refresh"></i>
+                                </button>
                             </div>
-                            <span>Try Again</span>
                         `;
-                        tryAgainLoader.style.position = "absolute";
-                        tryAgainLoader.style.top = "-40px";
-                        tryAgainLoader.style.left = "0";
-                        tryAgainLoader.style.display = "flex";
-                        tryAgainLoader.style.alignItems = "center";
-                        searchWrap.appendChild(tryAgainLoader);
 
-                        // Hide the loader after 2 seconds
-                        setTimeout(() => {
-                            tryAgainLoader.remove();
-                        }, 9000);
 
-                        isUserSendingMessage = false
-                    }
-                });
-                socket.on("model-query", function(data) {
-                    const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true'
-                    if (!hasFetchedRecentMessages) {
-                        console.log('inside upload documents fetchRecentMessages');
-                        window.fetchRecentMessages();
-                    }
-                    var socket_data = data.response;
-                    if (socket_data) {
-                        if(csrf_token == data.csrf_token) {
-                            $("#main_loader").fadeOut();
-                            console.log('socket_data: ', socket_data)
-                            console.log('socket data response: ', socket_data.response)
-                            const chatContainer = document.querySelector(".chat-container");
-                            const chatIncoming = document.createElement("div");
-                            chatIncoming.classList.add("chat-incoming");
-                            // const formattedResponse = socket_data.response.replace(/<\/p>/g, '</p><br/>');
-                            // const formattedResponse = socket_data.response.replace(/<\/p>\s*<p>/g, '</p><br/><p>');
-                            const formattedResponse = socket_data.response;
-                            chatIncoming.innerHTML = `
-                                <div class='chat-content'>
-                                    <div class='chat-details'>
-                                        ${formattedResponse}
-                                    </div>
-                                    <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
+                        chatContainer.appendChild(chatIncoming);
+                    } else {
+                        $("#main_loader").fadeOut();
+                        enableChatInput(); 
+                        const chatContainer = document.querySelector(".chat-container");
+                        const chatIncoming = document.createElement("div");
+                        chatIncoming.classList.add("chat-incoming");
+                        chatIncoming.innerHTML = `
+                            <div class='chat-content'>
+                                <div class='chat-details'>
+                                    ${responseText}
                                 </div>
-                            `;
-                            chatContainer.appendChild(chatIncoming);
-                            setTimeout(scrollToBottom, 100);
-                            sessionStorage.setItem('hasFetchedRecentMessages', true);
+                                <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
+                            </div>
+                        `;
+                        chatContainer.appendChild(chatIncoming);
+                        if (localStorage.getItem("retry") === "true") {
+                            localStorage.removeItem("retry");
+                            localStorage.removeItem("retryMessage");
                         }
                     }
-                });
-            } catch (error) {
-                console.log('inside catch block of socket')
-            }
-        })
-    </script>
+                    setTimeout(scrollToBottom, 100);
+                    sessionStorage.setItem("hasFetchedRecentMessages", true);
+                }
+            });
+        } catch (error) {
+            console.log("inside catch block of socket", error);
+        }
+    });
+</script>
+
     <script>
         function copyResponse(element) {
             const chatDetails = element.closest('.chat-content').querySelector('.chat-details');
@@ -552,6 +620,105 @@
   
 });
 
+function disableChatInput() {
+    const chatInput = document.getElementById("chat-input-text");
+    const sendBtn = document.getElementById("send-btn");
+
+    if (chatInput) chatInput.setAttribute("disabled", "true");
+    if (sendBtn) sendBtn.style.pointerEvents = "none"; 
+    if (sendBtn) sendBtn.style.opacity = "0.5";        
+}
+
+function enableChatInput() {
+    const chatInput = document.getElementById("chat-input-text");
+    const sendBtn = document.getElementById("send-btn");
+
+    if (chatInput) chatInput.removeAttribute("disabled");
+    if (sendBtn) sendBtn.style.pointerEvents = "auto";
+    if (sendBtn) sendBtn.style.opacity = "1";
+}
+
+function showRetryMessage(retryId) {
+    $("#main_loader").fadeIn();  
+
+    setTimeout(() => {
+        $("#main_loader").fadeOut(); 
+
+        const retryBlock = document.getElementById(retryId);
+        if (retryBlock) {
+            retryBlock.innerHTML = `
+                <div style="background:#f1f1f1; padding:10px 14px; border-radius:8px; margin:8px 0; display:inline-block;">
+            I am unable to process your query due to some trouble, let's try with a new prompt.
+        </div>
+
+            `;
+        }
+
+        enableChatInput();
+    }, 3000); 
+}
+
     </script>
-    
+  <script>
+   
+    let sessionTimeout;
+    const SESSION_DURATION = 15 * 60 * 1000; // 1 min demo
+
+    function startSessionTimer() {
+        clearTimeout(sessionTimeout);
+        sessionTimeout = setTimeout(endSession, SESSION_DURATION);
+    }
+
+    function endSession() {
+        disableChatInput();
+
+        // 🔹 Remove small typing loader (gol loader in chat, if any)
+        document.querySelectorAll(".typing-loader").forEach(el => el.remove());
+
+        //  DO NOT show main_loader on timeout
+        $("#main_loader").hide();
+
+        const chatContainer = document.querySelector(".chat-container");
+
+        // Unique retry block ID
+        const retryId = "session-retry-" + Date.now();
+        const chatIncoming = document.createElement("div");
+        chatIncoming.classList.add("chat-incoming");
+        chatIncoming.setAttribute("id", retryId);
+
+        // Retry button
+        chatIncoming.innerHTML = `
+            <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+                <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
+                    onclick="retrySession('${retryId}')">
+                    <i class="fa fa-refresh"></i>
+                </button>
+            </div>
+        `;
+
+        chatContainer.appendChild(chatIncoming);
+        scrollToBottom();
+    }
+
+    function retrySession(retryId) {
+        // Retry button click → reload page
+        $("#main_loader").fadeIn(); // loader visible only on reload
+        document.getElementById(retryId).remove();
+        location.reload();
+    }
+
+    function resetSessionOnActivity() {
+        enableChatInput(); // User active → enable input
+        startSessionTimer(); // Reset timer
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        startSessionTimer();
+
+        // Reset timer on activity
+        document.addEventListener("keydown", resetSessionOnActivity);
+        document.addEventListener("click", resetSessionOnActivity);
+    });
+</script>
+
 {% endblock content %}
