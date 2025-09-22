@@ -34,7 +34,19 @@
            <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
            
               <div class="d-flex flex-wrap flex-column flex-sm-row align-items-sm-center justify-content-end right-nav ps-0">
-
+                    
+                <div class="d-flex align-items-center gap-3 me-3">
+                    <div>
+                        <a href="#">
+                            <img src="{% static 'assets/media/app/header-share-icon.svg' %}" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                    <div>
+                        <a href="#">
+                            <img src="{% static 'assets/media/app/header-download-icon.svg' %}" alt="" class="img-fluid">
+                        </a>
+                    </div>
+                </div>
                    <div class="dropdown">
                      {# The img tag is already correct from previous iterations #}
                      <img src="{{ request.session.profile_pic|default:'/static/assets/uploads/default-profile.png' }}" alt="Profile Picture" class="profile-preview">

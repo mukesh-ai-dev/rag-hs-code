@@ -1,724 +1,731 @@
 {% extends "base.html" %}
 {% load static %}
 {% block content %}
-     
-         
-    <style>
-        .loader-container {
-            position: relative;
-            width: 150px;
-            height: 150px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding-left: 10%;
-        }
-        @media(max-width:576px){
-            .loader-container {
-            width: 80px;
-            height: 80px;
-            padding-left: 1%;
-           }
-        }
-
-
-        .circle {
-            position: absolute;
-            width: 30px;
-            height: 30px;
-            border: 2px solid #3498db;
-            border-radius: 50%;
-            border-top: 5px solid transparent;
-            animation: rotate 1s linear infinite;
-        }
-
-        .logo {
-            position: absolute;
-            width: 15px;
-            height: 15px;
-            z-index: 10;
-        }
-
-        /* Animation for the rotating circle */
-        @keyframes rotate {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .try-again-loader {
-            position: absolute;
-            top: -40px;
-            left: 0;
-            display: flex;
-            align-items: center;
-        }
-
-        .try-again-loader .loader-container {
-            position: relative;
-            width: 30px;
-            height: 30px;
-        }
-
-        .try-again-loader .circle {
-            position: absolute;
-            width: 20px;
-            height: 20px;
-            border: 2px solid #3498db;
-            border-radius: 50%;
-            border-top: 2px solid transparent;
-            animation: rotate 1s linear infinite;
-        }
-
-        @keyframes rotate {
-            0% {
-                transform: rotate(0deg);
-            }
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-    </style>
-    <main class="stickyContent" id="chat1-content">
-    <!-- landing page text  -->
-    <!-- <div class="assist-text ">
-        <span>Hi Devid,</span><br>
-        <span>How may I assist you today?</span>
-    </div> -->
-    <!-- /landing page text  -->
-    <!-- loader -->
-    <!-- <div class="loader-wrapper flex-column ">
-        <span class="loader"></span>
-        <p class="mt-2">Your document has been submitted successfully. Please wait while the model is being trained.</p>
-    </div> -->
-    <!-- /loader -->
-    <!-- chat  -->
-    <div class="assist-text" id="welcome_div">
-        <span>Hi {{user_name}},<br>How may I assist you today?</span>
-    </div>
-    <div class="chat-container" >
-        {% for chat in chats %}
-            {% if chat.Owner == 'User' %}
-            <div class="chat-outgoing">
-                <div class="chat-content gap-2">
-                    <div class="chat-details">
-                        <p>{{chat.Message}}</p>
-                    </div>
-                    <span onclick="copyResponse(this)" class="material-symbols-rounded"><i class="fa fa-clone" aria-hidden="true"></i></span>
-                </div>
-            </div>
-            {% endif %}
-
-            {% if chat.Owner == 'AI BOT' %}
-            <div class="chat-incoming">
-                <div class="chat-content gap-2">
-                    <div class="chat-details">
-                        <p>{{ chat.Message|safe }}</p>
-                    </div>
-                    <span onclick="copyResponse(this)" class="material-symbols-rounded"><i class="fa fa-clone" aria-hidden="true"></i></span>
-                </div>
-               
-            </div>   
-             
-            {% endif %}
-        {% endfor %}
-    </div>
-     <!-- /chat  -->
-    </main>
-    <!-- <div id="loader" class="dot-loader" style="display: none;">
-        <div class="dot"></div>
-    </div> -->
-
-    <div id="main_loader" class="loader-container" style="position: relative; display: none;">
-        <div class="circle"></div>
-        <img class="logo" src="{% static 'assets/media/app/mini-logo.svg' %}" alt="Logo">
-    </div>
-
-    <footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
-    <div class="typing-container">
-        <div class="typing-content">
-            <div class="typing-textarea">
-                <textarea id="chat-input-text" spellcheck="false" placeholder="Ask your queries" required></textarea>
-                <!-- <span id="send-btn" class="material-symbols-rounded">send</span> -->
-                <span id="send-btn">
-                    <img src="{% static 'assets/media/images/iconoir_send-solid.svg' %}" alt="">
-                </span>
-            </div>
-            <!-- <div class="file d-flex align-items-center">
-                <label id="upload-btn" for="input-file" class="px-3">
-                    <img src="{% static 'assets/media/images/proicons_file-add.svg' %}" alt="">
-                </label>
-                <input id="input-file" type="file" disabled>
-            </div> -->
-        </div>
-    </div>
-    <button id="scrollToBottomBtn" class="scrollToBottomBtn shadow-sm" style="display: none;">
-    <i class="fa fa-arrow-down d-flex" aria-hidden="true"></i>
-    </button>
-    </footer>
-      
-
- <script>
-    document.addEventListener("DOMContentLoaded", function () {
+<style>
+	.loader-container {
+	position: relative;
+	width: 150px;
+	height: 150px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	/* padding-left: 10%; */
+    margin: 0px auto;
+	}
+	@media(max-width:576px){
+	.loader-container {w
+	width: 80px;
+	height: 80px;
+	padding-left: 1%;
+	}
+	}
+	.circle {
+	position: absolute;
+	width: 30px;
+	height: 30px;
+	border: 2px solid #3498db;
+	border-radius: 50%;
+	border-top: 5px solid transparent;
+	animation: rotate 1s linear infinite;
+	}
+	.logo {
+	position: absolute;
+	width: 15px;
+	height: 15px;
+	z-index: 10;
+	}
+	/* Animation for the rotating circle */
+	@keyframes rotate {
+	0% {
+	transform: rotate(0deg);
+	}
+	100% {
+	transform: rotate(360deg);
+	}
+	}
+	.try-again-loader {
+	position: absolute;
+	top: -40px;
+	left: 0;
+	display: flex;
+	align-items: center;
+	}
+	.try-again-loader .loader-container {
+	position: relative;
+	width: 30px;
+	height: 30px;
+	}
+	.try-again-loader .circle {
+	position: absolute;
+	width: 20px;
+	height: 20px;
+	border: 2px solid #3498db;
+	border-radius: 50%;
+	border-top: 2px solid transparent;
+	animation: rotate 1s linear infinite;
+	}
+	@keyframes rotate {
+	0% {
+	transform: rotate(0deg);
+	}
+	100% {
+	transform: rotate(360deg);
+	}
+	}
+</style>
+<main class="stickyContent" id="chat1-content">
+	<!-- landing page text  -->
+	<!-- <div class="assist-text ">
+		<span>Hi Devid,</span><br>
+		<span>How may I assist you today?</span>
+		</div> -->
+	<!-- /landing page text  -->
+	<!-- loader -->
+	<!-- <div class="loader-wrapper flex-column ">
+		<span class="loader"></span>
+		<p class="mt-2">Your document has been submitted successfully. Please wait while the model is being trained.</p>
+		</div> -->
+	<!-- /loader -->
+	<!-- chat  -->
+	<div class="assist-text" id="welcome_div">
+		<span>Hi {{user_name}},<br>How may I assist you today?</span>
+	</div>
+	<div class="chat-container" >
         
-        $("#upload-btn").click(function () {
-            $("#input-file").trigger("click");
-        });
-
-        const chatInput = document.querySelector("#chat-input-text");
-
-        const initialInputHeight = chatInput.scrollHeight;
-
-        chatInput.addEventListener("input", () => {
-            chatInput.style.height = `${initialInputHeight}px`; 
-            chatInput.style.height = `${chatInput.scrollHeight}px`;
-        });
-
-        function resetInputHeightTo100px() {
-            chatInput.style.height = "35px";
-        }
-
-        chatInput.addEventListener("keydown", function (event) {
-            if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault(); 
-                chatInput.value = ""; 
-                resetInputHeightTo100px();
-            }
-        });
-
-        const sendBtn = document.querySelector("#send-btn");
-        if (sendBtn) {
-            sendBtn.addEventListener("click", function () {
-                chatInput.value = ""; 
-                resetInputHeightTo100px();
-            });
-        }
-    });
-</script>
-
-
-    <script>
-        userMessage = document.getElementsByClassName('chat-outgoing')
-        if (userMessage.length > 0) {
-            document.getElementById('welcome_div').style.display = 'none';
-            document.getElementById('search-wrap').style.marginBottom = '0';
-        }
-    </script>
-
-    <script>
-    const dropdownItems = document.querySelectorAll('.model_type');
-        let is_employee = '{{ is_employee }}';
-        let model_type = 'User';
-        if (is_employee === 'True') {
-            model_type = 'Employee';
-        }
-
-        dropdownItems.forEach(item  => {
-            item.addEventListener('click', function(event) {
-                event.preventDefault();
-
-                model_type = item.getAttribute('data-value');
-                dropdownItems.forEach(i => i.classList.remove('active'));
-                item.classList.add('active');
-                console.log('model_type: ', model_type);
-            })
-        })
-        const sendButton = $("#send-btn");
-        const queryTextInput = document.getElementById("chat-input-text");
-        sendButton.on('click', () => {
-            if (String(queryTextInput.value).trim() !== '') {
-                sendQuery();
-            }
-        })
-
-        queryTextInput.addEventListener('keydown', function(event) {
-            if(String(queryTextInput.value).trim() != '') {
-                if(event.key === 'Enter') {
-                    if (event.shiftKey) {
-                        return;
-                    } else {
-                        event.preventDefault();
-                        sendQuery()
-                    }
-                }
-            }
-        });
-
-        isUserSendingMessage = false
-        function sendQuery() {
-            $.ajax({
-                url: "{% url 'query' id=id %}",
-                method: "POST",
-                data: {
-                    'query_text': queryTextInput.value.trim(),
-                    'model_type': model_type,
-                    'csrfmiddlewaretoken': '{{ csrf_token }}'
-                },
-            })
-            isUserSendingMessage = true
-
-            document.getElementById("welcome_div").style.display = 'none';
-            const userInput = document.getElementById("chat-input-text").value;
-            const chatContainer = document.querySelector(".chat-container");
-            const chatOutgoing = document.createElement("div");
-            chatOutgoing.classList.add("chat-outgoing");
-            chatOutgoing.innerHTML = `
-                <div class='chat-content'>
-                    <div class='chat-details'>
-                        <p>${userInput}</p>
-                    </div>
-                    <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
-                </div>
-            `;
-            chatContainer.appendChild(chatOutgoing);
-            queryTextInput.value = "";
-            function scrollToBottom() {
-                var chatContainer = document.getElementById("chat1-content");
-                if (chatContainer) {
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-                }
-            }
-            setTimeout(scrollToBottom, 100);
-            $("#main_loader").fadeIn();
-            disableChatInput();
-        }
-    </script>
-<script>
-    const csrf_token = "{{ csrf_token }}";
-    let isUserSendingMessage = false;
-
-    $(document).ready(function () {
-        try {
-            var socket = io("{{socket_io_server_url}}");
-
-            socket.on("connect", function () {
-                console.log("Connected to socket server");
-                console.log("Checking for retry flag...");
-                
-                if (localStorage.getItem("retry") === "true") {
-                    let retryMessage = localStorage.getItem("retryMessage");
-                    if (retryMessage && retryMessage.trim() !== '') {
-                        console.log("Retrying with message:", retryMessage);
-                        socket.emit("user-message", retryMessage);
-                        localStorage.removeItem("retry");
-                        localStorage.removeItem("retryMessage");
-                    } else {
-                        console.warn("Retry flag found, but retryMessage is empty. Aborting retry.");
-                    }
-                } 
-                else {
-                    let lastUserMessage = localStorage.getItem("lastUserMessage");
-                    if (lastUserMessage) {
-                        socket.emit("user-message", lastUserMessage);
-                    }
-                }
-            });
-
-            socket.on("connect_error", function (error) {
-                if (isUserSendingMessage) {
-                    console.error("Socket connection failed:", error);
-                    $("#main_loader").fadeOut();
-                    enableChatInput(); 
-                    const searchWrap = document.querySelector(".search-wrap");
-                    const tryAgainLoader = document.createElement("div");
-                    tryAgainLoader.classList.add("try-again-loader");
-                    tryAgainLoader.innerHTML = `
-                        <div class="loader-container" style="position: relative; width: 30px; height: 30px;">
-                            <div class="circle" style="width: 20px; height: 20px;"></div>
-                        </div>
-                        <span>Try Again</span>
-                    `;
-                    tryAgainLoader.style.position = "absolute";
-                    tryAgainLoader.style.top = "-40px";
-                    tryAgainLoader.style.left = "0";
-                    tryAgainLoader.style.display = "flex";
-                    tryAgainLoader.style.alignItems = "center";
-                    searchWrap.appendChild(tryAgainLoader);
-                    tryAgainLoader.addEventListener("click", function () {
-                        console.log("Retry button clicked. Saving retry info...");
-                        localStorage.setItem("retry", "true");
-                        localStorage.setItem("retryMessage", localStorage.getItem("lastUserMessage"));
-                        console.log("localStorage saved. Now reloading.");
-                       onclick="showRetryMessage()"
-
-                    });
-                    setTimeout(() => {
-                        tryAgainLoader.remove();
-                    }, 9000);
-                    isUserSendingMessage = false;
-                }
-            });
-
-            window.sendUserMessage = function(message) {
-                if (message && message.trim() !== '') {
-                    isUserSendingMessage = true;
-                    console.log("Saving message to localStorage:", message);
-                    localStorage.setItem("lastUserMessage", message);
-                    socket.emit("user-message", message);
-                } else {
-                    console.warn("Message is empty. Not sending or saving.");
-                }
-            };
-
-            socket.on("model-query", function (data) {
-                console.log("Received 'model-query' event. Full data object:", data);
-                const hasFetchedRecentMessages =
-                    sessionStorage.getItem("hasFetchedRecentMessages") === "true";
-                if (!hasFetchedRecentMessages) {
-                    window.fetchRecentMessages();
-                }
-                var socket_data = data.response;
-                console.log("Checking condition: socket_data is valid?", !!socket_data, "and CSRF token matches?", csrf_token === data.csrf_token);
-
-                if (socket_data && csrf_token == data.csrf_token) {
-                    let responseText = socket_data.response;
-                    console.log("Condition met. Processing server response. Response Text:", responseText);
-                    if (
-                       typeof responseText === "string" && 
-                        responseText.includes("Error processing direct query: expected string or bytes-like object")
-                    ) {
-                        $("#main_loader").fadeOut();
-                        disableChatInput();
-                        const chatContainer = document.querySelector(".chat-container");
-                        const chatIncoming = document.createElement("div");
-                        chatIncoming.classList.add("chat-incoming");
-                        // Unique ID create (timestamp use karun)
-                        const retryId = "retry-block-" + Date.now();
-                        chatIncoming.setAttribute("id", retryId);
-
-                        chatIncoming.innerHTML = `
-                            <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
-                                <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
-                                    onclick="showRetryMessage('${retryId}')">
-                                    <i class="fa fa-refresh"></i>
-                                </button>
-                            </div>
-                        `;
-
-
-                        chatContainer.appendChild(chatIncoming);
-                    } else {
-                        $("#main_loader").fadeOut();
-                        enableChatInput(); 
-                        const chatContainer = document.querySelector(".chat-container");
-                        const chatIncoming = document.createElement("div");
-                        chatIncoming.classList.add("chat-incoming");
-                        chatIncoming.innerHTML = `
-                            <div class='chat-content'>
-                                <div class='chat-details'>
-                                    ${responseText}
-                                </div>
-                                <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
-                            </div>
-                        `;
-                        chatContainer.appendChild(chatIncoming);
-                        if (localStorage.getItem("retry") === "true") {
-                            localStorage.removeItem("retry");
-                            localStorage.removeItem("retryMessage");
-                        }
-                    }
-                    setTimeout(scrollToBottom, 100);
-                    sessionStorage.setItem("hasFetchedRecentMessages", true);
-                }
-            });
-        } catch (error) {
-            console.log("inside catch block of socket", error);
-        }
-    });
-</script>
-
-    <script>
-        function copyResponse(element) {
-            const chatDetails = element.closest('.chat-content').querySelector('.chat-details');
-            const textToCopy = chatDetails.innerText;
-
-            navigator.clipboard.writeText(textToCopy).then(() => {
-                console.log('Text copied to clipboard!');
-
-                const originalIcon = element.innerHTML;
-                element.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i>';
-                element.classList.add('copied');
-
-                setTimeout(() => {
-                    element.innerHTML = originalIcon;
-                    element.classList.remove('copied');
-                }, 3000);
-            }).catch((err) => {
-                console.log('Failed to copy text: ' + err);
-            });
-        }
-    </script>
-
-    <script>
-        const chatContainer = document.querySelector('.chat-container');
-        const scrollBtn = document.getElementById('scrollToBottomBtn');
-
-        // Scroll to bottom function
-        function scrollToBottom() {
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }
-
-        // Show/hide button based on scroll position
-        chatContainer.addEventListener('scroll', () => {
-            if (chatContainer.scrollHeight - chatContainer.scrollTop > chatContainer.clientHeight + 50) {
-                scrollBtn.style.display = 'block';
-            } else {
-                scrollBtn.style.display = 'none';
-            }
-        });
-
-        // Ensure chat auto-scrolls to bottom on new message
-        const observer = new MutationObserver(scrollToBottom);
-        observer.observe(chatContainer, { childList: true });
-
-    </script>
-
-   
-
-    <!-- <script>
-        window.onload = function () {
-            setTimeout(() => {
-                var chatContainer = document.getElementById("chat1-content");
-                if (chatContainer) {
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-                }
-            }, 1000); // Ensures content is fully loaded before scrolling
-        };
-    
-        // Function to scroll to bottom
-        function scrollToBottom() {
-            var chatContainer = document.getElementById("chat1-content");
-            if (chatContainer) {
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }
-        }
-
-         // Scroll when the send button is clicked
-        document.addEventListener("DOMContentLoaded", function () {
-            var sendButton = document.getElementById("send-btn");
-            if (sendButton) {
-                sendButton.addEventListener("click", function () {
-                    setTimeout(scrollToBottom, 100); // Delay to allow message to render
-                });
-            }
-        });
-    
-        document.addEventListener("DOMContentLoaded", function () {
-            var chatContainer = document.getElementById("chat1-content");
-            var scrollButton = document.createElement("button");
-            scrollButton.innerText = "⬇ Scroll to Bottom";
-            scrollButton.style.position = "fixed";
-            scrollButton.style.bottom = "20px";
-            scrollButton.style.right = "20px";
-            scrollButton.style.padding = "10px 15px";
-            scrollButton.style.fontSize = "14px";
-            scrollButton.style.background = "#007bff";
-            scrollButton.style.color = "#fff";
-            scrollButton.style.border = "none";
-            scrollButton.style.borderRadius = "5px";
-            scrollButton.style.cursor = "pointer";
-            scrollButton.style.display = "none"; // Hidden initially
-            document.body.appendChild(scrollButton);
-    
-            // Show the button when user scrolls up
-            chatContainer.addEventListener("scroll", function () {
-                if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
-                    scrollButton.style.display = "block";
-                } else {
-                    scrollButton.style.display = "none";
-                }
-            });
-    
-            // Scroll to bottom when button is clicked
-            scrollButton.addEventListener("click", function () {
-                scrollToBottom();
-            });
-        });
-    </script> -->
-    
-    <script>
-        window.onload = function () {
-            setTimeout(() => {
-                var chatContainer = document.getElementById("chat1-content");
-                if (chatContainer) {
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
-                }
-            }, 1000); // Ensures content is fully loaded before scrolling
-        };
-    
-        // Function to scroll to bottom
-        function scrollToBottom() {
-            var chatContainer = document.getElementById("chat1-content");
-            if (chatContainer) {
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }
-        }
-    
-        // Scroll when the send button is clicked
-        document.addEventListener("DOMContentLoaded", function () {
-            var sendButton = document.getElementById("send-btn");
-            var scrollButton = document.getElementById("scrollToBottomBtn"); 
-            var chatContainer = document.getElementById("chat1-content");
-            const queryTextInput = document.getElementById("chat-input-text");
-    
-            if (sendButton) {
-                sendButton.addEventListener("click", function () {
-                    setTimeout(scrollToBottom, 100); // Delay to allow message to render
-                });
-
-                queryTextInput.addEventListener('keydown', function(event) {
-                    if (String(queryTextInput.value).trim() != '') {
-                        if (event.key === 'Enter') {
-                            if (event.shiftKey) {
-                                return;
-                            } else {
-                                event.preventDefault();
-                                setTimeout(scrollToBottom, 100); // Delay to allow message to render
-                            }
-                        }
-                    }
-                });
-            }
-    
-            if (chatContainer) {
-                // Show the button when user scrolls up
-                chatContainer.addEventListener("scroll", function () {
-                    if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
-                        scrollButton.style.display = "block";
-                    } else {
-                        scrollButton.style.display = "none";
-                    }
-                });
-    
-                // Scroll to bottom when button is clicked
-                if (scrollButton) {
-                    scrollButton.addEventListener("click", function () {
-                        scrollToBottom();
-                    });
-                }
-            }
-        });
-    </script>
-
-<script>
-   document.addEventListener("DOMContentLoaded", function() {
-    const chatInput = document.getElementById('chat-input-text');
-    const searchWrap = document.querySelector('.search-wrap');
-
-    if (chatInput && searchWrap) {
-        chatInput.addEventListener('keydown', function(event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();  
-                searchWrap.classList.add('mb-0');  
-                searchWrap.classList.add('search_stickfooter');
-            }
-        });
-    }
-  
-});
-
-function disableChatInput() {
-    const chatInput = document.getElementById("chat-input-text");
-    const sendBtn = document.getElementById("send-btn");
-
-    if (chatInput) chatInput.setAttribute("disabled", "true");
-    if (sendBtn) sendBtn.style.pointerEvents = "none"; 
-    if (sendBtn) sendBtn.style.opacity = "0.5";        
-}
-
-function enableChatInput() {
-    const chatInput = document.getElementById("chat-input-text");
-    const sendBtn = document.getElementById("send-btn");
-
-    if (chatInput) chatInput.removeAttribute("disabled");
-    if (sendBtn) sendBtn.style.pointerEvents = "auto";
-    if (sendBtn) sendBtn.style.opacity = "1";
-}
-
-function showRetryMessage(retryId) {
-    $("#main_loader").fadeIn();  
-
-    setTimeout(() => {
-        $("#main_loader").fadeOut(); 
-
-        const retryBlock = document.getElementById(retryId);
-        if (retryBlock) {
-            retryBlock.innerHTML = `
-                <div style="background:#f1f1f1; padding:10px 14px; border-radius:8px; margin:8px 0; display:inline-block;">
-            I am unable to process your query due to some trouble, let's try with a new prompt.
+        <div id="main_loader" class="loader-container" style="position: relative; display: none;">
+        	<div class="circle"></div>
+        	<img class="logo" src="{% static 'assets/media/app/mini-logo.svg' %}" alt="Logo">
         </div>
-
-            `;
-        }
-
-        enableChatInput();
-    }, 3000); 
-}
-
-    </script>
-  <script>
-   
-    let sessionTimeout;
-    const SESSION_DURATION = 15 * 60 * 1000; // 1 min demo
-
-    function startSessionTimer() {
-        clearTimeout(sessionTimeout);
-        sessionTimeout = setTimeout(endSession, SESSION_DURATION);
-    }
-
-    function endSession() {
-        disableChatInput();
-
-        // 🔹 Remove small typing loader (gol loader in chat, if any)
-        document.querySelectorAll(".typing-loader").forEach(el => el.remove());
-
-        //  DO NOT show main_loader on timeout
-        $("#main_loader").hide();
-
-        const chatContainer = document.querySelector(".chat-container");
-
-        // Unique retry block ID
-        const retryId = "session-retry-" + Date.now();
-        const chatIncoming = document.createElement("div");
-        chatIncoming.classList.add("chat-incoming");
-        chatIncoming.setAttribute("id", retryId);
-
-        // Retry button
-        chatIncoming.innerHTML = `
-            <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
-                <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
-                    onclick="retrySession('${retryId}')">
-                    <i class="fa fa-refresh"></i>
-                </button>
+		{% for chat in chats %}
+		{% if chat.Owner == 'User' %}
+		<div class="chat-outgoing">
+			<div class="chat-content gap-2">
+				<div class="chat-details">
+					<p>{{chat.Message}}</p>
+				</div>
+				<span onclick="copyResponse(this)" class="material-symbols-rounded"><i class="fa fa-clone" aria-hidden="true"></i></span>
+			</div>
+		</div>
+		{% endif %}
+		{% if chat.Owner == 'AI BOT' %}
+		<div class="chat-incoming">
+			<div class="chat-content gap-2">
+				<div class="chat-details">
+					<p>{{ chat.Message|safe }}</p>
+				</div>
+				<span onclick="copyResponse(this)" class="material-symbols-rounded"><i class="fa fa-clone" aria-hidden="true"></i></span>
+			</div>
+		</div>
+		{% endif %}
+		{% endfor %}
+	</div>
+	<!-- /chat  -->
+<footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
+	<div class="row g-3 d-flex align-items-center">
+        <div class="col-lg-12 col-12">
+            <div class="d-flex align-items-center">
+                <div class="flex-grow-1">
+                    <div class="typing-container">
+                		<div class="typing-content">
+                			<div class="typing-textarea">
+                				<textarea id="chat-input-text" spellcheck="false" placeholder="Type a message here..." required></textarea>
+                				<!-- <span id="send-btn" class="material-symbols-rounded">send</span> -->
+                				<div class="d-flex g-1 chat-input-icons">
+                                    <button type="button" class="btn btn-link">
+                                        <img src="{% static 'assets/media/app/chat-input-attachment.svg' %}" alt="" class="img-fluid">
+                                    </button>
+                                    <button type="button" class="btn btn-link">
+                                        <img src="{% static 'assets/media/app/chat-input-upload.svg' %}" alt="" class="img-fluid">
+                                    </button>
+                                    <button type="button" class="btn btn-link">
+                                        <img src="{% static 'assets/media/app/chat-input-emoticons.svg' %}" alt="" class="img-fluid">
+                                    </button>
+                                </div>
+                			</div>
+                		</div>
+                	</div>
+                </div>
+                <div class="text-center ms-3">
+        			<button id="send-btn" class="btn btn-gradient">
+        			    <img class="img-fluid img-30" src="{% static 'assets/media/app/chat-send-icon.svg' %}" alt="">
+        			</button>
+                </div>
             </div>
-        `;
-
-        chatContainer.appendChild(chatIncoming);
-        scrollToBottom();
-    }
-
-    function retrySession(retryId) {
-        // Retry button click → reload page
-        $("#main_loader").fadeIn(); // loader visible only on reload
-        document.getElementById(retryId).remove();
-        location.reload();
-    }
-
-    function resetSessionOnActivity() {
-        enableChatInput(); // User active → enable input
-        startSessionTimer(); // Reset timer
-    }
-
-    document.addEventListener("DOMContentLoaded", function () {
-        startSessionTimer();
-
-        // Reset timer on activity
-        document.addEventListener("keydown", resetSessionOnActivity);
-        document.addEventListener("click", resetSessionOnActivity);
-    });
+        </div>
+    </div>
+    <div class="row mt-3">
+        <div class="col-lg-12 col-12">
+            <span>
+                Shift + Enter for new line
+            </span>
+            <span class="user-away-dot mx-3"></span>
+            <span class="theme-color">
+                Powered by Furda AI
+            </span>
+        </div>
+    </div>
+	<button id="scrollToBottomBtn" class="scrollToBottomBtn shadow-sm" style="display: none;">
+	    <i class="fa fa-arrow-down d-flex" aria-hidden="true"></i>
+	</button>
+</footer>
+</main>
+<!-- <div id="loader" class="dot-loader" style="display: none;">
+	<div class="dot"></div>
+	</div> -->
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+	    
+	    $("#upload-btn").click(function () {
+	        $("#input-file").trigger("click");
+	    });
+	
+	    const chatInput = document.querySelector("#chat-input-text");
+	
+	    const initialInputHeight = chatInput.scrollHeight;
+	
+	    chatInput.addEventListener("input", () => {
+	        chatInput.style.height = `${initialInputHeight}px`; 
+	        chatInput.style.height = `${chatInput.scrollHeight}px`;
+	    });
+	
+	    function resetInputHeightTo100px() {
+	        chatInput.style.height = "35px";
+	    }
+	
+	    chatInput.addEventListener("keydown", function (event) {
+	        if (event.key === "Enter" && !event.shiftKey) {
+	            event.preventDefault(); 
+	            chatInput.value = ""; 
+	            resetInputHeightTo100px();
+	        }
+	    });
+	
+	    const sendBtn = document.querySelector("#send-btn");
+	    if (sendBtn) {
+	        sendBtn.addEventListener("click", function () {
+	            chatInput.value = ""; 
+	            resetInputHeightTo100px();
+	        });
+	    }
+	});
 </script>
-
+<script>
+	userMessage = document.getElementsByClassName('chat-outgoing')
+	if (userMessage.length > 0) {
+	    document.getElementById('welcome_div').style.display = 'none';
+	    document.getElementById('search-wrap').style.marginBottom = '0';
+	}
+</script>
+<script>
+	const dropdownItems = document.querySelectorAll('.model_type');
+	    let is_employee = '{{ is_employee }}';
+	    let model_type = 'User';
+	    if (is_employee === 'True') {
+	        model_type = 'Employee';
+	    }
+	
+	    dropdownItems.forEach(item  => {
+	        item.addEventListener('click', function(event) {
+	            event.preventDefault();
+	
+	            model_type = item.getAttribute('data-value');
+	            dropdownItems.forEach(i => i.classList.remove('active'));
+	            item.classList.add('active');
+	            console.log('model_type: ', model_type);
+	        })
+	    })
+	    const sendButton = $("#send-btn");
+	    const queryTextInput = document.getElementById("chat-input-text");
+	    sendButton.on('click', () => {
+	        if (String(queryTextInput.value).trim() !== '') {
+	            sendQuery();
+	        }
+	    })
+	
+	    queryTextInput.addEventListener('keydown', function(event) {
+	        if(String(queryTextInput.value).trim() != '') {
+	            if(event.key === 'Enter') {
+	                if (event.shiftKey) {
+	                    return;
+	                } else {
+	                    event.preventDefault();
+	                    sendQuery()
+	                }
+	            }
+	        }
+	    });
+	
+	    isUserSendingMessage = false
+	    function sendQuery() {
+	        $.ajax({
+	            url: "{% url 'query' id=id %}",
+	            method: "POST",
+	            data: {
+	                'query_text': queryTextInput.value.trim(),
+	                'model_type': model_type,
+	                'csrfmiddlewaretoken': '{{ csrf_token }}'
+	            },
+	        })
+	        isUserSendingMessage = true
+	
+	        document.getElementById("welcome_div").style.display = 'none';
+	        const userInput = document.getElementById("chat-input-text").value;
+	        const chatContainer = document.querySelector(".chat-container");
+	        const chatOutgoing = document.createElement("div");
+	        chatOutgoing.classList.add("chat-outgoing");
+	        chatOutgoing.innerHTML = `
+	            <div class='chat-content'>
+	                <div class='chat-details'>
+	                    <p>${userInput}</p>
+	                </div>
+    				<div class="d-flex gap-3 justify-content-end mt-2">
+    	                <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
+    				    <span class="material-symbols-rounded"><i class="fa fa-pencil"" aria-hidden="true"></i></span>
+                    </div>
+	            </div>
+	        `;
+	        chatContainer.appendChild(chatOutgoing);
+	        queryTextInput.value = "";
+	        function scrollToBottom() {
+	            var chatContainer = document.getElementById("chat1-content");
+	            if (chatContainer) {
+	                chatContainer.scrollTop = chatContainer.scrollHeight;
+	            }
+	        }
+	        setTimeout(scrollToBottom, 100);
+	        $("#main_loader").fadeIn();
+	        disableChatInput();
+	    }
+</script>
+<script>
+	const csrf_token = "{{ csrf_token }}";
+	let isUserSendingMessage = false;
+	
+	$(document).ready(function () {
+	    try {
+	        var socket = io("{{socket_io_server_url}}");
+	
+	        socket.on("connect", function () {
+	            console.log("Connected to socket server");
+	            console.log("Checking for retry flag...");
+	            
+	            if (localStorage.getItem("retry") === "true") {
+	                let retryMessage = localStorage.getItem("retryMessage");
+	                if (retryMessage && retryMessage.trim() !== '') {
+	                    console.log("Retrying with message:", retryMessage);
+	                    socket.emit("user-message", retryMessage);
+	                    localStorage.removeItem("retry");
+	                    localStorage.removeItem("retryMessage");
+	                } else {
+	                    console.warn("Retry flag found, but retryMessage is empty. Aborting retry.");
+	                }
+	            } 
+	            else {
+	                let lastUserMessage = localStorage.getItem("lastUserMessage");
+	                if (lastUserMessage) {
+	                    socket.emit("user-message", lastUserMessage);
+	                }
+	            }
+	        });
+	
+	        socket.on("connect_error", function (error) {
+	            if (isUserSendingMessage) {
+	                console.error("Socket connection failed:", error);
+	                $("#main_loader").fadeOut();
+	                enableChatInput(); 
+	                const searchWrap = document.querySelector(".search-wrap");
+	                const tryAgainLoader = document.createElement("div");
+	                tryAgainLoader.classList.add("try-again-loader");
+	                tryAgainLoader.innerHTML = `
+	                    <div class="loader-container" style="position: relative; width: 30px; height: 30px;">
+	                        <div class="circle" style="width: 20px; height: 20px;"></div>
+	                    </div>
+	                    <span>Try Again</span>
+	                `;
+	                tryAgainLoader.style.position = "absolute";
+	                tryAgainLoader.style.top = "-40px";
+	                tryAgainLoader.style.left = "0";
+	                tryAgainLoader.style.display = "flex";
+	                tryAgainLoader.style.alignItems = "center";
+	                searchWrap.appendChild(tryAgainLoader);
+	                tryAgainLoader.addEventListener("click", function () {
+	                    console.log("Retry button clicked. Saving retry info...");
+	                    localStorage.setItem("retry", "true");
+	                    localStorage.setItem("retryMessage", localStorage.getItem("lastUserMessage"));
+	                    console.log("localStorage saved. Now reloading.");
+	                   onclick="showRetryMessage()"
+	
+	                });
+	                setTimeout(() => {
+	                    tryAgainLoader.remove();
+	                }, 9000);
+	                isUserSendingMessage = false;
+	            }
+	        });
+	
+	        window.sendUserMessage = function(message) {
+	            if (message && message.trim() !== '') {
+	                isUserSendingMessage = true;
+	                console.log("Saving message to localStorage:", message);
+	                localStorage.setItem("lastUserMessage", message);
+	                socket.emit("user-message", message);
+	            } else {
+	                console.warn("Message is empty. Not sending or saving.");
+	            }
+	        };
+	
+	        socket.on("model-query", function (data) {
+	            console.log("Received 'model-query' event. Full data object:", data);
+	            const hasFetchedRecentMessages =
+	                sessionStorage.getItem("hasFetchedRecentMessages") === "true";
+	            if (!hasFetchedRecentMessages) {
+	                window.fetchRecentMessages();
+	            }
+	            var socket_data = data.response;
+	            console.log("Checking condition: socket_data is valid?", !!socket_data, "and CSRF token matches?", csrf_token === data.csrf_token);
+	
+	            if (socket_data && csrf_token == data.csrf_token) {
+	                let responseText = socket_data.response;
+	                console.log("Condition met. Processing server response. Response Text:", responseText);
+	                if (
+	                   typeof responseText === "string" && 
+	                    responseText.includes("Error processing direct query: expected string or bytes-like object")
+	                ) {
+	                    $("#main_loader").fadeOut();
+	                    disableChatInput();
+	                    const chatContainer = document.querySelector(".chat-container");
+	                    const chatIncoming = document.createElement("div");
+	                    chatIncoming.classList.add("chat-incoming");
+	                    // Unique ID create (timestamp use karun)
+	                    const retryId = "retry-block-" + Date.now();
+	                    chatIncoming.setAttribute("id", retryId);
+	
+	                    chatIncoming.innerHTML = `
+	                        <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+	                            <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
+	                                onclick="showRetryMessage('${retryId}')">
+	                                <i class="fa fa-refresh"></i>
+	                            </button>
+	                        </div>
+	                    `;
+	
+	
+	                    chatContainer.appendChild(chatIncoming);
+	                } else {
+	                    $("#main_loader").fadeOut();
+	                    enableChatInput(); 
+	                    const chatContainer = document.querySelector(".chat-container");
+	                    const chatIncoming = document.createElement("div");
+	                    chatIncoming.classList.add("chat-incoming");
+	                    chatIncoming.innerHTML = `
+	                        <div class='chat-content'>
+	                            <div class='chat-details'>
+	                                ${responseText}
+	                            </div>
+	                            <div class="d-flex gap-3 mt-2">
+                                    <p onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></p>    
+                                    <p class='material-symbols-rounded'><i class="fa fa-thumbs-o-up" aria-hidden="true"></i></p>    
+                                    <p class='material-symbols-rounded'><i class="fa fa-upload" aria-hidden="true"></i></p>    
+                                </div>
+	                        </div>
+	                    `;
+	                    chatContainer.appendChild(chatIncoming);
+	                    if (localStorage.getItem("retry") === "true") {
+	                        localStorage.removeItem("retry");
+	                        localStorage.removeItem("retryMessage");
+	                    }
+	                }
+	                setTimeout(scrollToBottom, 100);
+	                sessionStorage.setItem("hasFetchedRecentMessages", true);
+	            }
+	        });
+	    } catch (error) {
+	        console.log("inside catch block of socket", error);
+	    }
+	});
+</script>
+<script>
+	function copyResponse(element) {
+	    const chatDetails = element.closest('.chat-content').querySelector('.chat-details');
+	    const textToCopy = chatDetails.innerText;
+	
+	    navigator.clipboard.writeText(textToCopy).then(() => {
+	        console.log('Text copied to clipboard!');
+	
+	        const originalIcon = element.innerHTML;
+	        element.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i>';
+	        element.classList.add('copied');
+	
+	        setTimeout(() => {
+	            element.innerHTML = originalIcon;
+	            element.classList.remove('copied');
+	        }, 3000);
+	    }).catch((err) => {
+	        console.log('Failed to copy text: ' + err);
+	    });
+	}
+</script>
+<script>
+	const chatContainer = document.querySelector('.chat-container');
+	const scrollBtn = document.getElementById('scrollToBottomBtn');
+	
+	// Scroll to bottom function
+	function scrollToBottom() {
+	    chatContainer.scrollTop = chatContainer.scrollHeight;
+	}
+	
+	// Show/hide button based on scroll position
+	chatContainer.addEventListener('scroll', () => {
+	    if (chatContainer.scrollHeight - chatContainer.scrollTop > chatContainer.clientHeight + 50) {
+	        scrollBtn.style.display = 'block';
+	    } else {
+	        scrollBtn.style.display = 'none';
+	    }
+	});
+	
+	// Ensure chat auto-scrolls to bottom on new message
+	const observer = new MutationObserver(scrollToBottom);
+	observer.observe(chatContainer, { childList: true });
+	
+</script>
+<!-- <script>
+	window.onload = function () {
+	    setTimeout(() => {
+	        var chatContainer = document.getElementById("chat1-content");
+	        if (chatContainer) {
+	            chatContainer.scrollTop = chatContainer.scrollHeight;
+	        }
+	    }, 1000); // Ensures content is fully loaded before scrolling
+	};
+	
+	// Function to scroll to bottom
+	function scrollToBottom() {
+	    var chatContainer = document.getElementById("chat1-content");
+	    if (chatContainer) {
+	        chatContainer.scrollTop = chatContainer.scrollHeight;
+	    }
+	}
+	
+	 // Scroll when the send button is clicked
+	document.addEventListener("DOMContentLoaded", function () {
+	    var sendButton = document.getElementById("send-btn");
+	    if (sendButton) {
+	        sendButton.addEventListener("click", function () {
+	            setTimeout(scrollToBottom, 100); // Delay to allow message to render
+	        });
+	    }
+	});
+	
+	document.addEventListener("DOMContentLoaded", function () {
+	    var chatContainer = document.getElementById("chat1-content");
+	    var scrollButton = document.createElement("button");
+	    scrollButton.innerText = "⬇ Scroll to Bottom";
+	    scrollButton.style.position = "fixed";
+	    scrollButton.style.bottom = "20px";
+	    scrollButton.style.right = "20px";
+	    scrollButton.style.padding = "10px 15px";
+	    scrollButton.style.fontSize = "14px";
+	    scrollButton.style.background = "#007bff";
+	    scrollButton.style.color = "#fff";
+	    scrollButton.style.border = "none";
+	    scrollButton.style.borderRadius = "5px";
+	    scrollButton.style.cursor = "pointer";
+	    scrollButton.style.display = "none"; // Hidden initially
+	    document.body.appendChild(scrollButton);
+	
+	    // Show the button when user scrolls up
+	    chatContainer.addEventListener("scroll", function () {
+	        if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
+	            scrollButton.style.display = "block";
+	        } else {
+	            scrollButton.style.display = "none";
+	        }
+	    });
+	
+	    // Scroll to bottom when button is clicked
+	    scrollButton.addEventListener("click", function () {
+	        scrollToBottom();
+	    });
+	});
+	</script> -->
+<script>
+	window.onload = function () {
+	    setTimeout(() => {
+	        var chatContainer = document.getElementById("chat1-content");
+	        if (chatContainer) {
+	            chatContainer.scrollTop = chatContainer.scrollHeight;
+	        }
+	    }, 1000); // Ensures content is fully loaded before scrolling
+	};
+	
+	// Function to scroll to bottom
+	function scrollToBottom() {
+	    var chatContainer = document.getElementById("chat1-content");
+	    if (chatContainer) {
+	        chatContainer.scrollTop = chatContainer.scrollHeight;
+	    }
+	}
+	
+	// Scroll when the send button is clicked
+	document.addEventListener("DOMContentLoaded", function () {
+	    var sendButton = document.getElementById("send-btn");
+	    var scrollButton = document.getElementById("scrollToBottomBtn"); 
+	    var chatContainer = document.getElementById("chat1-content");
+	    const queryTextInput = document.getElementById("chat-input-text");
+	
+	    if (sendButton) {
+	        sendButton.addEventListener("click", function () {
+	            setTimeout(scrollToBottom, 100); // Delay to allow message to render
+	        });
+	
+	        queryTextInput.addEventListener('keydown', function(event) {
+	            if (String(queryTextInput.value).trim() != '') {
+	                if (event.key === 'Enter') {
+	                    if (event.shiftKey) {
+	                        return;
+	                    } else {
+	                        event.preventDefault();
+	                        setTimeout(scrollToBottom, 100); // Delay to allow message to render
+	                    }
+	                }
+	            }
+	        });
+	    }
+	
+	    if (chatContainer) {
+	        // Show the button when user scrolls up
+	        chatContainer.addEventListener("scroll", function () {
+	            if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
+	                scrollButton.style.display = "block";
+	            } else {
+	                scrollButton.style.display = "none";
+	            }
+	        });
+	
+	        // Scroll to bottom when button is clicked
+	        if (scrollButton) {
+	            scrollButton.addEventListener("click", function () {
+	                scrollToBottom();
+	            });
+	        }
+	    }
+	});
+</script>
+<script>
+	document.addEventListener("DOMContentLoaded", function() {
+	 const chatInput = document.getElementById('chat-input-text');
+	 const searchWrap = document.querySelector('.search-wrap');
+	
+	 if (chatInput && searchWrap) {
+	     chatInput.addEventListener('keydown', function(event) {
+	         if (event.key === 'Enter' && !event.shiftKey) {
+	             event.preventDefault();  
+	             searchWrap.classList.add('mb-0');  
+	             searchWrap.classList.add('search_stickfooter');
+	         }
+	     });
+	 }
+	
+	});
+	
+	function disableChatInput() {
+	 const chatInput = document.getElementById("chat-input-text");
+	 const sendBtn = document.getElementById("send-btn");
+	
+	 if (chatInput) chatInput.setAttribute("disabled", "true");
+	 if (sendBtn) sendBtn.style.pointerEvents = "none"; 
+	 if (sendBtn) sendBtn.style.opacity = "0.5";        
+	}
+	
+	function enableChatInput() {
+	 const chatInput = document.getElementById("chat-input-text");
+	 const sendBtn = document.getElementById("send-btn");
+	
+	 if (chatInput) chatInput.removeAttribute("disabled");
+	 if (sendBtn) sendBtn.style.pointerEvents = "auto";
+	 if (sendBtn) sendBtn.style.opacity = "1";
+	}
+	
+	function showRetryMessage(retryId) {
+	 $("#main_loader").fadeIn();  
+	
+	 setTimeout(() => {
+	     $("#main_loader").fadeOut(); 
+	
+	     const retryBlock = document.getElementById(retryId);
+	     if (retryBlock) {
+	         retryBlock.innerHTML = `
+	             <div style="background:#f1f1f1; padding:10px 14px; border-radius:8px; margin:8px 0; display:inline-block;">
+	         I am unable to process your query due to some trouble, let's try with a new prompt.
+	     </div>
+	
+	         `;
+	     }
+	
+	     enableChatInput();
+	 }, 3000); 
+	}
+	
+	 
+</script>
+<script>
+	let sessionTimeout;
+	const SESSION_DURATION = 15 * 60 * 1000; // 1 min demo
+	
+	function startSessionTimer() {
+	    clearTimeout(sessionTimeout);
+	    sessionTimeout = setTimeout(endSession, SESSION_DURATION);
+	}
+	
+	function endSession() {
+	    disableChatInput();
+	
+	    // 🔹 Remove small typing loader (gol loader in chat, if any)
+	    document.querySelectorAll(".typing-loader").forEach(el => el.remove());
+	
+	    //  DO NOT show main_loader on timeout
+	    $("#main_loader").hide();
+	
+	    const chatContainer = document.querySelector(".chat-container");
+	
+	    // Unique retry block ID
+	    const retryId = "session-retry-" + Date.now();
+	    const chatIncoming = document.createElement("div");
+	    chatIncoming.classList.add("chat-incoming");
+	    chatIncoming.setAttribute("id", retryId);
+	
+	    // Retry button
+	    chatIncoming.innerHTML = `
+	        <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+	            <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
+	                onclick="retrySession('${retryId}')">
+	                <i class="fa fa-refresh"></i>
+	            </button>
+	        </div>
+	    `;
+	
+	    chatContainer.appendChild(chatIncoming);
+	    scrollToBottom();
+	}
+	
+	function retrySession(retryId) {
+	    // Retry button click → reload page
+	    $("#main_loader").fadeIn(); // loader visible only on reload
+	    document.getElementById(retryId).remove();
+	    location.reload();
+	}
+	
+	function resetSessionOnActivity() {
+	    enableChatInput(); // User active → enable input
+	    startSessionTimer(); // Reset timer
+	}
+	
+	document.addEventListener("DOMContentLoaded", function () {
+	    startSessionTimer();
+	
+	    // Reset timer on activity
+	    document.addEventListener("keydown", resetSessionOnActivity);
+	    document.addEventListener("click", resetSessionOnActivity);
+	});
+</script>
 {% endblock content %}
