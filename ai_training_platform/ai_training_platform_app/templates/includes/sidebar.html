@@ -4,128 +4,223 @@
 
 <!-- Sidebar -->
 <div id="sidebar" class="sidebar">
-    <div class="sidebar-header d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <button class="closebtn border-0 bg-transparent ps-0" onclick="closeNav()">
-                <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
-            </button>
-        </div>
-        <div class="d-flex gap-3">
-            {% if user_id %}
-            <button class="border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#searchModal">
-                <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
-            </button>
-            {% endif %}
-            <button class="border-0 bg-transparent">
-                <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
-            </button>
-        </div>
-    </div>
-
-    <div class="sidebar-main-content py-2 mt-5">
-        <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
-            <!-- <li class="nav-item">
-               <a class="nav-link active" aria-current="page" href="#">
-                  <div><img src="/static/assets/uploads/dashboard-icon.svg" alt="" class="img-fluid me-2"> Dashboard</div>
-                  <div><img src="/static/assets/uploads/menu-active-arrow.svg" alt="" class="img-fluid arrow-icon"></div>
-               </a>
-            </li> -->
-         </ul>
-        
-
-        {% if recent_messages %}
-        <div class="sidebarsearch-items mb-3">
-            <div class="sidebarsearch-list">
-                <h5>Recent</h5>
-                <div id="recent-chats-container">
-                    {% for recent_chat in recent_messages %}
-                        {% for recent_message in recent_chat.chats %}
-                            {% if forloop.first and recent_message.Owner == 'User' %}
-                            <div class="has-dropdown">
-                                <a href="/{{recent_chat.id}}" class="main_list_anchor">
-                                    <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
-                                </a>
-                                <div class="dropdown sidebardropdown">
-                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                    </button>
-                                    <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                        <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                    </ul>
-                                </div>
-                            </div>
-                            {% endif %}
-                        {% endfor %}
-                    {% endfor %}
+    <div class="card sidebar-card">
+        <div class="card-body">
+            <div class="sidebar-header mb-4">
+                <div class="sidebar-logo pb-3 w-100 mb-3">
+                    <img src="{% static 'assets/media/app/furda-ai-your-ai-assistant.svg' %}" alt="" class="img-fluid">
                 </div>
-            </div>
-            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-       </div>
-        {% endif %}
- 
+                <button class="btn btn-outline-primary w-100">
+                    <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
+                    New Conversation
+                </button>
+                <div class="search-input-wrapper mt-3">
+                    <input type="text" class="form-control border-0" placeholder="Search...">
+                    <span>
+                        <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
+                    </span>
+                </div>
 
-
-        <!-- Yesterday Messages -->
-        {% if yesterday_messages %}
-        <div class="sidebarsearch-items mb-3">
-            <div class="sidebarsearch-list">
-                <h5>Yesterday</h5>
-                <div id="yesterday-chats-container">
-                    {% for yesterday_chat in yesterday_messages %}
-                        {% for yesterday_message in yesterday_chat.chats %}
-                            {% if forloop.first and yesterday_message.Owner == 'User' %}
-                               <div class="has-dropdown">
-                                    <a href="/{{yesterday_chat.id}}" class="main_list_anchor">
-                                        <p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
+                <div class="sidebar-chat-history-wrapper mt-3">
+                    <div class="card mt-3 sidebar-chat-history-card active">
+                        <div class="card-body p-2">
+                            <div class="d-flex">
+                                <div class="flex-grow-1">
+                                    <p class="font-semibold mb-2">General Chat</p>
+                                </div>
+                                <div>
+                                    <a href="" class="link-no-decoration">
+                                        <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
                                     </a>
-                                    <div class="dropdown sidebardropdown">
-                                        <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                        </button>
-                                        <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                            <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            {% endif %}
-                        {% endfor %}
-                    {% endfor %}
-                </div>
-            </div>
-            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-        </div>
-        {% endif %}
-
-        <!-- Last Week Messages -->
-        {% if last_week_messages %}
-        <div class="sidebarsearch-items mb-3">
-            <div class="sidebarsearch-list">
-                <h5>Last Week</h5>
-                <div id="last-week-chats-container">
-                    {% for last_week_chat in last_week_messages %}
-                        {% for last_week_message in last_week_chat.chats %}
-                            {% if forloop.first and last_week_message.Owner == 'User' %}
-                            <div class="has-dropdown">
-                                <a href="/{{last_week_chat.id}}" class="main_list_anchor">
-                                    <p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p>
-                                </a>
-                                <div class="dropdown sidebardropdown">
-                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                    </button>
-                                    <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                        <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                    </ul>
+                                    <a href="" class="link-no-decoration">
+                                        <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
+                                    </a>
                                 </div>
                             </div>
-                            {% endif %}
-                        {% endfor %}
-                    {% endfor %}
+                            <p class="text-truncate-2-line mb-2">
+                                Hello! How are you doing today? I hope you are doing well...
+                            </p>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="theme-color font-14">Active</span>
+                                <span class="user-away-dot"></span>
+                                <span class="text-muted font-14">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-3 sidebar-chat-history-card">
+                        <div class="card-body p-2">
+                            <div class="d-flex">
+                                <div class="flex-grow-1">
+                                    <p class="font-semibold mb-2">General Chat</p>
+                                </div>
+                                <div>
+                                    <a href="" class="link-no-decoration">
+                                        <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
+                                    </a>
+                                    <a href="" class="link-no-decoration">
+                                        <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
+                                    </a>
+                                </div>
+                            </div>
+                            <p class="text-truncate-2-line mb-2">
+                                Hello! How are you doing today? I hope you are doing well...
+                            </p>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="text-muted font-14">2 days ago</span>
+                                <span class="user-away-dot"></span>
+                                <span class="text-muted font-14">Just now</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card mt-3 sidebar-chat-history-card">
+                        <div class="card-body p-2">
+                            <div class="d-flex">
+                                <div class="flex-grow-1">
+                                    <p class="font-semibold mb-2">General Chat</p>
+                                </div>
+                                <div>
+                                    <a href="" class="link-no-decoration">
+                                        <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
+                                    </a>
+                                    <a href="" class="link-no-decoration">
+                                        <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
+                                    </a>
+                                </div>
+                            </div>
+                            <p class="text-truncate-2-line mb-2">
+                                Hello! How are you doing today? I hope you are doing well...
+                            </p>
+                            <div class="d-flex gap-2 align-items-center">
+                                <span class="text-muted font-14">2 days ago</span>
+                                <span class="user-away-dot"></span>
+                                <span class="text-muted font-14">Just now</span>
+                            </div>
+                        </div>
+                    </div>
                 </div>
+                <!-- <div>
+                    <button class="closebtn border-0 bg-transparent ps-0" onclick="closeNav()">
+                        <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
+                    </button>
+                </div>
+                <div class="d-flex gap-3">
+                    {% if user_id %}
+                    <button class="border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#searchModal">
+                        <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
+                    </button>
+                    {% endif %}
+                    <button class="border-0 bg-transparent">
+                        <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
+                    </button>
+                </div> -->
             </div>
-            <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+
+            <div class="sidebar-main-content py-2 mt-5">
+                <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
+                    <!-- <li class="nav-item">
+                       <a class="nav-link active" aria-current="page" href="#">
+                          <div><img src="/static/assets/uploads/dashboard-icon.svg" alt="" class="img-fluid me-2"> Dashboard</div>
+                          <div><img src="/static/assets/uploads/menu-active-arrow.svg" alt="" class="img-fluid arrow-icon"></div>
+                       </a>
+                    </li> -->
+                 </ul>
+                
+
+                {% if recent_messages %}
+                <div class="sidebarsearch-items mb-3">
+                    <div class="sidebarsearch-list">
+                        <h5>Recent</h5>
+                        <div id="recent-chats-container">
+                            {% for recent_chat in recent_messages %}
+                                {% for recent_message in recent_chat.chats %}
+                                    {% if forloop.first and recent_message.Owner == 'User' %}
+                                    <div class="has-dropdown">
+                                        <a href="/{{recent_chat.id}}" class="main_list_anchor">
+                                            <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
+                                        </a>
+                                        <div class="dropdown sidebardropdown">
+                                            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
+                                            </button>
+                                            <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
+                                                <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+               </div>
+                {% endif %}
+         
+
+
+                <!-- Yesterday Messages -->
+                {% if yesterday_messages %}
+                <div class="sidebarsearch-items mb-3">
+                    <div class="sidebarsearch-list">
+                        <h5>Yesterday</h5>
+                        <div id="yesterday-chats-container">
+                            {% for yesterday_chat in yesterday_messages %}
+                                {% for yesterday_message in yesterday_chat.chats %}
+                                    {% if forloop.first and yesterday_message.Owner == 'User' %}
+                                       <div class="has-dropdown">
+                                            <a href="/{{yesterday_chat.id}}" class="main_list_anchor">
+                                                <p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
+                                            </a>
+                                            <div class="dropdown sidebardropdown">
+                                                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
+                                                </button>
+                                                <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
+                                                    <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+                </div>
+                {% endif %}
+
+                <!-- Last Week Messages -->
+                {% if last_week_messages %}
+                <div class="sidebarsearch-items mb-3">
+                    <div class="sidebarsearch-list">
+                        <h5>Last Week</h5>
+                        <div id="last-week-chats-container">
+                            {% for last_week_chat in last_week_messages %}
+                                {% for last_week_message in last_week_chat.chats %}
+                                    {% if forloop.first and last_week_message.Owner == 'User' %}
+                                    <div class="has-dropdown">
+                                        <a href="/{{last_week_chat.id}}" class="main_list_anchor">
+                                            <p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p>
+                                        </a>
+                                        <div class="dropdown sidebardropdown">
+                                            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
+                                            </button>
+                                            <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
+                                                <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
+                </div>
+                {% endif %}
+            </div>
         </div>
-        {% endif %}
     </div>
 </div>
 
