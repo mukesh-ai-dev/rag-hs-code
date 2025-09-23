@@ -764,8 +764,8 @@ textarea::-webkit-scrollbar-thumb {
 .upload-container {
   padding: 20px;
   text-align: center;
-  border: 2px dashed #DADADA;
-  background: #F5F5F5;
+  border: 1px dashed #dddddd;
+  background: #FFFFFF;
   border-radius: 10px;
 }
 .upload-container.dragover {
