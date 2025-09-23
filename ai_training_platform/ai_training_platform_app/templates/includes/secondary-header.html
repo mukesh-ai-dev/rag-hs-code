@@ -17,9 +17,9 @@
     .profile-preview {
         width: 40px;         /* Same size as header */
         height: 40px;
-        border-radius: 50%;
+        border-radius: 10px;
         object-fit: cover;
-        border: 1px solid #ccc;
+        box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08);
     }
 </style>
 
@@ -35,7 +35,7 @@
            
               <div class="d-flex flex-wrap flex-column flex-sm-row align-items-sm-center justify-content-end right-nav ps-0">
                     
-                <div class="d-flex align-items-center gap-3 me-3">
+                <div class="d-flex align-items-center gap-4 me-4">
                     <div>
                         <a href="#">
                             <img src="{% static 'assets/media/app/header-share-icon.svg' %}" alt="" class="img-fluid">
@@ -46,15 +46,20 @@
                             <img src="{% static 'assets/media/app/header-download-icon.svg' %}" alt="" class="img-fluid">
                         </a>
                     </div>
+                    <div>
+                        <a href="#">
+                            <img src="{% static 'assets/media/app/header-notification-icon.svg' %}" alt="" class="img-fluid">
+                        </a>
+                    </div>
                 </div>
                    <div class="dropdown">
                      {# The img tag is already correct from previous iterations #}
                      <img src="{{ request.session.profile_pic|default:'/static/assets/uploads/default-profile.png' }}" alt="Profile Picture" class="profile-preview">
                      
-                     <button class="btn ps-1 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                         <div class="d-flex user_wrapper">
+                     <button class="btn px-0 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                         <div class="d-flex user_wrapper gap-2">
                              <div class="text-start">
-                                <p id="username" class="f-14 mb-0">{{request.session.name}}</p>
+                                <p id="username" class="font-14 font-semibold mb-0">{{request.session.name}}</p>
                                 <span class="font-12 text-color-cs" id="email">{{request.session.email}}</span>
                              </div>
                              <i class="fa fa-angle-down" aria-hidden="true"></i>
