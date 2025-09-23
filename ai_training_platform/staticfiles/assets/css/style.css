@@ -438,9 +438,9 @@ textarea::-webkit-scrollbar-thumb {
     overflow-y: auto;
     background: #fff;
   }
-  .main-wrappper.default .stickyFooter{
+  /* .main-wrappper.default .stickyFooter{
     margin-bottom: 100px;
-  }
+  } */
   .user-name .profile_btn button{
     border-radius: 25px;
   }
