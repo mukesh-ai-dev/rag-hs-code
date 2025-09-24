@@ -14,12 +14,13 @@
                     <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
                     New Conversation
                 </button>
-                <div class="search-input-wrapper mt-3">
-                    <input type="text" class="form-control border-0" placeholder="Search...">
-                    <span>
-                        <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
-                    </span>
-                </div>
+               <!-- Search input wrapper -->
+<div class="search-input-wrapper mt-3">
+    <input type="text" id="search-input" class="form-control border-0" placeholder="Search...">
+    <span>
+        <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
+    </span>
+</div>
 
                 <div class="sidebar-chat-history-wrapper mt-3">
                     <div class="card mt-3 sidebar-chat-history-card active">
@@ -377,6 +378,24 @@ document.addEventListener("DOMContentLoaded", function() {
                 : '<i class="fa fa-angle-down me-1"></i> More';
         });
     }
+});
+
+// Search functionality
+$('#search-input').on('input', function() {
+    const searchQuery = $(this).val().toLowerCase();
+    const $chatCards = $('.sidebar-chat-history-card');
+
+    $chatCards.each(function() {
+        const $this = $(this);
+        const chatTitle = $this.find('.font-semibold').text().toLowerCase();
+        const chatMessage = $this.find('.text-truncate-2-line').text().toLowerCase();
+
+        if (chatTitle.includes(searchQuery) || chatMessage.includes(searchQuery)) {
+            $this.show();
+        } else {
+            $this.hide();
+        }
+    });
 });
 
 </script>
