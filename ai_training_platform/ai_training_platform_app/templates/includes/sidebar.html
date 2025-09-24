@@ -1,5 +1,16 @@
 {% block content %}
 {% load static %}
+<style>
+.sidebar-scroll-buttons {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+#chat-history-container {
+    max-height: 500px; 
+    overflow-y: auto;
+}
+</style>
 
 
 <!-- Sidebar -->
@@ -115,6 +126,12 @@
                     </button>
                 </div> -->
             </div>
+            <!-- Scroll Buttons -->
+<div class="sidebar-scroll-buttons d-flex justify-content-end gap-2 mb-2">
+    <button class="btn btn-sm btn-outline-secondary" id="scroll-up-btn">&#9650;</button>
+    <button class="btn btn-sm btn-outline-secondary" id="scroll-down-btn">&#9660;</button>
+</div>
+
 
             <div class="sidebar-main-content py-2 mt-5">
                 <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
@@ -368,18 +385,18 @@ $(document).ready(function() {
     //     }
     // }
 });
-
 document.addEventListener("DOMContentLoaded", function() {
-    const toggleBtn = document.querySelector(".toggle-button");
-    if (toggleBtn) {
-        toggleBtn.addEventListener("click", function() {
-            document.querySelectorAll(".extra-chat").forEach(el => el.classList.toggle("d-none"));
-            this.classList.toggle("active");
-            this.innerHTML = this.classList.contains("active") 
-                ? '<i class="fa fa-angle-up me-1"></i> Less' 
-                : '<i class="fa fa-angle-down me-1"></i> More';
-        });
-    }
+    const chatContainer = document.getElementById("chat-history-container");
+    const scrollUpBtn = document.getElementById("scroll-up-btn");
+    const scrollDownBtn = document.getElementById("scroll-down-btn");
+
+    scrollUpBtn.addEventListener("click", () => {
+        chatContainer.scrollBy({ top: -150, behavior: "smooth" });
+    });
+
+    scrollDownBtn.addEventListener("click", () => {
+        chatContainer.scrollBy({ top: 150, behavior: "smooth" });
+    });
 });
 
 // Search functionality
