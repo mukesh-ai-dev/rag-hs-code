@@ -787,7 +787,7 @@ def fetch_recent_messages(request):
 
     if user_id:
         chat_queryset = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id','is_deleted').order_by('-created_at')
-        print("chat query_response:",chat_queryset)
+        
         recent_messages, yesterday_messages, last_week_messages = time_since(chat_queryset)
     
     return JsonResponse({

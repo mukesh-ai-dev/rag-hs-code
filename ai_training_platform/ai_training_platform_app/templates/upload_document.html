@@ -13,7 +13,7 @@
     margin: 0px auto;
 	}
 	@media(max-width:576px){
-	.loader-container {w
+	.loader-container {
 	width: 80px;
 	height: 80px;
 	padding-left: 1%;
@@ -483,8 +483,11 @@
 	
 	// Scroll to bottom function
 	function scrollToBottom() {
-	    chatContainer.scrollTop = chatContainer.scrollHeight;
-	}
+    chatContainer.scrollTo({
+        top: chatContainer.scrollHeight,
+        behavior: "smooth"
+    });
+}
 	
 	// Show/hide button based on scroll position
 	chatContainer.addEventListener('scroll', () => {
@@ -494,9 +497,14 @@
 	        scrollBtn.style.display = 'none';
 	    }
 	});
+
+	// Attach button click event
+	scrollBtn.addEventListener('click', scrollToBottom);
 	
-	// Ensure chat auto-scrolls to bottom on new message
-	const observer = new MutationObserver(scrollToBottom);
+	// Auto-scroll smoothly on new message
+	const observer = new MutationObserver(() => {
+		scrollToBottom();
+	});
 	observer.observe(chatContainer, { childList: true });
 	
 </script>
