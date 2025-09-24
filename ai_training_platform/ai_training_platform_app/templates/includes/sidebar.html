@@ -10,7 +10,7 @@
                 <div class="sidebar-logo pb-3 w-100 mb-3">
                     <img src="{% static 'assets/media/app/furda-ai-your-ai-assistant.svg' %}" alt="" class="img-fluid">
                 </div>
-                <button class="btn btn-outline-primary w-100">
+                <button class="btn btn-outline-primary w-100" id="new-conversation">
                     <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
                     New Conversation
                 </button>
@@ -22,7 +22,7 @@
     </span>
 </div>
 
-                <div class="sidebar-chat-history-wrapper mt-3">
+                <div class="sidebar-chat-history-wrapper mt-3" id="chat-history-container">
                     <div class="card mt-3 sidebar-chat-history-card active">
                         <div class="card-body p-2">
                             <div class="d-flex">
@@ -126,7 +126,7 @@
                     </li> -->
                  </ul>
                 
-
+<!--
                 {% if recent_messages %}
                 <div class="sidebarsearch-items mb-3">
                     <div class="sidebarsearch-list">
@@ -157,9 +157,9 @@
                </div>
                 {% endif %}
          
+            -->
 
-
-                <!-- Yesterday Messages -->
+                <!-- Yesterday Messages 
                 {% if yesterday_messages %}
                 <div class="sidebarsearch-items mb-3">
                     <div class="sidebarsearch-list">
@@ -189,8 +189,9 @@
                     <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
                 </div>
                 {% endif %}
+            -->
 
-                <!-- Last Week Messages -->
+                <!-- Last Week Messages 
                 {% if last_week_messages %}
                 <div class="sidebarsearch-items mb-3">
                     <div class="sidebarsearch-list">
@@ -220,6 +221,7 @@
                     <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
                 </div>
                 {% endif %}
+            -->
             </div>
         </div>
     </div>
@@ -290,7 +292,7 @@ $(document).ready(function() {
     });
 
     // New chat button
-   document.getElementById("new_chat_icon").addEventListener("click", function() {
+   document.getElementById("new-conversation").addEventListener("click", function() {
         $.ajax({
             url: "{% url 'create_new_chat' %}",
             type: "GET",
@@ -324,47 +326,47 @@ $(document).ready(function() {
 
     // Fetch recent messages
       // Fetch recent messages
-    const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true';
-    if (!hasFetchedRecentMessages) {
-        window.fetchRecentMessages = function () {
-            $.ajax({
-                url: "{% url 'fetch_recent_messages' %}",
-                type: "GET",
-                success: function(response) {
-                    const recentMessages = response.recent_messages;
-                    $('#recent-chats-container').empty();
-                    recentMessages.forEach(function(recent_chat) {
-                        const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
-                        if (firstMessage) {
-                            $('#recent-chats-container').append(`
-                            <div class="has-dropdown">
-                                <a href="/${recent_chat.id}" class="main_list_anchor">
-                                    <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
-                                </a>
-                                <div class="dropdown sidebardropdown">
-                                    <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                    </button>
-                                    <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                        <li>
-                                            <a class="dropdown-item text-danger text-center py-2" href="#">
-                                                <i class="fa-solid fa-trash fa text-danger ps-0"></i> Delete
-                                            </a>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        `);
+    // const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true';
+    // if (!hasFetchedRecentMessages) {
+    //     window.fetchRecentMessages = function () {
+    //         $.ajax({
+    //             url: "{% url 'fetch_recent_messages' %}",
+    //             type: "GET",
+    //             success: function(response) {
+    //                 const recentMessages = response.recent_messages;
+    //                 $('#recent-chats-container').empty();
+    //                 recentMessages.forEach(function(recent_chat) {
+    //                     const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
+    //                     if (firstMessage) {
+    //                         $('#recent-chats-container').append(`
+    //                         <div class="has-dropdown">
+    //                             <a href="/${recent_chat.id}" class="main_list_anchor">
+    //                                 <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
+    //                             </a>
+    //                             <div class="dropdown sidebardropdown">
+    //                                 <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+    //                                     <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
+    //                                 </button>
+    //                                 <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
+    //                                     <li>
+    //                                         <a class="dropdown-item text-danger text-center py-2" href="#">
+    //                                             <i class="fa-solid fa-trash fa text-danger ps-0"></i> Delete
+    //                                         </a>
+    //                                     </li>
+    //                                 </ul>
+    //                             </div>
+    //                         </div>
+    //                     `);
 
-                        }
-                    });
-                },
-                error: function(xhr, errmsg, err) {
-                    console.error('Error while fetching data');
-                }
-            });
-        }
-    }
+    //                     }
+    //                 });
+    //             },
+    //             error: function(xhr, errmsg, err) {
+    //                 console.error('Error while fetching data');
+    //             }
+    //         });
+    //     }
+    // }
 });
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -397,6 +399,89 @@ $('#search-input').on('input', function() {
         }
     });
 });
+
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    fetch("/fetch_recent_messages/")
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById("chat-history-container");
+            container.innerHTML = "";
+
+            const allMessages = [
+                ...data.recent_messages.map(msg => ({...msg, category: "Active"})),
+                ...data.yesterday_messages.map(msg => ({...msg, category: "Yesterday"})),
+                ...data.last_week_messages.map(msg => ({...msg, category: "Last Week"}))
+            ];
+
+            allMessages.forEach((msg, index) => {
+                const chatList = msg.chats || [];
+                const firstUserMessage = chatList.find(c => c.Owner === "User");
+                const lastMessage = chatList[chatList.length - 1];
+
+                const title = firstUserMessage?.Message?.slice(0, 30) || "Untitled Chat";
+                const preview = lastMessage?.Message?.replace(/<[^>]+>/g, "").slice(0, 80) || "No preview available";
+                const timestamp = getRelativeTime(msg.created_at);
+
+                const card = document.createElement("div");
+                card.className = `card mt-3 sidebar-chat-history-card ${index === 0 ? 'active' : ''}`;
+                card.innerHTML = `
+                    <div class="card-body p-2">
+                        <div class="d-flex">
+                            <div class="flex-grow-1">
+                                <p class="font-semibold mb-2">${title}</p>
+                            </div>
+                            <div>
+                                <a href="#" class="link-no-decoration">
+                                    <img src="/static/assets/media/app/chat-history-edit-icon.svg" alt="" class="img-fluid">
+                                </a>
+                                <a href="#" class="link-no-decoration">
+                                    <img src="/static/assets/media/app/chat-history-delete-icon.svg" alt="" class="img-fluid">
+                                </a>
+                            </div>
+                        </div>
+                        <p class="text-truncate-2-line mb-2">${preview}</p>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="${msg.category === 'Active' ? 'theme-color' : 'text-muted'} font-14">${msg.category}</span>
+                            <span class="user-away-dot"></span>
+                            <span class="text-muted font-14">${timestamp}</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        })
+        .catch(error => console.error("Error fetching messages:", error));
+});
+
+function formatTime(isoString) {
+    const date = new Date(isoString);
+    return date.toLocaleString('en-IN', {
+        day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
+    });
+}
+
+function getRelativeTime(isoString) {
+    const now = new Date();
+    const then = new Date(isoString);
+    const diffMs = now - then;
+    const diffSec = Math.floor(diffMs / 1000);
+    const diffMin = Math.floor(diffSec / 60);
+    const diffHr = Math.floor(diffMin / 60);
+    const diffDay = Math.floor(diffHr / 24);
+
+    if (diffSec < 60) return `${diffSec} sec ago`;
+    if (diffMin < 60) return `${diffMin} min ago`;
+    if (diffHr < 24) return `${diffHr} hour${diffHr > 1 ? 's' : ''} ago`;
+    if (diffDay === 1) return `Yesterday`;
+    if (diffDay <= 7) return `${diffDay} day${diffDay > 1 ? 's' : ''} ago`;
+
+    return then.toLocaleDateString('en-IN', {
+        day: 'numeric', month: 'short', year: 'numeric'
+    });
+}
 
 </script>
 

@@ -13,7 +13,7 @@
     margin: 0px auto;
 	}
 	@media(max-width:576px){
-	.loader-container {w
+	.loader-container {
 	width: 80px;
 	height: 80px;
 	padding-left: 1%;
@@ -478,34 +478,35 @@
 	}
 </script>
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-    const chatContainer = document.querySelector('.chat-container');
-    const scrollBtn = document.getElementById('scrollToBottomBtn');
-
-    // Scroll to bottom function
-    function scrollToBottom() {
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }
-
-    // Show/hide scroll button when user scrolls up
-    chatContainer.addEventListener('scroll', () => {
-        if (chatContainer.scrollTop + chatContainer.clientHeight < chatContainer.scrollHeight - 50) {
-            scrollBtn.style.display = 'block';
-        } else {
-            scrollBtn.style.display = 'none';
-        }
+	const chatContainer = document.querySelector('.chat-container');
+	const scrollBtn = document.getElementById('scrollToBottomBtn');
+	
+	// Scroll to bottom function
+	function scrollToBottom() {
+    chatContainer.scrollTo({
+        top: chatContainer.scrollHeight,
+        behavior: "smooth"
     });
+}
+	
+	// Show/hide button based on scroll position
+	chatContainer.addEventListener('scroll', () => {
+	    if (chatContainer.scrollHeight - chatContainer.scrollTop > chatContainer.clientHeight + 50) {
+	        scrollBtn.style.display = 'block';
+	    } else {
+	        scrollBtn.style.display = 'none';
+	    }
+	});
 
-    // Scroll to bottom when button clicked
-    scrollBtn.addEventListener('click', scrollToBottom);
-
-    // Auto-scroll when new messages are added
-    const observer = new MutationObserver(scrollToBottom);
-    observer.observe(chatContainer, { childList: true, subtree: true });
-
-    // Scroll to bottom on page load
-    scrollToBottom();
-});
+	// Attach button click event
+	scrollBtn.addEventListener('click', scrollToBottom);
+	
+	// Auto-scroll smoothly on new message
+	const observer = new MutationObserver(() => {
+		scrollToBottom();
+	});
+	observer.observe(chatContainer, { childList: true });
+	
 </script>
 
 <!-- <script>
