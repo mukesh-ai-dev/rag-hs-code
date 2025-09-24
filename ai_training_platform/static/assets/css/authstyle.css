@@ -2190,3 +2190,43 @@ html.dark .profile-container{
       justify-content: center;
   }
  }
+
+ .employee-dot{  
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #4F48E6;
+ }
+
+ .manager-dot{  
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #E8B200;
+ }
+
+ .table{
+  vertical-align: middle;
+ }
+
+ .progress-bar{
+  overflow: visible !important;
+ }
+
+ .employee-space-table{
+  
+  thead{
+    background-color: #F3F8FF !important;
+  }
+ }
+
+ .active>.page-link{
+  background-color: #4F48E6 !important;
+  border-color: #4F48E6 !important;
+  color: white !important;
+ }
+  .page-link{
+  color: #4F48E6 !important;
+ }
