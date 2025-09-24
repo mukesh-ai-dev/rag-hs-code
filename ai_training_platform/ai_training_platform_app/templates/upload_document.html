@@ -478,28 +478,36 @@
 	}
 </script>
 <script>
-	const chatContainer = document.querySelector('.chat-container');
-	const scrollBtn = document.getElementById('scrollToBottomBtn');
-	
-	// Scroll to bottom function
-	function scrollToBottom() {
-	    chatContainer.scrollTop = chatContainer.scrollHeight;
-	}
-	
-	// Show/hide button based on scroll position
-	chatContainer.addEventListener('scroll', () => {
-	    if (chatContainer.scrollHeight - chatContainer.scrollTop > chatContainer.clientHeight + 50) {
-	        scrollBtn.style.display = 'block';
-	    } else {
-	        scrollBtn.style.display = 'none';
-	    }
-	});
-	
-	// Ensure chat auto-scrolls to bottom on new message
-	const observer = new MutationObserver(scrollToBottom);
-	observer.observe(chatContainer, { childList: true });
-	
+document.addEventListener("DOMContentLoaded", function () {
+    const chatContainer = document.querySelector('.chat-container');
+    const scrollBtn = document.getElementById('scrollToBottomBtn');
+
+    // Scroll to bottom function
+    function scrollToBottom() {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    // Show/hide scroll button when user scrolls up
+    chatContainer.addEventListener('scroll', () => {
+        if (chatContainer.scrollTop + chatContainer.clientHeight < chatContainer.scrollHeight - 50) {
+            scrollBtn.style.display = 'block';
+        } else {
+            scrollBtn.style.display = 'none';
+        }
+    });
+
+    // Scroll to bottom when button clicked
+    scrollBtn.addEventListener('click', scrollToBottom);
+
+    // Auto-scroll when new messages are added
+    const observer = new MutationObserver(scrollToBottom);
+    observer.observe(chatContainer, { childList: true, subtree: true });
+
+    // Scroll to bottom on page load
+    scrollToBottom();
+});
 </script>
+
 <!-- <script>
 	window.onload = function () {
 	    setTimeout(() => {
