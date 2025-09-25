@@ -104,10 +104,7 @@
 	</div>
 	<div class="chat-container" >
         
-        <div id="main_loader" class="loader-container" style="position: relative; display: none;">
-        	<div class="circle"></div>
-        	<img class="logo" src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="Logo">
-        </div>
+        
 		{% for chat in chats %}
 		{% if chat.Owner == 'User' %}
 		<div class="chat-outgoing">
@@ -131,6 +128,10 @@
 		{% endif %}
 		{% endfor %}
 	</div>
+	<div id="main_loader" class="loader-container" style="position: relative; display: none;">
+        	<div class="circle"></div>
+        	<img class="logo" src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="Logo">
+    </div>
 	<!-- /chat  -->
 <footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
 	<div class="row g-3 d-flex align-items-center">
@@ -298,6 +299,7 @@
 	        `;
 	        chatContainer.appendChild(chatOutgoing);
 	        queryTextInput.value = "";
+
 	        function scrollToBottom() {
 	            var chatContainer = document.getElementById("chat1-content");
 	            if (chatContainer) {
@@ -390,9 +392,9 @@
 	            console.log("Received 'model-query' event. Full data object:", data);
 	            const hasFetchedRecentMessages =
 	                sessionStorage.getItem("hasFetchedRecentMessages") === "true";
-	            if (!hasFetchedRecentMessages) {
-	                window.fetchRecentMessages();
-	            }
+	            // if (!hasFetchedRecentMessages) {
+	            //     window.fetchRecentMessages();
+	            // }
 	            var socket_data = data.response;
 	            console.log("Checking condition: socket_data is valid?", !!socket_data, "and CSRF token matches?", csrf_token === data.csrf_token);
 	
@@ -478,12 +480,21 @@
 	}
 </script>
 <script>
+// --- Function for #chat1-content ---
+function scrollToBottomChat1() {
+    const chat1 = document.getElementById("chat1-content");
+    if (chat1) {
+        chat1.scrollTop = chat1.scrollHeight;
+    }
+}
+
+// --- Functionality for .chat-container with scroll button ---
 document.addEventListener("DOMContentLoaded", function () {
     const chatContainer = document.querySelector('.chat-container');
     const scrollBtn = document.getElementById('scrollToBottomBtn');
 
-    // Scroll to bottom function
-    function scrollToBottom() {
+    // Scroll to bottom function (scoped for chat-container)
+    function scrollToBottomContainer() {
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }
 
@@ -497,14 +508,14 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // Scroll to bottom when button clicked
-    scrollBtn.addEventListener('click', scrollToBottom);
+    scrollBtn.addEventListener('click', scrollToBottomContainer);
 
     // Auto-scroll when new messages are added
-    const observer = new MutationObserver(scrollToBottom);
+    const observer = new MutationObserver(scrollToBottomContainer);
     observer.observe(chatContainer, { childList: true, subtree: true });
 
     // Scroll to bottom on page load
-    scrollToBottom();
+    scrollToBottomContainer();
 });
 </script>
 
