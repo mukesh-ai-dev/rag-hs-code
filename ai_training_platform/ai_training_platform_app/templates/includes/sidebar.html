@@ -26,12 +26,12 @@
                     New Conversation
                 </button>
                <!-- Search input wrapper -->
-<div class="search-input-wrapper mt-3">
-    <input type="text" id="search-input" class="form-control border-0" placeholder="Search...">
-    <span>
-        <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
-    </span>
-</div>
+            <div class="search-input-wrapper mt-3">
+                <input type="text" id="search-input" class="form-control border-0" placeholder="Search...">
+                <span>
+                    <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
+                </span>
+            </div>
 
                 <div class="sidebar-chat-history-wrapper mt-3" id="chat-history-container">
                     <div class="card mt-3 sidebar-chat-history-card active">
@@ -44,9 +44,10 @@
                                     <a href="" class="link-no-decoration">
                                         <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
                                     </a>
-                                    <a href="" class="link-no-decoration">
-                                        <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
-                                    </a>
+                                   <a href="#" class="delete-chat-icon link-no-decoration" data-chat-id="{{ chat.id }}">
+                                    <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
+                                </a>
+
                                 </div>
                             </div>
                             <p class="text-truncate-2-line mb-2">
@@ -268,15 +269,17 @@ $(document).ready(function() {
     let chatIdToDelete = null;
     let $chatDivToDelete = null;
 
-    // Open modal on delete button click
-    $(document).on('click', '.dropdown-item.text-danger', function(e) {
-        e.preventDefault();
-        $chatDivToDelete = $(this).closest('.has-dropdown');
-        chatIdToDelete = $chatDivToDelete.find('p').attr('id');
+    
+   // Open modal on delete button click
+$(document).on('click', '.delete-chat-icon', function(e) {
+    e.preventDefault();
+    $chatDivToDelete = $(this).closest('.sidebar-chat-history-card');  
+    chatIdToDelete = $(this).data('chat-id');  
 
-        const deleteModal = new bootstrap.Modal(document.getElementById('deleteChatModal'));
-        deleteModal.show();
-    });
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteChatModal'));
+    deleteModal.show();
+});
+
 
     // Confirm delete
     $('#confirmDeleteChat').on('click', function() {
@@ -454,9 +457,9 @@ document.addEventListener("DOMContentLoaded", function () {
                                 <a href="#" class="link-no-decoration">
                                     <img src="/static/assets/media/app/chat-history-edit-icon.svg" alt="" class="img-fluid">
                                 </a>
-                                <a href="#" class="link-no-decoration">
-                                    <img src="/static/assets/media/app/chat-history-delete-icon.svg" alt="" class="img-fluid">
-                                </a>
+                               <a href="#" class="delete-chat-icon link-no-decoration" data-chat-id="${msg.id}">
+                                <img src="/static/assets/media/app/chat-history-delete-icon.svg" alt="" class="img-fluid">
+                            </a>
                             </div>
                         </div>
                         <p class="text-truncate-2-line mb-2">${preview}</p>
