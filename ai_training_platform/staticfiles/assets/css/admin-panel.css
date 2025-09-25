@@ -7,7 +7,7 @@
 body {
   font-size: 14px;
   background-color: #f5f7fa;
-  font-family: Ruberoid-Regular, sans-serif;
+  font-family: Ruberoid-Regular,sans-serif;
 }
 
 h1,
@@ -122,7 +122,7 @@ p {
 .sidebar .sidebar li {
   list-style: none;
   font-size: 15px;
-  font-family: Ruberoid-Regular, sans-serif;
+  font-family: Ruberoid-Regular,sans-serif;
 }
 @media (max-width: 1200px) {
   .sidebar .sidebar {
@@ -158,7 +158,7 @@ p {
 .sidebar .sidebar .nav-item:hover .nav-link {
   color: rgb(68, 133, 183);
 }
-.sidebar .sidebar .nav-link {
+.sidebar .nav-link {
   color: rgb(25, 30, 59);
 }
 .sidebar .toggle-icon {
@@ -259,7 +259,7 @@ tr {
 }
 .form-container .login-text {
   font-size: 20px;
-  font-family: Ruberoid-SemiBold, sans-serif;
+  font-family: Ruberoid-SemiBold,sans-serif;
 }
 .form-container .back-button {
   border: none;
@@ -626,7 +626,7 @@ table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:before {
 }
 .service-container .nav-link {
   padding: 10px 5px;
-  color: rgb(25, 30, 59);
+  color: #191e3b;
 }
 .service-container .nav-pills .nav-link {
   padding: 0.5rem 1rem;
@@ -698,7 +698,6 @@ table.dataTable thead > tr > th.dt-orderable-asc span.dt-column-order:before {
     white-space: nowrap;
   }
   .table-container .default-table .table-data {
-    padding: 25px 0px;
     padding-left: 8px;
     padding-right: 30px;
     max-width: 100% !important;

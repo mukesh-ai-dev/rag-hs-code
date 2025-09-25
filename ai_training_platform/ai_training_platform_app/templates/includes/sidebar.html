@@ -7,58 +7,18 @@
     z-index: 10;
 }
 #chat-history-container {
-  max-height: 70vh;
-  overflow-y: auto;
-  padding-right: 10px;
-  /* hide scrollbar by default */
-  scrollbar-width: none; /* Firefox */
+    max-height: 500px; 
+    overflow-y: auto;
 }
-
-#chat-history-container::-webkit-scrollbar {
-  width: 0px; /* Chrome, Safari, Edge - hide */
-  height: 0px;
-}
-
-/* On hover -> show scrollbar */
-#chat-history-container:hover {
-  scrollbar-width: thin; /* Firefox */
-}
-
-#chat-history-container:hover::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-#chat-history-container:hover::-webkit-scrollbar-track {
-  background: #fafafa;
-  border-radius: 10px;
-}
-
-#chat-history-container:hover::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #6a11cb, #2575fc);
-  border-radius: 10px;
-  border: 2px solid #fafafa;
-  transition: background 0.3s ease;
-}
-
-#chat-history-container:hover::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #ff416c, #ff4b2b);
-}
-
-#chat-history-containe {
-    scrollbar-width: thin;
-    scrollbar-color: #6a11cb #fafafa;
-}
-
 </style>
 
 
 <!-- Sidebar -->
 <div id="sidebar" class="sidebar">
     <div class="card sidebar-card">
-        <div class="card-body p-2">
+        <div class="card-body">
             <div class="sidebar-header mb-4">
-                <div class="sidebar-logo pb-2 w-100 mb-2">
+                <div class="sidebar-logo pb-3 w-100 mb-3">
                     <img src="{% static 'assets/media/app/furda-ai-your-ai-assistant.svg' %}" alt="" class="img-fluid">
                 </div>
                 <button class="btn btn-outline-primary w-100" id="new-conversation">
@@ -66,19 +26,19 @@
                     New Conversation
                 </button>
                <!-- Search input wrapper -->
-            <div class="search-input-wrapper mt-2">
+            <div class="search-input-wrapper mt-3">
                 <input type="text" id="search-input" class="form-control border-0" placeholder="Search...">
                 <span>
                     <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
                 </span>
             </div>
 
-                <div class="sidebar-chat-history-wrapper mt-2" id="chat-history-container">
+                <div class="sidebar-chat-history-wrapper mt-3" id="chat-history-container">
                     <div class="card mt-3 sidebar-chat-history-card active">
                         <div class="card-body p-2">
                             <div class="d-flex">
                                 <div class="flex-grow-1">
-                                    <p class="font-semibold mb-2 font-14">General Chat</p>
+                                    <p class="font-semibold mb-2">General Chat</p>
                                 </div>
                                 <div>
                                     <a href="" class="link-no-decoration">
@@ -90,13 +50,13 @@
 
                                 </div>
                             </div>
-                            <p class="text-truncate-2-line mb-2 font-12">
+                            <p class="text-truncate-2-line mb-2">
                                 Hello! How are you doing today? I hope you are doing well...
                             </p>
                             <div class="d-flex gap-2 align-items-center">
-                                <span class="theme-color font-12">Active</span>
+                                <span class="theme-color font-14">Active</span>
                                 <span class="user-away-dot"></span>
-                                <span class="text-muted font-12">Just now</span>
+                                <span class="text-muted font-14">Just now</span>
                             </div>
                         </div>
                     </div>
@@ -104,7 +64,7 @@
                         <div class="card-body p-2">
                             <div class="d-flex">
                                 <div class="flex-grow-1">
-                                    <p class="font-semibold mb-2 font-14">General Chat</p>
+                                    <p class="font-semibold mb-2">General Chat</p>
                                 </div>
                                 <div>
                                     <a href="" class="link-no-decoration">
@@ -115,13 +75,13 @@
                                     </a>
                                 </div>
                             </div>
-                            <p class="text-truncate-2-line mb-2 font-12">
+                            <p class="text-truncate-2-line mb-2">
                                 Hello! How are you doing today? I hope you are doing well...
                             </p>
                             <div class="d-flex gap-2 align-items-center">
-                                <span class="text-muted font-12">2 days ago</span>
+                                <span class="text-muted font-14">2 days ago</span>
                                 <span class="user-away-dot"></span>
-                                <span class="text-muted font-12">Just now</span>
+                                <span class="text-muted font-14">Just now</span>
                             </div>
                         </div>
                     </div>
@@ -129,7 +89,7 @@
                         <div class="card-body p-2">
                             <div class="d-flex">
                                 <div class="flex-grow-1">
-                                    <p class="font-semibold mb-2 font-14">General Chat</p>
+                                    <p class="font-semibold mb-2">General Chat</p>
                                 </div>
                                 <div>
                                     <a href="" class="link-no-decoration">
@@ -140,13 +100,13 @@
                                     </a>
                                 </div>
                             </div>
-                            <p class="text-truncate-2-line mb-2 font-12">
+                            <p class="text-truncate-2-line mb-2">
                                 Hello! How are you doing today? I hope you are doing well...
                             </p>
                             <div class="d-flex gap-2 align-items-center">
-                                <span class="text-muted font-12">2 days ago</span>
+                                <span class="text-muted font-14">2 days ago</span>
                                 <span class="user-away-dot"></span>
-                                <span class="text-muted font-12">Just now</span>
+                                <span class="text-muted font-14">Just now</span>
                             </div>
                         </div>
                     </div>
@@ -168,10 +128,10 @@
                 </div> -->
             </div>
             <!-- Scroll Buttons -->
-            <!-- <div class="sidebar-scroll-buttons d-flex justify-content-end gap-2 mb-2">
-                <button class="btn btn-sm btn-outline-secondary" id="scroll-up-btn">&#9650;</button>
-                <button class="btn btn-sm btn-outline-secondary" id="scroll-down-btn">&#9660;</button>
-            </div> -->
+<div class="sidebar-scroll-buttons d-flex justify-content-end gap-2 mb-2">
+    <button class="btn btn-sm btn-outline-secondary" id="scroll-up-btn">&#9650;</button>
+    <button class="btn btn-sm btn-outline-secondary" id="scroll-down-btn">&#9660;</button>
+</div>
 
 
             <div class="sidebar-main-content py-2 mt-5">
@@ -486,27 +446,27 @@ document.addEventListener("DOMContentLoaded", function () {
                 const timestamp = getRelativeTime(msg.created_at);
 
                 const card = document.createElement("div");
-                card.className = `card mt-2 sidebar-chat-history-card ${index === 0 ? 'active' : ''}`;
+                card.className = `card mt-3 sidebar-chat-history-card ${index === 0 ? 'active' : ''}`;
                 card.innerHTML = `
                     <div class="card-body p-2">
                         <div class="d-flex">
                             <div class="flex-grow-1">
-                                <p class="font-semibold mb-1 font-14">${title}</p>
+                                <p class="font-semibold mb-2">${title}</p>
                             </div>
                             <div>
-                                <a href="#" class="link-no-decoration d-inline-flex">
+                                <a href="#" class="link-no-decoration">
                                     <img src="/static/assets/media/app/chat-history-edit-icon.svg" alt="" class="img-fluid">
                                 </a>
-                               <a href="#" class="delete-chat-icon link-no-decoration d-inline-flex" data-chat-id="${msg.id}">
+                               <a href="#" class="delete-chat-icon link-no-decoration" data-chat-id="${msg.id}">
                                 <img src="/static/assets/media/app/chat-history-delete-icon.svg" alt="" class="img-fluid">
                             </a>
                             </div>
                         </div>
-                        <p class="text-truncate-2-line mb-1 font-12">${preview}</p>
+                        <p class="text-truncate-2-line mb-2">${preview}</p>
                         <div class="d-flex gap-2 align-items-center">
-                            <span class="${msg.category === 'Active' ? 'theme-color' : 'text-muted'} font-12">${msg.category}</span>
+                            <span class="${msg.category === 'Active' ? 'theme-color' : 'text-muted'} font-14">${msg.category}</span>
                             <span class="user-away-dot"></span>
-                            <span class="text-muted font-12">${timestamp}</span>
+                            <span class="text-muted font-14">${timestamp}</span>
                         </div>
                     </div>
                 `;

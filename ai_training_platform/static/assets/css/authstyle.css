@@ -259,19 +259,13 @@ body {
       width: calc(100% - 40px);
     }
   }
-  .chat-container .chat-outgoing {
-    text-align: right; /* outgoing messages align right */
-    display: flex;
-    justify-content: end;
-  }
-
-  .chat-container .chat-outgoing .chat-content {
+  .chat-container .chat-outgoing .chat-content{
     margin-left: auto;
-    display: inline-block;         /* shrink to content width */
-    max-width: 75%;                /* limit width for long texts */
-    border-radius: 12px;           /* rounded bubble */
-    text-align: left;  
-    width: fit-content;
+    justify-content: flex-end;
+    flex-direction: column;
+    width: calc(100% - 100px);
+    text-align: start;
+    display: flex;
   }
   .chat-container .chat-incoming .chat-content{
     justify-content: flex-start;
@@ -294,8 +288,6 @@ body {
     margin: 0;
     margin-bottom: 10px;
     word-wrap: break-word;
-    font-size: 14px;
-    line-height: 24px;
   }
   .chat-container .chat-content .chat-details p:only-child{
     margin-bottom: 0;
@@ -557,7 +549,7 @@ textarea::-webkit-scrollbar-thumb {
   }
 
   .stickyFooter {
-    padding: 5px 20px;
+    padding: 20px;
   }
   @media(max-width:576px){
     .stickyFooter {
@@ -716,7 +708,7 @@ textarea::-webkit-scrollbar-thumb {
 
 /* employee landing page */
 .sub-heading{
-  font-size: 16px;
+  font-size: 18px;
   color: #333333;
 }
 .employee-tabs .nav-link{
@@ -2012,9 +2004,9 @@ html.dark .profile-container{
 }
 
 .user-online-dot{
-  display: inline-flex;
-  width: 6px;
-  height: 6px;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background-color: #049724;
 }
@@ -2045,7 +2037,6 @@ html.dark .profile-container{
 .btn-outline-primary{
   border-color: #4F48E6 !important;
   color: #4F48E6;
-  font-size: 14px;
 
   &:hover{
     background-color: #4F48E6;
@@ -2062,12 +2053,11 @@ html.dark .profile-container{
   border-radius: 6px;
   padding: 6px 12px;
   position: relative;
-  max-height: 34px;
+  max-height: 42px;
   overflow: hidden;
 
   input{
     padding: 0px 0px 0px 25px;
-    font-size: 14px;
 
     &:focus{
       box-shadow: none;
@@ -2116,11 +2106,11 @@ html.dark .profile-container{
 }
 
 .sidebar-chat-history-card{
+  border: 0px;
 
   &.active{
     background-color: #EEF3FF;
     box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08);
-    border: 0px;
   }
 }
 
@@ -2179,11 +2169,11 @@ html.dark .profile-container{
 
  .welcome-text-card{
   background-color: #f9fafb;
-  /* border: 0px; */
-  /* box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08); */
+  border: 0px;
+  box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08);
 
   .assist-text {
-      font-size: 18px;
+      font-size: 24px;
       font-weight: 600;
       /* color: var(--logo-color); */
       width: 100%;
@@ -2239,16 +2229,4 @@ html.dark .profile-container{
  }
   .page-link{
   color: #4F48E6 !important;
- }
- 
- .dropdown-item, .table td, .table th{
-  font-size: 14px;
- }
-
-
- .chat-container .chat-outgoing .material-symbols-rounded{
-  display: flex;
-  justify-content: end;
-  align-items: center;
-  margin-top: 10px;
  }
