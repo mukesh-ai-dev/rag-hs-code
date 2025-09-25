@@ -176,110 +176,8 @@
 
             <div class="sidebar-main-content py-2 mt-5">
                 <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
-                    <!-- <li class="nav-item">
-                       <a class="nav-link active" aria-current="page" href="#">
-                          <div><img src="/static/assets/uploads/dashboard-icon.svg" alt="" class="img-fluid me-2"> Dashboard</div>
-                          <div><img src="/static/assets/uploads/menu-active-arrow.svg" alt="" class="img-fluid arrow-icon"></div>
-                       </a>
-                    </li> -->
+                   
                  </ul>
-                
-<!--
-                {% if recent_messages %}
-                <div class="sidebarsearch-items mb-3">
-                    <div class="sidebarsearch-list">
-                        <h5>Recent</h5>
-                        <div id="recent-chats-container">
-                            {% for recent_chat in recent_messages %}
-                                {% for recent_message in recent_chat.chats %}
-                                    {% if forloop.first and recent_message.Owner == 'User' %}
-                                    <div class="has-dropdown">
-                                        <a href="/{{recent_chat.id}}" class="main_list_anchor">
-                                            <p id="{{recent_chat.id}}">{{ recent_message.Message }}</p>
-                                        </a>
-                                        <div class="dropdown sidebardropdown">
-                                            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                                <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    {% endif %}
-                                {% endfor %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-               </div>
-                {% endif %}
-         
-            -->
-
-                <!-- Yesterday Messages 
-                {% if yesterday_messages %}
-                <div class="sidebarsearch-items mb-3">
-                    <div class="sidebarsearch-list">
-                        <h5>Yesterday</h5>
-                        <div id="yesterday-chats-container">
-                            {% for yesterday_chat in yesterday_messages %}
-                                {% for yesterday_message in yesterday_chat.chats %}
-                                    {% if forloop.first and yesterday_message.Owner == 'User' %}
-                                       <div class="has-dropdown">
-                                            <a href="/{{yesterday_chat.id}}" class="main_list_anchor">
-                                                <p id="{{yesterday_chat.id}}">{{ yesterday_message.Message }}</p>
-                                            </a>
-                                            <div class="dropdown sidebardropdown">
-                                                <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                    <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                                </button>
-                                                <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                                    <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                                </ul>
-                                            </div>
-                                        </div>
-                                    {% endif %}
-                                {% endfor %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-                </div>
-                {% endif %}
-            -->
-
-                <!-- Last Week Messages 
-                {% if last_week_messages %}
-                <div class="sidebarsearch-items mb-3">
-                    <div class="sidebarsearch-list">
-                        <h5>Last Week</h5>
-                        <div id="last-week-chats-container">
-                            {% for last_week_chat in last_week_messages %}
-                                {% for last_week_message in last_week_chat.chats %}
-                                    {% if forloop.first and last_week_message.Owner == 'User' %}
-                                    <div class="has-dropdown">
-                                        <a href="/{{last_week_chat.id}}" class="main_list_anchor">
-                                            <p id="{{last_week_chat.id}}">{{ last_week_message.Message }}</p>
-                                        </a>
-                                        <div class="dropdown sidebardropdown">
-                                            <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-                                                <li><a class="dropdown-item text-danger text-center" href="#"><i class="fa-solid fa-trash fa text-danger ps-0 "></i> Delete</a></li>
-                                            </ul>
-                                        </div>
-                                    </div>
-                                    {% endif %}
-                                {% endfor %}
-                            {% endfor %}
-                        </div>
-                    </div>
-                    <button class="toggle-button"><i class="fa fa-angle-down me-1" aria-hidden="true"></i> More</button>
-                </div>
-                {% endif %}
-            -->
             </div>
         </div>
     </div>
@@ -384,49 +282,6 @@ $(document).on('click', '.delete-chat-icon', function(e) {
         });
     })
 
-    // Fetch recent messages
-      // Fetch recent messages
-    // const hasFetchedRecentMessages = sessionStorage.getItem('hasFetchedRecentMessages') === 'true';
-    // if (!hasFetchedRecentMessages) {
-    //     window.fetchRecentMessages = function () {
-    //         $.ajax({
-    //             url: "{% url 'fetch_recent_messages' %}",
-    //             type: "GET",
-    //             success: function(response) {
-    //                 const recentMessages = response.recent_messages;
-    //                 $('#recent-chats-container').empty();
-    //                 recentMessages.forEach(function(recent_chat) {
-    //                     const firstMessage = recent_chat.chats.find(chat => chat.Owner === 'User');
-    //                     if (firstMessage) {
-    //                         $('#recent-chats-container').append(`
-    //                         <div class="has-dropdown">
-    //                             <a href="/${recent_chat.id}" class="main_list_anchor">
-    //                                 <p id="chat-${recent_chat.id}">${firstMessage.Message}</p>
-    //                             </a>
-    //                             <div class="dropdown sidebardropdown">
-    //                                 <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-    //                                     <i class="fa fa-ellipsis-h pe-2 pt-1" aria-hidden="true"></i>
-    //                                 </button>
-    //                                 <ul class="dropdown-menu custom-dropdown-menu shadow-sm p-0">
-    //                                     <li>
-    //                                         <a class="dropdown-item text-danger text-center py-2" href="#">
-    //                                             <i class="fa-solid fa-trash fa text-danger ps-0"></i> Delete
-    //                                         </a>
-    //                                     </li>
-    //                                 </ul>
-    //                             </div>
-    //                         </div>
-    //                     `);
-
-    //                     }
-    //                 });
-    //             },
-    //             error: function(xhr, errmsg, err) {
-    //                 console.error('Error while fetching data');
-    //             }
-    //         });
-    //     }
-    // }
 });
 document.addEventListener("DOMContentLoaded", function() {
     const chatContainer = document.getElementById("chat-history-container");
@@ -464,11 +319,16 @@ $('#search-input').on('input', function() {
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("chat-history-container");
+    const loader = document.getElementById("chat-loader");
+
     fetch("/fetch_recent_messages/")
         .then(response => response.json())
         .then(data => {
+            // Remove loader if exists
             const container = document.getElementById("chat-history-container");
             container.innerHTML = "";
+            if (loader) loader.remove();
 
             const allMessages = [
                 ...data.recent_messages.map(msg => ({...msg, category: "Active"})),
@@ -481,7 +341,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 const firstUserMessage = chatList.find(c => c.Owner === "User");
                 const lastMessage = chatList[chatList.length - 1];
 
-                const title = firstUserMessage?.Message?.slice(0, 30) || "Untitled Chat";
+                const title = firstUserMessage?.Message?.length > 17 ? firstUserMessage.Message.slice(0, 17) + "..."
+                : firstUserMessage?.Message || "Untitled Chat";
                 const preview = lastMessage?.Message?.replace(/<[^>]+>/g, "").slice(0, 80) || "No preview available";
                 const timestamp = getRelativeTime(msg.created_at);
 
@@ -510,6 +371,11 @@ document.addEventListener("DOMContentLoaded", function () {
                         </div>
                     </div>
                 `;
+                card.addEventListener('click', function(event) {
+                    if (!event.target.closest('.delete-chat-icon')) {
+                        window.location.href = `/${msg.id}/`;
+                    }
+                });
                 container.appendChild(card);
             });
         })
