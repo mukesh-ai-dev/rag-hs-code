@@ -90,13 +90,13 @@
 	<div class="row d-flex justify-content-center mt-4">
 		<div class="col-lg-5 col-12">
 			<div class="card welcome-text-card" id="welcome_div">
-				<div class="card-body p-5">
+				<div class="card-body p-4">
 					<div class="assist-text">
 						<img src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="" class="img-fluid">
 						<p class="mb-0 mt-4 text-center">
 							Welcome <strong class="theme-color">{{user_name}}</strong> To <strong class="theme-color"> Furda AI</strong>
 						</p>
-						<p class="text-muted font-14 text-center mb-0">Your Intelligent assistant is ready to chat and help with anything you need.</p>
+						<p class="text-muted font-12 text-center mb-0 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
 					</div>
 				</div>
 			</div>
@@ -106,7 +106,7 @@
         
         <div id="main_loader" class="loader-container" style="position: relative; display: none;">
         	<div class="circle"></div>
-        	<img class="logo" src="{% static 'assets/media/app/mini-logo.svg' %}" alt="Logo">
+        	<img class="logo" src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="Logo">
         </div>
 		{% for chat in chats %}
 		{% if chat.Owner == 'User' %}
@@ -165,13 +165,13 @@
             </div>
         </div>
     </div>
-    <div class="row mt-3">
+    <div class="row mt-1">
         <div class="col-lg-12 col-12">
-            <span>
+            <span class="font-12">
                 Shift + Enter for new line
             </span>
             <span class="user-away-dot mx-3"></span>
-            <span class="theme-color">
+            <span class="theme-color font-12">
                 Powered by Furda AI
             </span>
         </div>
@@ -290,7 +290,7 @@
 	                <div class='chat-details'>
 	                    <p>${userInput}</p>
 	                </div>
-    				<div class="d-flex gap-3 justify-content-end mt-2">
+    				<div class="d-flex gap-3 justify-content-end">
     	                <span onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></span>
     				    <span class="material-symbols-rounded"><i class="fa fa-pencil"" aria-hidden="true"></i></span>
                     </div>
