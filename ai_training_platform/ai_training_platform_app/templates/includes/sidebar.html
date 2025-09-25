@@ -326,6 +326,8 @@ document.addEventListener("DOMContentLoaded", function () {
         .then(response => response.json())
         .then(data => {
             // Remove loader if exists
+            const container = document.getElementById("chat-history-container");
+            container.innerHTML = "";
             if (loader) loader.remove();
 
             const allMessages = [
@@ -339,7 +341,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 const firstUserMessage = chatList.find(c => c.Owner === "User");
                 const lastMessage = chatList[chatList.length - 1];
 
-                const title = firstUserMessage?.Message?.slice(0, 30) || "Untitled Chat";
+                const title = firstUserMessage?.Message?.length > 17 ? firstUserMessage.Message.slice(0, 17) + "..."
+                : firstUserMessage?.Message || "Untitled Chat";
                 const preview = lastMessage?.Message?.replace(/<[^>]+>/g, "").slice(0, 80) || "No preview available";
                 const timestamp = getRelativeTime(msg.created_at);
 
