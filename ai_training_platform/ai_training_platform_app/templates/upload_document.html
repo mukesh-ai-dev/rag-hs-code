@@ -411,20 +411,20 @@
 	                    const chatIncoming = document.createElement("div");
 	                    chatIncoming.classList.add("chat-incoming");
 	                    // Unique ID create (timestamp use karun)
-	                    const retryId = "retry-block-" + Date.now();
-	                    chatIncoming.setAttribute("id", retryId);
-	
-	                    chatIncoming.innerHTML = `
-	                        <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
-	                            <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
-	                                onclick="showRetryMessage('${retryId}')">
-	                                <i class="fa fa-refresh"></i>
-	                            </button>
-	                        </div>
-	                    `;
-	
-	
-	                    chatContainer.appendChild(chatIncoming);
+	                   const retryId = "retry-block-" + Date.now();
+                        chatIncoming.classList.add("chat-incoming", "retry-block"); // <-- added class
+                        chatIncoming.setAttribute("id", retryId);
+                        chatIncoming.innerHTML = `
+                        <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+                                <img 
+                                    src="{% static 'assets/uploads/try_again.png' %}" 
+                                    alt="Retry" 
+                                    style="width: 48px; height: 48px; cursor: pointer; border-radius: 50%; transition: transform 0.2s;"
+                                    onclick="showRetryMessage('${retryId}')"
+                                >
+                            </div>
+                        `;
+                        chatContainer.appendChild(chatIncoming);
 	                } else {
 	                    $("#main_loader").fadeOut();
 	                    enableChatInput(); 
@@ -519,68 +519,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 
-
-
-<!-- <script>
-	window.onload = function () {
-	    setTimeout(() => {
-	        var chatContainer = document.getElementById("chat1-content");
-	        if (chatContainer) {
-	            chatContainer.scrollTop = chatContainer.scrollHeight;
-	        }
-	    }, 1000); // Ensures content is fully loaded before scrolling
-	};
-	
-	// Function to scroll to bottom
-	function scrollToBottom() {
-	    var chatContainer = document.getElementById("chat1-content");
-	    if (chatContainer) {
-	        chatContainer.scrollTop = chatContainer.scrollHeight;
-	    }
-	}
-	
-	 // Scroll when the send button is clicked
-	document.addEventListener("DOMContentLoaded", function () {
-	    var sendButton = document.getElementById("send-btn");
-	    if (sendButton) {
-	        sendButton.addEventListener("click", function () {
-	            setTimeout(scrollToBottom, 100); // Delay to allow message to render
-	        });
-	    }
-	});
-	
-	document.addEventListener("DOMContentLoaded", function () {
-	    var chatContainer = document.getElementById("chat1-content");
-	    var scrollButton = document.createElement("button");
-	    scrollButton.innerText = "⬇ Scroll to Bottom";
-	    scrollButton.style.position = "fixed";
-	    scrollButton.style.bottom = "20px";
-	    scrollButton.style.right = "20px";
-	    scrollButton.style.padding = "10px 15px";
-	    scrollButton.style.fontSize = "14px";
-	    scrollButton.style.background = "#007bff";
-	    scrollButton.style.color = "#fff";
-	    scrollButton.style.border = "none";
-	    scrollButton.style.borderRadius = "5px";
-	    scrollButton.style.cursor = "pointer";
-	    scrollButton.style.display = "none"; // Hidden initially
-	    document.body.appendChild(scrollButton);
-	
-	    // Show the button when user scrolls up
-	    chatContainer.addEventListener("scroll", function () {
-	        if (chatContainer.scrollTop < chatContainer.scrollHeight - chatContainer.clientHeight - 50) {
-	            scrollButton.style.display = "block";
-	        } else {
-	            scrollButton.style.display = "none";
-	        }
-	    });
-	
-	    // Scroll to bottom when button is clicked
-	    scrollButton.addEventListener("click", function () {
-	        scrollToBottom();
-	    });
-	});
-	</script> -->
 <script>
 	window.onload = function () {
 	    setTimeout(() => {
@@ -688,10 +626,20 @@ document.addEventListener("DOMContentLoaded", function () {
 	     const retryBlock = document.getElementById(retryId);
 	     if (retryBlock) {
 	         retryBlock.innerHTML = `
-	             <div style="background:#f1f1f1; padding:10px 14px; border-radius:8px; margin:8px 0; display:inline-block;">
-	         I am unable to process your query due to some trouble, let's try with a new prompt.
-	     </div>
-	
+	           <div style="padding:14px 18px; 
+            border-radius:8px; 
+            margin:12px 0; 
+            display:block; 
+            width:90%; 
+            font-family: Arial, sans-serif; 
+            font-size:14px; 
+            line-height:1.5; 
+            color:#000; 
+            border:1px solid #ddd;">
+            I am unable to process your query due to some trouble, let's try with a new prompt.
+            </div>
+
+
 	         `;
 	     }
 	
@@ -702,63 +650,63 @@ document.addEventListener("DOMContentLoaded", function () {
 	 
 </script>
 <script>
-	let sessionTimeout;
-	const SESSION_DURATION = 15 * 60 * 1000; // 1 min demo
-	
-	function startSessionTimer() {
-	    clearTimeout(sessionTimeout);
-	    sessionTimeout = setTimeout(endSession, SESSION_DURATION);
-	}
-	
-	function endSession() {
-	    disableChatInput();
-	
-	    // 🔹 Remove small typing loader (gol loader in chat, if any)
-	    document.querySelectorAll(".typing-loader").forEach(el => el.remove());
-	
-	    //  DO NOT show main_loader on timeout
-	    $("#main_loader").hide();
-	
-	    const chatContainer = document.querySelector(".chat-container");
-	
-	    // Unique retry block ID
-	    const retryId = "session-retry-" + Date.now();
-	    const chatIncoming = document.createElement("div");
-	    chatIncoming.classList.add("chat-incoming");
-	    chatIncoming.setAttribute("id", retryId);
-	
-	    // Retry button
-	    chatIncoming.innerHTML = `
-	        <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
-	            <button style="background-color: #4CAF50; color: #fff; border: none; border-radius: 50%; cursor: pointer; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 14px;"
-	                onclick="retrySession('${retryId}')">
-	                <i class="fa fa-refresh"></i>
-	            </button>
-	        </div>
-	    `;
-	
-	    chatContainer.appendChild(chatIncoming);
-	    scrollToBottom();
-	}
-	
-	function retrySession(retryId) {
-	    // Retry button click → reload page
-	    $("#main_loader").fadeIn(); // loader visible only on reload
-	    document.getElementById(retryId).remove();
-	    location.reload();
-	}
-	
-	function resetSessionOnActivity() {
-	    enableChatInput(); // User active → enable input
-	    startSessionTimer(); // Reset timer
-	}
-	
-	document.addEventListener("DOMContentLoaded", function () {
-	    startSessionTimer();
-	
-	    // Reset timer on activity
-	    document.addEventListener("keydown", resetSessionOnActivity);
-	    document.addEventListener("click", resetSessionOnActivity);
-	});
+let sessionTimeout;
+const SESSION_DURATION = 15 * 60 * 1000; 
+
+function startSessionTimer() {
+    clearTimeout(sessionTimeout);
+    sessionTimeout = setTimeout(endSession, SESSION_DURATION);
+}
+
+function endSession() {
+    disableChatInput();
+    document.querySelectorAll(".typing-loader").forEach(el => el.remove());
+    $("#main_loader").hide();
+
+    const chatContainer = document.querySelector(".chat-container");
+
+    
+    if (chatContainer.querySelector(".retry-block")) {
+        console.log("A retry block already exists. Skipping session-timeout retry.");
+        return;
+    }
+
+    const chatIncoming = document.createElement("div");
+    chatIncoming.classList.add("chat-incoming", "retry-block"); 
+    chatIncoming.setAttribute("id", "session-retry-block");
+
+    chatIncoming.innerHTML = `
+       <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+            <img 
+                src="{% static 'assets/uploads/try_again.png' %}" 
+                alt="Retry" 
+                style="width: 48px; height: 48px; cursor: pointer; border-radius: 50%; transition: transform 0.2s;"
+                onclick="retrySession('session-retry-block')"
+                onmouseover="this.style.transform='scale(1.1)'" 
+                onmouseout="this.style.transform='scale(1)'"
+            >
+       </div>
+    `;
+    chatContainer.appendChild(chatIncoming);
+    scrollToBottom();
+}
+
+function retrySession(retryId) {
+    $("#main_loader").fadeIn();
+
+    const retryBlock = document.getElementById(retryId);
+    if (retryBlock) retryBlock.remove(); 
+
+    
+    setTimeout(() => {
+        location.reload();
+    }, 500); 
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    startSessionTimer();
+});
+
+
 </script>
 {% endblock content %}
