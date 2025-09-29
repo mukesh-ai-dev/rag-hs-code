@@ -347,7 +347,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 ...data.last_week_messages.map(msg => ({...msg, category: "Last Week"}))
             ];
 
-            const maxVisible = 3;
+            const maxVisible = 10;
             let messagesToShow = allMessages.slice(0, maxVisible);
 
             // Show initial messages
@@ -385,7 +385,7 @@ function createChatCard(msg, index) {
     const timestamp = getRelativeTime(msg.created_at);
 
     const card = document.createElement("div");
-    card.className = `card mt-2 sidebar-chat-history-card ${index === 0 ? 'active' : ''}`;
+    card.className = `card mt-2 sidebar-chat-history-card`;
     card.innerHTML = `
         <div class="card-body p-2">
             <div class="d-flex">
@@ -409,13 +409,26 @@ function createChatCard(msg, index) {
             </div>
         </div>
     `;
+
     card.addEventListener('click', function(event) {
         if (!event.target.closest('.delete-chat-icon')) {
+            
+            document.querySelectorAll('.sidebar-chat-history-card.active').forEach(el => el.classList.remove('active'));
+            card.classList.add('active');
+            sessionStorage.setItem('activeChatId', msg.id);
+
             window.location.href = `/${msg.id}/`;
         }
     });
+
+    const storedActiveId = sessionStorage.getItem('activeChatId');
+    if ((index === 0 && !storedActiveId) || storedActiveId === msg.id) {
+        card.classList.add('active');
+    }
+
     return card;
 }
+
 
 function formatTime(isoString) {
     const date = new Date(isoString);
