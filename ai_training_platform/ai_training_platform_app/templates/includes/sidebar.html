@@ -334,7 +334,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 ...data.last_week_messages.map(msg => ({...msg, category: "Last Week"}))
             ];
 
-            const maxVisible = 3;
+            const maxVisible = 10;
             let messagesToShow = allMessages.slice(0, maxVisible);
 
             // Show initial messages
