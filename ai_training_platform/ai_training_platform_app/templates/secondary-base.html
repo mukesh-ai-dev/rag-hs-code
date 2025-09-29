@@ -23,9 +23,9 @@
 <body>
     <div class="d-flex main-wrapper">
 
-        {% include 'includes/secondary-sidebar.html' %}
-        <div id="main-wrappper" class="main-wrappper secondary-main-wrapper default">
-            {% include 'includes/secondary-header.html' %}
+        {% include 'includes/sidebar.html' %}
+        <div id="main-wrappper" class="main-wrappper default">
+            {% include 'includes/header.html' %}
 
             {% block content %}
             {% endblock content %}

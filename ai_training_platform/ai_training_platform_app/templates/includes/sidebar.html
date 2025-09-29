@@ -52,15 +52,49 @@
 
 </style>
 
-
 <!-- Sidebar -->
 <div id="sidebar" class="sidebar">
     <div class="card sidebar-card">
         <div class="card-body p-2">
-            <div class="sidebar-header mb-4">
-                <div class="sidebar-logo pb-2 w-100 mb-2">
-                    <img src="{% static 'assets/media/app/furda-ai-your-ai-assistant.svg' %}" alt="" class="img-fluid">
-                </div>
+            <div class="sidebar-logo pb-2 w-100 mb-2">
+                <img src="{% static 'assets/media/app/furda-ai-your-ai-assistant.svg' %}" alt="" class="img-fluid">
+            </div>
+            {% if request.resolver_match.url_name == 'employee_landing' or request.resolver_match.url_name == 'update_profile'  %}
+            <div class="menu_wrap">						
+						<ul class="nav flex-column siderbar-nav secondary-sidebar-nav">
+							<li class="nav-item">
+								<a class="nav-link {% if sidebar_active_tab == 'dashboard' %}active{% endif %}" aria-current="page" href="{% url 'upload_documents' %}">
+									<div class="d-flex align-items-center gap-1">
+                              <div>
+                                 <img src="{% static 'assets/uploads/dashboard-icon.svg' %}" alt="" class="img-fluid me-2"> 
+                              </div>
+                              <div>
+                                 <p class="font-semibold mb-0 font-16">Furda AI</p>
+                                 <p class="font-12 mb-0">Main Dashboard</p>
+                              </div>
+                           </div>
+									<!-- <div>
+                              <img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon">
+                           </div> -->
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link {% if sidebar_active_tab == 'fine_tuning' %}active{% endif %}" href="{% url 'employee_landing' %}">
+                           <div class="d-flex align-items-center gap-1">
+                              <div>
+                                 <img src="{% static 'assets/uploads/fine-tune.svg' %}" alt="" class="img-fluid me-2"> 
+                              </div>
+                              <div>
+                                 <p class="font-semibold mb-0 font-16">Fine-tuning</p>
+                                 <p class="font-12 mb-0">Model Training</p>
+                              </div>
+                           </div>
+								</a>
+							</li>							
+						</ul>
+					</div>
+            {% else %}  
+            <div class="sidebar-header mb-4">                
                 <button class="btn btn-outline-primary w-100" id="new-conversation">
                     <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
                     New Conversation
@@ -150,30 +184,9 @@
                             </div>
                         </div>
                     </div>
-                </div>
-                <!-- <div>
-                    <button class="closebtn border-0 bg-transparent ps-0" onclick="closeNav()">
-                        <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid">
-                    </button>
-                </div>
-                <div class="d-flex gap-3">
-                    {% if user_id %}
-                    <button class="border-0 bg-transparent" data-bs-toggle="modal" data-bs-target="#searchModal">
-                        <img src="{% static 'assets/media/images/gg_search.svg' %}" alt="" class="img-fluid">
-                    </button>
-                    {% endif %}
-                    <button class="border-0 bg-transparent">
-                        <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
-                    </button>
-                </div> -->
+                </div>                
             </div>
-            <!-- Scroll Buttons -->
-            <!-- <div class="sidebar-scroll-buttons d-flex justify-content-end gap-2 mb-2">
-                <button class="btn btn-sm btn-outline-secondary" id="scroll-up-btn">&#9650;</button>
-                <button class="btn btn-sm btn-outline-secondary" id="scroll-down-btn">&#9660;</button>
-            </div> -->
-
-
+            {% endif %}                  
             <div class="sidebar-main-content py-2 mt-5">
                 <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
                    
