@@ -967,3 +967,51 @@ def custom_404(request, exception):
 
 def custom_500(request):
     return render(request, '505.html', status=500)
+
+#Method to get all trained models
+def get_documents(request, status="all"):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+
+    documents = Document.objects.filter(user_id=user_id, is_deleted=False).order_by('-created_at')
+
+    if status.lower() == "success":
+        documents = documents.filter(status__iexact="Trained")
+    elif status.lower() == "failed":
+        documents = documents.filter(status__iexact="Failed")
+    # else: "all" → no extra filter
+
+    # Pagination
+    page_number = request.GET.get('page', 1)
+    paginator = Paginator(documents, 10)
+    page_obj = paginator.get_page(page_number)
+    page_size = int(request.GET.get('limit', 10))  # Default to 10
+    paginator = Paginator(documents, page_size)
+
+    data = []
+    for doc in page_obj:
+        file_size = None
+        if doc.document and os.path.exists(doc.document.path):
+            size_bytes = os.path.getsize(doc.document.path)
+            file_size = f"{round(size_bytes / 1024, 2)} KB" if size_bytes < 1024*1024 else f"{round(size_bytes / (1024*1024), 2)} MB"
+
+        data.append({
+            "id": str(doc.id),
+            "title": doc.title,
+            "model_type": doc.model_type,
+            "status": doc.status,
+            "created_at": doc.created_at.strftime("%Y-%m-%d %H:%M"),
+            "document_url": doc.document.url if doc.document else None,
+            "document_name": os.path.basename(doc.document.name) if doc.document else None,
+            "document_size": file_size,
+        })
+    return JsonResponse({
+        "documents": data,
+        "has_next": page_obj.has_next(),
+        "has_previous": page_obj.has_previous(),
+        "num_pages": paginator.num_pages,
+        "current_page": page_obj.number,
+        "total_items": paginator.count,
+        "items_per_page": paginator.per_page,
+    })

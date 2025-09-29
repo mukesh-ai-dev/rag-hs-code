@@ -2217,6 +2217,24 @@ html.dark .profile-container{
   background-color: #E8B200;
  }
 
+  .riskengine-dot{  
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #e80080;
+ }
+
+ .user-dot{
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #55e800;
+ }
+
+
+
  .table{
   vertical-align: middle;
  }
