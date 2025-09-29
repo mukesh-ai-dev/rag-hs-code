@@ -54,7 +54,7 @@
                                 </div>
                                 <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
                                     <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
-                                    New Conversation
+                                    Create New Tunning
                                 </button>
             				</div>
             			</div>
@@ -99,7 +99,7 @@
 										<th class="text-center">Actions</th>
 									</tr>
 								</thead>
-								<tbody>
+								<tbody id="documents-table-body">
 									<tr>
 										<td>Sample</td>
 										<td>
@@ -229,7 +229,7 @@
 						<!-- Pagination -->
 						<div class="row">
 							<div class="col-lg-8 col-12">
-								<div class="d-flex align-items-center justify-content-start gap-3">
+								<div class="d-flex align-items-center justify-content-start gap-3" id="pagination-container">
 									<div>
 										<span class="text-muted font-14">Show</span>
 									</div>
@@ -897,4 +897,202 @@
 	    });
 	}
 </script>
+
+<script>
+const tableBody = document.getElementById("documents-table-body");
+const paginationContainer = document.getElementById("pagination-container");
+const itemsPerPageSelect = document.querySelector(".form-select");
+
+// Default load
+let currentPage = 1;
+let currentLimit = parseInt(itemsPerPageSelect.value) || 10;
+
+// Get active tab status
+function getCurrentStatus() {
+    const activeTab = document.querySelector(".employee-tabs .nav-link.active");
+    if (!activeTab) return "all";
+    if (activeTab.id === "successful-tab") return "success";
+    if (activeTab.id === "failed-tab") return "failed";
+    return "all";
+}
+
+// Function to fetch and render documents
+async function loadDocuments(page = 1, status = "all", limit = currentLimit) {
+    currentPage = page;
+    currentStatus = status;
+	currentLimit = limit;
+
+    try {
+        const response = await fetch(`/api/get-tunnings/${status}?page=${page}&limit=${limit}`);
+        const data = await response.json();		
+
+        // Clear old rows
+        tableBody.innerHTML = "";
+
+        // Insert new rows
+        if (data.documents.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No records found</td></tr>`;
+        } else {
+            data.documents.forEach(doc => {
+				console.log("Model Type:", doc.model_type);
+                const row = `
+                    <tr>
+                        <td>${doc.title}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <div>
+                                    <img src="/static/assets/media/app/pdf-icon.svg" alt="" class="img-fluid">
+                                </div>
+                                <div>
+                                    <p class="mb-0">${doc.document_url ? doc.document_url.split('/').pop() : 'N/A'}</p>
+									<p class="font-12 text-muted mb-0">${doc.document_size || ''}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+							<span class="${getModelDotClass(doc.model_type)} me-1"></span>
+							${doc.model_type}
+						</td>
+                        <td>${doc.created_at}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress flex-fill" role="progressbar">
+                                    <div class="progress-bar ${getStatusClass(doc.status)} px-2" style="width: ${getStatusWidth(doc.status)}">
+                                        ${doc.status}
+                                    </div>									
+                                </div>
+								<span>${getStatusPercent(doc.status)}</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <a href="${doc.document_url}" target="_blank" class="link-no-decoration">
+                                <img src="/static/assets/media/app/table-action-view.svg" class="img-fluid">
+                            </a>
+                            <a href="${doc.document_url}" download class="link-no-decoration mx-2">
+                                <img src="/static/assets/media/app/table-action-download.svg" class="img-fluid">
+                            </a>
+							<a href="#" class="link-no-decoration" onclick="deleteDocument('${doc.id}')">
+								<img src="/static/assets/media/app/table-action-delete.svg" alt="" class="img-fluid">
+							</a>
+                        </td>
+                    </tr>`;
+                tableBody.insertAdjacentHTML("beforeend", row);
+            });
+        }
+
+        // Render pagination
+        renderPagination(
+            data.num_pages,
+            data.current_page,
+            data.total_items,
+            data.items_per_page,
+            currentStatus
+        );
+
+    } catch (error) {
+        console.error("Error loading documents:", error);
+    }
+}
+
+// Helper: status → bootstrap class
+function getStatusClass(status) {
+    if (status.toLowerCase() === "trained") return "bg-success";
+    if (status.toLowerCase() === "failed") return "bg-danger";
+    if (status.toLowerCase() === "in progress") return "bg-warning text-dark";
+    return "bg-secondary";
+}
+
+// for percentage for style width
+function getStatusWidth(status) {
+  const s = status.toLowerCase();
+  if (s === "trained") return "100%";
+  if (s === "failed") return "100%";
+  if (s === "in progress") return "0%";
+  return "0%"; // fallback
+}
+
+//get percentage for Value
+function getStatusPercent(status) {
+  const s = status.toLowerCase();
+  if (s === "trained") return "100%";
+  if (s === "failed") return "0%"; // numeric value
+  if (s === "in progress") return "0%";
+  return "0%";
+}
+
+// for getting dot
+function getModelDotClass(type) {
+  const normalized = type.replace(/\s+/g, '').toLowerCase(); // removes spaces, lowercase
+  const map = {
+    "user": "user-dot",
+    "employee": "employee-dot",
+    "riskengine": "riskengine-dot",
+    "misclassification": "misclassification-dot",
+    "exemptionanomalies": "exemption-dot",
+    "cargotypeanomalies": "cargo-dot",
+    "unusualimports": "imports-dot",
+    "unusualorigincountry": "origin-dot",
+    "undervaluation": "undervaluation-dot",
+    "unusualprice": "price-dot",
+    "deniedpartyscreening": "denied-dot"
+  };
+  return map[normalized] || "default-dot";
+}
+
+// Render pagination buttons
+function renderPagination(totalPages, currentPage, totalItems, itemsPerPage, currentStatus) {
+    const paginationList = document.querySelector(".pagination");
+    const rangeText = document.querySelector(".col-lg-4 .text-muted.font-14");
+
+    if (!paginationList || !rangeText) return;
+
+    const startItem = (currentPage - 1) * itemsPerPage + 1;
+    const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+    rangeText.textContent = `${startItem}-${endItem} of ${totalItems}`;
+
+    paginationList.innerHTML = `
+        <li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+            <a href="#" class="page-link" onclick="loadDocuments(${currentPage - 1}, '${currentStatus}', ${itemsPerPage})">
+                <img src="{% static 'assets/media/app/pagination-left-icon.svg' %}" alt="" class="img-fluid">
+            </a>
+        </li>
+    `;
+
+    for (let i = 1; i <= totalPages; i++) {
+        paginationList.innerHTML += `
+            <li class="page-item ${i === currentPage ? 'active' : ''}">
+                <a class="page-link" href="#" onclick="loadDocuments(${i}, '${currentStatus}', ${itemsPerPage})">${i}</a>
+            </li>
+        `;
+    }
+
+    paginationList.innerHTML += `
+        <li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+            <a class="page-link" href="#" onclick="loadDocuments(${currentPage + 1}, '${currentStatus}', ${itemsPerPage})">
+                <img src="{% static 'assets/media/app/pagination-right-icon.svg' %}" alt="" class="img-fluid">
+            </a>
+        </li>
+    `;
+}
+
+// Dropdown change handler
+itemsPerPageSelect.addEventListener("change", (e) => {
+    const newLimit = parseInt(e.target.value);
+    loadDocuments(1, currentStatus, newLimit);
+});
+
+
+// Tab event listeners
+document.querySelectorAll('.employee-tabs .nav-link').forEach(tab => {
+    tab.addEventListener('shown.bs.tab', function (event) {
+        const status = getCurrentStatus();        
+        loadDocuments(1, status, currentLimit);
+    });
+});
+
+// Initial load
+loadDocuments(1, getCurrentStatus(), currentLimit);
+</script>
+
+
 {% endblock content %}

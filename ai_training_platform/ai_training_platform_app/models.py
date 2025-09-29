@@ -14,7 +14,7 @@ class Document(models.Model):
     document = models.FileField(upload_to=user_document_path)
     title = models.CharField(max_length=100, null=True, blank=True)
     model_type = models.CharField(max_length=50, null=True, blank=True)
-    status = models.CharField(max_length=10, default="Pending")
+    status = models.CharField(max_length=15, default="Pending")
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     deleted_at = models.DateTimeField(null=True, blank=True)
