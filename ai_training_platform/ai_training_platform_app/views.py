@@ -31,6 +31,7 @@ from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
 from .models import ChatData
+from django.db.models import Q
 # from .graphql_data import on_message_query
 
 # Initialize the Socket.IO client
@@ -981,6 +982,15 @@ def get_documents(request, status="all"):
     elif status.lower() == "failed":
         documents = documents.filter(status__iexact="Failed")
     # else: "all" → no extra filter
+
+    # Search filter
+    search_term = request.GET.get("search", "").strip()
+    if search_term:
+        documents = documents.filter(
+            Q(title__icontains=search_term) |
+            Q(model_type__icontains=search_term) |
+            Q(document__icontains=search_term)
+        )
 
     # Pagination
     page_number = request.GET.get('page', 1)
