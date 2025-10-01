@@ -56,8 +56,12 @@
 <div id="sidebar" class="sidebar">
     <div class="card sidebar-card">
         <div class="card-body p-2">
-            <div class="sidebar-logo pb-2 w-100 mb-2">
-                <img src="{% static 'assets/media/app/furda-ai-your-ai-assistant.svg' %}" alt="" class="img-fluid">
+            <div class="sidebar-logo pb-2 w-100 mb-2 d-flex">
+                <img src="{% static 'assets/media/app/logo-icon.svg' %}" alt="" class="img-fluid">
+                <div class="ps-2">
+                    <div class="brand-title fs-4 theme-color fw-semibold">Octa AI</div>
+                    <p class="brand-sub-title mb-0 text-muted font-14 fw-medium">Your AI Assistant</p>
+                </div>
             </div>
             {% if request.resolver_match.url_name == 'employee_landing' or request.resolver_match.url_name == 'update_profile'  %}
             <div class="menu_wrap">						
@@ -69,7 +73,7 @@
                                  <img src="{% static 'assets/uploads/dashboard-icon.svg' %}" alt="" class="img-fluid me-2"> 
                               </div>
                               <div>
-                                 <p class="font-semibold mb-0 font-16">Furda AI</p>
+                                 <p class="font-semibold mb-0 font-16">Octa AI</p>
                                  <p class="font-12 mb-0">Main Dashboard</p>
                               </div>
                            </div>
