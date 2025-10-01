@@ -24,26 +24,27 @@
     
     <nav class="navbar navbar-expand-sm header custom-border-color">   
     {% if request.session.email %}    
-        <div class="container-fluid z-2 secondary_header_main">
+        <div class="container-fluid z-2 secondary_header_main px-0">
             <!-- LEFT SIDE START -->
 			<div class="d-flex align-items-center gap-3 w-100"> 
-				<!-- Sidebar Open Button -->
-				<button id="openNav" class="closebtn border-0 bg-transparent ps-0" onclick="openNav()">
-					<img src="{% static 'assets/media/images/theme-icon.svg' %}" alt="" class="profile-preview">
-				</button>
+				
                 
 
            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
            <div class="collapse navbar-collapse justify-content-between" id="navbarSupportedContent">
             
-              <div class="d-flex flex-wrap flex-column flex-sm-row align-items-sm-center justify-content-end right-nav ps-0">
-              {% if request.resolver_match.url_name == 'upload_documents' %}
-				<!-- Furda AI Dropdown -->
+              <div class="d-flex flex-wrap flex-column flex-sm-row align-items-sm-center justify-content-between right-nav ps-0">
+                <!-- Sidebar Open Button -->
+				<button id="openNav" class="closebtn border-0 bg-transparent ps-0 d-lg-none" onclick="openNav()">
+					<img src="{% static 'assets/media/images/theme-icon.svg' %}" alt="" class="profile-preview">
+				</button>
+                {% if request.resolver_match.url_name == 'upload_documents' %}
+				<!-- Octa AI Dropdown -->
 				<div class="dropdown">
 					<button class="btn px-1 border-0 py-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
 						<div class="d-flex flex-column align-items-start">
 							<div class="d-flex align-items-center">
-								<span class="fw-bold text-primary">Furda AI</span>
+								<span class="fw-bold theme-color">Octa AI</span>
 								{% if user_id %}
 									<i class="fa fa-angle-down ms-2" aria-hidden="true"></i>
 								{% endif %}
