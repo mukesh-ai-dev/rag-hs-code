@@ -537,7 +537,7 @@ textarea::-webkit-scrollbar-thumb {
     width:calc(100% - 250px);
     display: flex;
     flex-direction: column;
-    padding: 0px 5px 5px 0;
+    padding: 0px 10px 5px 0;
     box-sizing: border-box;
     background-color: #FAFBFC;
   }
@@ -553,7 +553,7 @@ textarea::-webkit-scrollbar-thumb {
 
   .stickyHeader, .stickyFooter {
     flex: 0 0 auto;
-    padding-bottom: 20px;
+    /* padding-bottom: 20px; */
   }
 
   .stickyFooter {
@@ -2042,6 +2042,15 @@ html.dark .profile-container{
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.brand-title{
+  letter-spacing: .3px;
+  font-family: "Source Sans 3", sans-serif;
+  text-align: left;
+}
+.brand-sub-title{
+  font-family: "Source Sans 3", sans-serif;
+}
+
 .btn-outline-primary{
   border-color: #4F48E6 !important;
   color: #4F48E6;
@@ -2176,9 +2185,13 @@ html.dark .profile-container{
 .fine-tuned-modal-header{
   background-color: #EEF3FF;
 }
+.welcome-text-card-wrap{
+  margin-top: 5.7rem;
+}
 
  .welcome-text-card{
   background-color: #f9fafb;
+  width: max-content;
   /* border: 0px; */
   /* box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08); */
 
@@ -2199,6 +2212,9 @@ html.dark .profile-container{
       border-radius: 10px;
       justify-content: center;
   }
+ }
+ .welcome-text{
+  font-size: 28px;
  }
 
  .employee-dot{  

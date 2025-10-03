@@ -23,19 +23,23 @@
 </style>
 <div class="main-header-wrap">
     <header class="container stickyHeader pb-0">
-        <div class="main-header d-flex justify-content-between align-items-center p-3 pt-2">
+        <div class="main-header d-flex justify-content-between align-items-center p-3">
             <!-- <div class="header-title">AI Model</div> -->
             <div class="d-flex align-items-center">
-                <div>
+                <!-- <div>
                     <button id="openNav" class="closebtn border-0 bg-transparent ps-0" onclick="openNav()">
                         <img src="{% static 'assets/media/images/icon1.svg' %}" alt="" class="img-fluid pb-1 pe-2">
                     </button>
-                </div>
+                </div> -->
                 <div class="dropdown">
                     <a href="{% url 'upload_documents' %}" class="btn ps-1 border-0 py-0" type="button" id="dropdownMenuButton1">
                         <div class="d-flex">
-                            <div class="text-start">
-                                <p id="username" class="primary-header mb-0 ">Furda AI</p>
+                             <div class="sidebar-logo w-100 d-flex border-0">
+                                <img src="{% static 'assets/media/app/logo-icon.svg' %}" alt="" class="img-fluid">
+                                <div class="ps-2">
+                                    <div class="brand-title fs-4 theme-color fw-semibold">Octa AI</div>
+                                    <p class="brand-sub-title mb-0 text-muted font-14 fw-medium">Your AI Assistant</p>
+                                </div>
                             </div>
                             {% if user_id %}
                             <i class="fa fa-angle-down d-flex align-items-center ms-2" aria-hidden="true"></i>

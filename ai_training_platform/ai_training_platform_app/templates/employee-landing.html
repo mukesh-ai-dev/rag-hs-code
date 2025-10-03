@@ -47,21 +47,21 @@
             				</ul>
             				<div class="d-flex gap-3">
                                 <div class="search-input-wrapper-47">
-                                    <input type="text" class="form-control border-0" placeholder="Search...">
+                                    <input type="text" id="search-input" class="form-control border-0" placeholder="Search...">
                                     <span>
                                         <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
                                     </span>
                                 </div>
                                 <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
                                     <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
-                                    Create New Tunning
+                                    Create Fine-Tuning
                                 </button>
             				</div>
             			</div>
             		</div>
             		<!-- Tabs Content -->
-            		<div class="tab-content" id="myTabContent">
-            			<div class="tab-pane fade show {% if active_tab == 'all' %}active{% endif %}" id="all" role="tabpanel" aria-labelledby="all-tab">
+            		
+            			
 						<div class="table-responsive mt-4">
 							<table class="table employee-space-table">
 								<thead>
@@ -356,8 +356,8 @@
             						</div>
             					</div>
             				</div> -->
-            			</div>
-            			<div class="tab-pane fade {% if active_tab == 'successful' %}show active{% endif %}" id="successful" role="tabpanel" aria-labelledby="successful-tab">
+            			
+            			<!-- <div class="tab-pane fade {% if active_tab == 'successful' %}show active{% endif %}" id="successful" role="tabpanel" aria-labelledby="successful-tab">
             				<div class="d-flex flex-wrap">
             					<div class="col col-md-12 ps-md-3">
             						<div class="card shadow-sm table_status_wrap list_table_wrap mt-3">
@@ -496,8 +496,8 @@
             						</div>
             					</div>
             				</div>
-            			</div>
-            		</div>
+            			</div> -->
+            		
             	</div>
             </div>
         </div>
@@ -917,13 +917,13 @@ function getCurrentStatus() {
 }
 
 // Function to fetch and render documents
-async function loadDocuments(page = 1, status = "all", limit = currentLimit) {
+async function loadDocuments(page = 1, status = "all", limit = currentLimit, search = "") {
     currentPage = page;
     currentStatus = status;
 	currentLimit = limit;
 
     try {
-        const response = await fetch(`/api/get-tunnings/${status}?page=${page}&limit=${limit}`);
+        const response = await fetch(`/api/get-tunnings/${status}?page=${page}&limit=${limit}&search=${encodeURIComponent(search)}`);
         const data = await response.json();		
 
         // Clear old rows
@@ -931,10 +931,22 @@ async function loadDocuments(page = 1, status = "all", limit = currentLimit) {
 
         // Insert new rows
         if (data.documents.length === 0) {
-            tableBody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No records found</td></tr>`;
+            tableBody.innerHTML = `
+									<tr>
+										<td colspan="6">
+										<div class="card-body">
+            									<div class="d-flex justify-content-center mb-3">
+            										<img alt="" class="light:hidden max-h-[170px]" src="{% static 'assets/uploads/11.svg' %}">
+            									</div>
+            									<div class="fw-semibold fs-5 text-center">
+            										No Data Found.
+            									</div>
+            								</div>
+										</td>
+									</tr>
+								  `;
         } else {
-            data.documents.forEach(doc => {
-				console.log("Model Type:", doc.model_type);
+            data.documents.forEach(doc => {				
                 const row = `
                     <tr>
                         <td>${doc.title}</td>
@@ -1092,7 +1104,22 @@ document.querySelectorAll('.employee-tabs .nav-link').forEach(tab => {
 
 // Initial load
 loadDocuments(1, getCurrentStatus(), currentLimit);
+
+//Search Functionality
+
+const searchInput = document.getElementById("search-input");
+let searchTimeout;
+
+searchInput.addEventListener("input", function () {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        const searchTerm = searchInput.value.trim();
+        loadDocuments(1, getCurrentStatus(), currentLimit, searchTerm);
+    }, 300); // debounce delay
+});
+
 </script>
+
 
 
 {% endblock content %}
