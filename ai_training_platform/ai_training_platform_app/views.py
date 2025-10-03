@@ -1025,3 +1025,11 @@ def get_documents(request, status="all"):
         "total_items": paginator.count,
         "items_per_page": paginator.per_page,
     })
+
+@csrf_exempt
+def reset_popup_flag(request):
+    if request.method == 'POST':
+        # Update the session value
+        request.session['popup_flag'] = False  # Reset the flag
+        return JsonResponse({'status': 'success'}, status=200)
+    return JsonResponse({'status': 'failed'}, status=400)

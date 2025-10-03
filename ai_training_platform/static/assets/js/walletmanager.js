@@ -294,9 +294,16 @@ export class WalletManager {
 }
 
 export class DesktopWalletManager {
-    constructor() {
-        this.AVAILABLE_PORTS = [5050];
+    constructor(config = {}) {
+        // Default to employee app values if no config provided
+        const {
+            ports = [5050],
+            protocol = 'imeempdesktop://'
+        } = config;
+
+        this.AVAILABLE_PORTS = ports;
         this.ws = null;
+        this.appProtocol = protocol;
         this.activePort = null;
         this.pendingRequests = new Map();
         this.connectionListeners = [];
@@ -309,12 +316,38 @@ export class DesktopWalletManager {
         this.connectionTimeout = 300000; // 5 minutes timeout for login
     }
 
+    async resetConfiguration(config = {}) {
+        // Default to employee app values if no config provided
+        const {
+            ports = [5050],
+            protocol = 'imeempdesktop://'
+        } = config;
+        // Close existing connection if any
+        if (this.ws) {
+            await this.ws.close();
+        }
+        // Reset all values to initial state
+        this.AVAILABLE_PORTS = ports;
+        this.ws = null;
+        this.appProtocol = protocol;
+        this.activePort = null;
+        this.pendingRequests = new Map();
+        this.connectionListeners = [];
+        this.reconnectAttempts = 0;
+        this.maxReconnectAttempts = 5;
+        this.reconnectDelay = 1000;
+        this.isConnecting = false;
+        this.pendingConnectionResolve = null;
+        this.pendingConnectionReject = null;
+        this.connectionTimeout = 300000;
+    }
+
     /**
      * Opens the desktop app via protocol
      */
     async openApp() {
         try {
-            window.location.href = 'imeempdesktop://';
+            window.location.href = this.appProtocol;
             return {
                 success: true,
                 message: 'Opening Electron app via protocol'
@@ -334,7 +367,7 @@ export class DesktopWalletManager {
     async launchApp() {
         return new Promise((resolve) => {
             let appOpened = false;
-            const protocolUrl = 'imeempdesktop://';
+            const protocolUrl = this.appProtocol;
             const detectionDelay = 2000;
 
             // Create event listeners for app focus detection
@@ -736,7 +769,7 @@ export class DesktopWalletManager {
                 success: false,
                 port: port,
                 error: isUserRejection ?
-                    'Connection request denied by user' :
+            ( error.message || 'Connection request denied by user'):                    
                     'Port not available or connection failed',
                 details: error.message,
                 userRejected: isUserRejection
@@ -837,7 +870,7 @@ export class DesktopWalletManager {
             // Handle connection errors
             if (data.error && (data.action === 'connect-response' || data.error.includes('denied') || data.error.includes('rejected'))) {
                 console.log('Received connection error, rejecting pending connection');
-                this.pendingConnectionReject(new Error(data.error));
+                this.pendingConnectionReject(new Error(data.message || data.error));
                 return;
             }
         }

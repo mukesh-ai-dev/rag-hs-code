@@ -16,7 +16,10 @@ except Exception as e:
 def get_extension_id(request):
     extension_url = settings.EXTENSTION_URL
     extension_id = settings.EXTENSION_ID
+    extension_download_link = settings.EXTENSION_DOWNLOAD_LINK
+    desktop_wallet_url = settings.DESKTOP_WALLET_URL
     iam_url = settings.IAM_URL
     socket_io_server = settings.SOCKET_IO_SERVER
     
-    return { 'extension_url': extension_url, 'extension_id': extension_id, 'iam_url' : iam_url, 'socket_io_server': socket_io_server}
+    return { 'extension_url': extension_url, 'extension_id': extension_id, 'iam_url' : iam_url, "extension_download_link": extension_download_link,
+        "desktop_wallet_url": desktop_wallet_url, 'socket_io_server': socket_io_server}
