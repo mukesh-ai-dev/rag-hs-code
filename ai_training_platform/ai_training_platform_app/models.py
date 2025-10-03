@@ -35,6 +35,7 @@ class ChatData(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_deleted = models.BooleanField(default=False)
+    title = models.CharField(max_length=255, default="Untitled Chat")
 
     class Meta:
         db_table = 'chat_data'
