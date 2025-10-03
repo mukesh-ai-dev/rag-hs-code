@@ -279,6 +279,7 @@ $(document).on('click', '.delete-chat-icon', function(e) {
                 console.error('An error occurred: ', error);
             }
         });
+        
     });
 
     // Toggle buttons
@@ -381,9 +382,12 @@ function createChatCard(msg, index) {
     const firstUserMessage = (msg.chats || []).find(c => c.Owner === "User");
     const lastMessage = (msg.chats || []).slice(-1)[0];
 
-    const title = firstUserMessage?.Message?.length > 17
-        ? firstUserMessage.Message.slice(0, 17) + "..."
-        : firstUserMessage?.Message || "Untitled Chat";
+    const title = msg.title && msg.title !== "Untitled Chat"
+  ? msg.title
+  : (firstUserMessage?.Message?.length > 17
+      ? firstUserMessage.Message.slice(0, 17) + "..."
+      : firstUserMessage?.Message) || "Untitled Chat";
+
 
     const preview = lastMessage?.Message?.replace(/<[^>]+>/g, "").slice(0, 80) || "No preview available";
     const timestamp = getRelativeTime(msg.created_at);
@@ -397,12 +401,12 @@ function createChatCard(msg, index) {
                     <p class="font-semibold mb-1 font-14">${title}</p>
                 </div>
                 <div>
-                    <a href="#" class="link-no-decoration d-inline-flex">
+                    <a href="#" class="edit-chat-icon link-no-decoration d-inline-flex" data-chat-id="${msg.id}">
                         <img src="/static/assets/media/app/chat-history-edit-icon.svg" alt="" class="img-fluid">
                     </a>
-                   <a href="#" class="delete-chat-icon link-no-decoration d-inline-flex" data-chat-id="${msg.id}">
-                    <img src="/static/assets/media/app/chat-history-delete-icon.svg" alt="" class="img-fluid">
-                </a>
+                    <a href="#" class="delete-chat-icon link-no-decoration d-inline-flex" data-chat-id="${msg.id}">
+                        <img src="/static/assets/media/app/chat-history-delete-icon.svg" alt="" class="img-fluid">
+                    </a>
                 </div>
             </div>
             <p class="text-truncate-2-line mb-1 font-12">${preview}</p>
@@ -414,17 +418,26 @@ function createChatCard(msg, index) {
         </div>
     `;
 
-    card.addEventListener('click', function(event) {
-        if (!event.target.closest('.delete-chat-icon')) {
-            
-            document.querySelectorAll('.sidebar-chat-history-card.active').forEach(el => el.classList.remove('active'));
-            card.classList.add('active');
-            sessionStorage.setItem('activeChatId', msg.id);
+    // Prevent card navigation on edit/delete clicks
+   card.addEventListener('click', function(event) {
+    // Do nothing if click is on edit/delete or inside edit input
+    if (
+        event.target.closest('.delete-chat-icon') ||
+        event.target.closest('.edit-chat-icon') ||
+        event.target.closest('.edit-title-input')  // <-- new check
+    ) {
+        return;
+    }
 
-            window.location.href = `/${msg.id}/`;
-        }
-    });
+    // Regular card click - activate and navigate
+    document.querySelectorAll('.sidebar-chat-history-card.active').forEach(el => el.classList.remove('active'));
+    card.classList.add('active');
+    sessionStorage.setItem('activeChatId', msg.id);
+    window.location.href = `/${msg.id}/`;
+});
 
+
+    // Keep active chat on page load
     const storedActiveId = sessionStorage.getItem('activeChatId');
     if ((index === 0 && !storedActiveId) || storedActiveId === msg.id) {
         card.classList.add('active');
@@ -432,6 +445,7 @@ function createChatCard(msg, index) {
 
     return card;
 }
+
 
 
 function formatTime(isoString) {
@@ -460,6 +474,67 @@ function getRelativeTime(isoString) {
         day: 'numeric', month: 'short', year: 'numeric'
     });
 }
+
+
+$(document).on("click", ".edit-chat-icon", function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const $card = $(this).closest(".sidebar-chat-history-card");
+    const $title = $card.find(".font-semibold");
+    const currentTitle = $title.text();
+
+    // Replace <p> with input only if not already editing
+    if ($card.find(".edit-title-input").length === 0) {
+        $title.replaceWith(`<input type="text" class="form-control form-control-sm edit-title-input" value="${currentTitle}" />`);
+        $card.find(".edit-title-input").focus();
+    }
+});
+
+// Save on blur or Enter key
+$(document).on("blur", ".edit-title-input", saveChatTitle);
+$(document).on("keypress", ".edit-title-input", function(e) {
+    if (e.which === 13) {
+        e.preventDefault();
+        saveChatTitle.call(this);
+    }
+});
+
+function saveChatTitle() {
+    const $input = $(this);
+    const newTitle = $input.val().trim();
+    const $card = $input.closest(".sidebar-chat-history-card");
+    const chatId = $card.find(".edit-chat-icon").data("chat-id");
+
+    if (!newTitle) {
+        $input.replaceWith(`<p class="font-semibold mb-1 font-14">Untitled Chat</p>`);
+        return;
+    }
+
+    $.ajax({
+        url: "{% url 'update_chat_title' %}",
+        type: "POST",
+        data: {
+            'chat_id': chatId,
+            'title': newTitle,
+            'csrfmiddlewaretoken': '{{ csrf_token }}'
+        },
+        success: function(response) {
+            if (response.status === "success") {
+                // Replace input with updated <p> permanently
+                $input.replaceWith(`<p class="font-semibold mb-1 font-14">${newTitle}</p>`);
+
+                // Move the updated card to top
+                $("#chat-history-container").prepend($card);
+            } else {
+                alert("Error updating chat");
+            }
+        },
+        error: function() {
+            alert("Failed to update chat");
+        }
+    });
+}
+
 
 </script>
 

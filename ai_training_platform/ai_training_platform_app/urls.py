@@ -37,6 +37,7 @@ urlpatterns = [
     path('delete_chat/', views.delete_chat, name='delete_chat'),
     path("signin/", views.signin, name="login"), 
     path("api/get-tunnings/<str:status>/", views.get_documents, name="get_documents"),
+    path('update_chat_title/', views.update_chat_title, name='update_chat_title'),
     path('reset_popup_flag/', views.reset_popup_flag, name='reset_popup_flag'),
     
     
