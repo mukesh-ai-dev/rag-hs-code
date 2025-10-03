@@ -752,7 +752,7 @@ def get_session_chat(request, id):
         if chat_data:
             chats = chat_data.chats
 
-        side_bar_chats = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id').order_by('-created_at')
+        side_bar_chats = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id').order_by('-updated_at') 
         recent_messages, yesterday_messages, last_week_messages = time_since(side_bar_chats)
     else:
         side_bar_chats = []
@@ -786,7 +786,7 @@ def fetch_recent_messages(request):
     last_week_messages = []
 
     if user_id:
-        chat_queryset = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id','is_deleted').order_by('-created_at')
+        chat_queryset = ChatData.objects.filter(user_id=user_id,is_deleted=False).values('id', 'chats', 'created_at', 'session_id','is_deleted','title').order_by('-updated_at') 
         
         recent_messages, yesterday_messages, last_week_messages = time_since(chat_queryset)
     
@@ -1015,3 +1015,23 @@ def get_documents(request, status="all"):
         "total_items": paginator.count,
         "items_per_page": paginator.per_page,
     })
+    
+    
+@require_POST
+def update_chat_title(request):
+    try:
+        chat_id = request.POST.get('chat_id')
+        new_title = request.POST.get('title')
+
+        if not chat_id or not new_title:
+            return JsonResponse({'error': 'Chat ID and title are required'}, status=400)
+
+        chat_data = ChatData.objects.get(id=chat_id)
+        chat_data.title = new_title
+        chat_data.save()
+
+        return JsonResponse({'status': 'success', 'message': 'Chat title updated successfully'})
+    except ChatData.DoesNotExist:
+        return JsonResponse({'error': 'Chat not found'}, status=404)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
