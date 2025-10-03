@@ -1121,7 +1121,7 @@ color: #312F2F;
     max-height: 100%;
     min-height: 800px;
     margin-bottom: 50px;
-    margin-top: 45px;
+    /* margin-top: 45px; */
   }
   
   .form_container {
@@ -1755,7 +1755,7 @@ color: #312F2F;
   /* ======= /Register and login ============= */
 
   .main-header-wrap{
-    border-bottom: 1px solid #B9B9B9;
+    /* border-bottom: 1px solid #B9B9B9; */
     padding-bottom: 0;
   }
 
@@ -2285,4 +2285,8 @@ html.dark .profile-container{
   justify-content: end;
   align-items: center;
   margin-top: 10px;
+ }
+
+ .border-radius10{
+  border-radius: 10px;
  }

@@ -14,113 +14,118 @@
     }
 
     .profile-preview {
-        width: 40px;         /* Same size as header */
-        height: 40px;
+        width: 24px;         /* Same size as header */
+        height: auto;
         border-radius: 10px;
         object-fit: cover;
         box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08);
     }
 </style>
-    
+    {% if request.session.email %}   
     <nav class="navbar navbar-expand-sm header custom-border-color">   
-    {% if request.session.email %}    
+    
         <div class="container-fluid z-2 secondary_header_main px-0">
             <!-- LEFT SIDE START -->
-			<div class="d-flex align-items-center gap-3 w-100"> 
-				
+        <div class="d-flex align-items-center gap-3 w-100"> 
                 
-
-           <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
-           <div class="collapse navbar-collapse justify-content-between" id="navbarSupportedContent">
-            
-              <div class="d-flex flex-wrap flex-column flex-sm-row align-items-sm-center justify-content-between right-nav ps-0">
-                <!-- Sidebar Open Button -->
-				<button id="openNav" class="closebtn border-0 bg-transparent ps-0 d-lg-none" onclick="openNav()">
-					<img src="{% static 'assets/media/images/theme-icon.svg' %}" alt="" class="profile-preview">
-				</button>
-                {% if request.resolver_match.url_name == 'upload_documents' %}
-				<!-- Octa AI Dropdown -->
-				<div class="dropdown">
-					<button class="btn px-1 border-0 py-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-						<div class="d-flex flex-column align-items-start">
-							<div class="d-flex align-items-center">
-								<span class="fw-bold theme-color">Octa AI</span>
-								{% if user_id %}
-									<i class="fa fa-angle-down ms-2" aria-hidden="true"></i>
-								{% endif %}
-							</div>
-							<div class="d-flex align-items-center gap-2 font-12 text-muted mt-1">
-								<span class="user-online-dot"></span>
-								<span id="selected-model-label">User</span>
-							</div>
-						</div>
-					</button>
-					{% if user_id %}
-						<ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-							<li><a class="dropdown-item model_type {% if not is_employee %} active {% endif %}" data-value="User">User</a></li>
-							{% if is_employee %}
-							<li><a class="dropdown-item model_type {% if is_employee %} active {% endif %}" data-value="Employee">Employee</a></li>
-							{% endif %}
-							<li><a class="dropdown-item model_type {% if risk_engine %} active {% endif %}" data-value="risk_engine">Risk Engine</a></li>
-						</ul>
-					{% endif %}
-				</div>
-                {% endif %}
-			</div>
-			<!-- LEFT SIDE END -->  
-             <div class="d-flex">    
-                <div class="d-flex align-items-center gap-4 me-4">
-                    <div>
-                        <a href="#">
-                            <img src="{% static 'assets/media/app/header-share-icon.svg' %}" alt="" class="img-fluid">
-                        </a>
-                    </div>
-                    <div>
-                        <a href="#">
-                            <img src="{% static 'assets/media/app/header-download-icon.svg' %}" alt="" class="img-fluid">
-                        </a>
-                    </div>
-                    <div>
-                        <a href="#">
-                            <img src="{% static 'assets/media/app/header-notification-icon.svg' %}" alt="" class="img-fluid">
-                        </a>
-                    </div>
-                </div>				
-                <div class="dropdown">
-                    {# The img tag is already correct from previous iterations #}
-                    <img src="{{ request.session.profile_pic|default:'/static/assets/uploads/default-profile.png' }}" alt="Profile Picture" class="profile-preview">
+                <!-- <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button> -->
+                <div class="d-flex align-items-center justify-content-between w-100" id="navbarSupportedContent">
                     
-                    <button class="btn px-0 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                        <div class="d-flex user_wrapper gap-2">
-                            <div class="text-start">
-                            <p id="username" class="font-14 font-semibold mb-0">{{request.session.name}}</p>
-                            <span class="font-12 text-color-cs" id="email">{{request.session.email}}</span>
-                            </div>
-                            <i class="fa fa-angle-down" aria-hidden="true"></i>
+                    <div class="d-flex flex-wrap flex-row flex-sm-row align-items-sm-center justify-content-between right-nav ps-0">
+                        <!-- Sidebar Open Button -->
+                        <button id="openNav" class="closebtn border-0 bg-transparent ps-0 d-lg-none" onclick="openNav()">
+                            <img src="{% static 'assets/media/images/theme-icon.svg' %}" alt="" class="profile-preview">
+                        </button>
+                        <div class="d-lg-none">
+                            <img src="/static/assets/media/app/logo-icon.svg" alt="" class="img-fluid" style="height: 28px;">
                         </div>
-                    </button>
-                    <ul class="dropdown-menu ms-4" aria-labelledby="dropdownMenuButton1">
-                    {% if request.resolver_match.url_name == 'upload_documents' %}
-                        <li><a href="{% url 'employee_landing' %}" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-user-o me-2" aria-hidden="true"></i>Employee Space</button></a></li>
-                        <li><hr class="dropdown-divider"></li>
-                    {% endif %} 						 
-                        <li><a href="{% url 'update_profile' %}" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-user-o me-2" aria-hidden="true"></i>Profile</button></a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a href="{% url 'delete_session' %}" id="sign_out" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout</button></a></li>
-                    </ul>
+                        {% if request.resolver_match.url_name == 'upload_documents' or request.resolver_match.url_name == 'get_session_chat' %}
+                        <!-- Octa AI Dropdown -->
+                        <div class="dropdown ">
+                            <button class="btn px-1 border-0 py-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="d-flex flex-column align-items-start">
+                                    <div class="d-flex align-items-center">
+                                        <span class="fw-bold theme-color">Octa AI</span>
+                                        {% if user_id %}
+                                            <i class="fa fa-angle-down ms-2" aria-hidden="true"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2 font-12 text-muted mt-1">
+                                        <span class="user-online-dot"></span>
+                                        <span id="selected-model-label">User</span>
+                                    </div>
+                                </div>
+                            </button>
+                            {% if user_id %}
+                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                    <li><a class="dropdown-item model_type {% if not is_employee %} active {% endif %}" data-value="User">User</a></li>
+                                    {% if is_employee %}
+                                    <li><a class="dropdown-item model_type {% if is_employee %} active {% endif %}" data-value="Employee">Employee</a></li>
+                                    {% endif %}
+                                    <li><a class="dropdown-item model_type {% if risk_engine %} active {% endif %}" data-value="risk_engine">Risk Engine</a></li>
+                                </ul>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <!-- LEFT SIDE END -->  
+                    <div class="d-flex">    
+                        <div class="d-flex align-items-center gap-4 me-4">
+                            <div>
+                                <a href="#">
+                                    <img src="{% static 'assets/media/app/header-share-icon.svg' %}" alt="" class="img-fluid">
+                                </a>
+                            </div>
+                            <div>
+                                <a href="#">
+                                    <img src="{% static 'assets/media/app/header-download-icon.svg' %}" alt="" class="img-fluid">
+                                </a>
+                            </div>
+                            <div>
+                                <a href="#">
+                                    <img src="{% static 'assets/media/app/header-notification-icon.svg' %}" alt="" class="img-fluid">
+                                </a>
+                            </div>
+                        </div>				
+                        <div class="dropdown">
+                            {# The img tag is already correct from previous iterations #}
+                            <img src="{{ request.session.profile_pic|default:'/static/assets/uploads/default-profile.png' }}" alt="Profile Picture" class="profile-preview">
+                            
+                            <button class="btn px-0 border-0" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                                <div class="d-flex user_wrapper gap-2">
+                                    <div class="text-start d-none d-sm-block">
+                                    <p id="username" class="font-14 font-semibold mb-0">{{request.session.name}}</p>
+                                    <span class="font-12 text-color-cs" id="email">{{request.session.email}}</span>
+                                    </div>
+                                    <i class="fa fa-angle-down" aria-hidden="true"></i>
+                                </div>
+                            </button>
+                            <ul class="dropdown-menu ms-4" aria-labelledby="dropdownMenuButton1">
+                            {% if request.resolver_match.url_name == 'upload_documents' or request.resolver_match.url_name == 'get_session_chat' %}
+                                <li><a href="{% url 'employee_landing' %}" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-user-o me-2" aria-hidden="true"></i>Employee Space</button></a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %} 						 
+                                <li><a href="{% url 'update_profile' %}" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-user-o me-2" aria-hidden="true"></i>Profile</button></a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a href="{% url 'delete_session' %}" id="sign_out" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout</button></a></li>
+                            </ul>
+                        </div>
+                    </div>				
                 </div>
-             </div>				
-              </div>
-           </div>
         </div>
-     </nav>
-     {% else %}     
-    <div class="auth_btn d-flex ms-auto gap-2">
-        <a class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3 font-14" 
-           href="{% url 'signin' %}" role="button">Sign In</a>
-        <a class="btn btn-primary signup shadow-sm hover-shadow px-3 font-14" 
-           href="{% url 'signup' %}" role="button">Sign Up</a>
-    </div>
+        </div>
+    </nav>
+     {% else %}   
+     <div class="card border-0 my-2 border-radius10">
+        <div class="card-body py-4">
+            <div class="auth_btn d-flex justify-content-end ms-auto gap-2">
+                <a class="btn btn-outline-secondary signin shadow-sm hover-shadow px-3 font-14" 
+                href="{% url 'signin' %}" role="button">Sign In</a>
+                <a class="btn btn-primary signup shadow-sm hover-shadow px-3 font-14" 
+                href="{% url 'signup' %}" role="button">Sign Up</a>
+            </div>
+        </div>
+     </div>  
 {% endif %}
 
 </header>

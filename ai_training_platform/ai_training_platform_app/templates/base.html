@@ -126,10 +126,11 @@
         window.openNav = function () {
             document.getElementById("sidebar")?.style.setProperty("width", "100%");
             document.getElementById("sidebar")?.style.setProperty("position", "absolute");
-            document.getElementById("sidebar")?.style.setProperty("z-index", "1");
+            document.getElementById("sidebar")?.style.setProperty("z-index", "3");
             document.getElementById("sidebar")?.style.setProperty("height", "100vh");
+            document.getElementById("sidebar")?.style.setProperty("margin-top", "80px");
             document.getElementById("sidebar")?.classList.remove("p-0");
-            document.getElementById("openNav")?.classList.add("d-none");
+            // document.getElementById("openNav")?.classList.add("d-none");
 
         };
 
@@ -138,7 +139,7 @@
             document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
             document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
             document.getElementById("sidebar")?.classList.add("p-0");
-            document.getElementById("openNav")?.classList.remove("d-none");
+            // document.getElementById("openNav")?.classList.remove("d-none");
 
         };
 
