@@ -1045,3 +1045,10 @@ def update_chat_title(request):
         return JsonResponse({'error': 'Chat not found'}, status=404)
     except Exception as e:
         return JsonResponse({'error': str(e)}, status=500)
+@csrf_exempt
+def reset_popup_flag(request):
+    if request.method == 'POST':
+        # Update the session value
+        request.session['popup_flag'] = False  # Reset the flag
+        return JsonResponse({'status': 'success'}, status=200)
+    return JsonResponse({'status': 'failed'}, status=400)
