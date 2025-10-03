@@ -419,14 +419,23 @@ function createChatCard(msg, index) {
     `;
 
     // Prevent card navigation on edit/delete clicks
-    card.addEventListener('click', function(event) {
-        if (!event.target.closest('.delete-chat-icon') && !event.target.closest('.edit-chat-icon')) {
-            document.querySelectorAll('.sidebar-chat-history-card.active').forEach(el => el.classList.remove('active'));
-            card.classList.add('active');
-            sessionStorage.setItem('activeChatId', msg.id);
-            window.location.href = `/${msg.id}/`;
-        }
-    });
+   card.addEventListener('click', function(event) {
+    // Do nothing if click is on edit/delete or inside edit input
+    if (
+        event.target.closest('.delete-chat-icon') ||
+        event.target.closest('.edit-chat-icon') ||
+        event.target.closest('.edit-title-input')  // <-- new check
+    ) {
+        return;
+    }
+
+    // Regular card click - activate and navigate
+    document.querySelectorAll('.sidebar-chat-history-card.active').forEach(el => el.classList.remove('active'));
+    card.classList.add('active');
+    sessionStorage.setItem('activeChatId', msg.id);
+    window.location.href = `/${msg.id}/`;
+});
+
 
     // Keep active chat on page load
     const storedActiveId = sessionStorage.getItem('activeChatId');
