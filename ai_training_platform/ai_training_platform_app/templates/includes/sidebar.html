@@ -400,6 +400,7 @@ function getRelativeTime(isoString) {
 }
 
 
+// Edit click with 20 char limit
 $(document).on("click", ".edit-chat-icon", function(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -409,8 +410,20 @@ $(document).on("click", ".edit-chat-icon", function(e) {
 
     // Replace <p> with input only if not already editing
     if ($card.find(".edit-title-input").length === 0) {
-        $title.replaceWith(`<input type="text" class="form-control form-control-sm edit-title-input" value="${currentTitle}" />`);
+        $title.replaceWith(
+            `<input type="text" 
+                class="form-control form-control-sm edit-title-input" 
+                value="${currentTitle}" 
+                maxlength="20" />`
+        );
         $card.find(".edit-title-input").focus();
+    }
+});
+
+// Force limit on typing/paste also
+$(document).on("input", ".edit-title-input", function() {
+    if ($(this).val().length > 20) {
+        $(this).val($(this).val().substring(0, 20));
     }
 });
 
