@@ -98,16 +98,22 @@ def fetch_user_info(request):
                 print(result, "result")
 
                 if result['status'] == 'success':
-                    request.session['wallet_address'] = result['walletAddress']
-                    request.session['name'] = result['fullName']
-                    request.session['user_id'] = result['id']
-                    request.session['email'] = result['email']
-                    request.session['is_employee'] = result['is_employee']
-                    # request.session['username'] = result['username']
-                    request.session['register_token'] = result['register_token']
-                    request.session['token'] = token
-                    request.session['services'] = result.get("services")
-                    return JsonResponse({'status': 'success', 'user': result})
+                    if "octa ai" in result.get("services", []):
+                        request.session['wallet_address'] = result['walletAddress']
+                        request.session['name'] = result['fullName']
+                        request.session['user_id'] = result['id']
+                        request.session['email'] = result['email']
+                        request.session['is_employee'] = result['is_employee']
+                        # request.session['username'] = result['username']
+                        request.session['register_token'] = result['register_token']
+                        request.session['token'] = token
+                        request.session['services'] = result.get("services")
+                        request.session['user_role'] = result['octa ai_role']
+                        return JsonResponse({'status': 'success', 'user': result})
+                    else:                        
+                        request.session['popup_flag'] = True
+                        request.session['services'] = result.get("services")                                                
+                        return JsonResponse({'status': 'error', 'message': 'You dont have access to this service'}, status=200)
                 return JsonResponse({'status': 'error', 'message': 'You dont have access to this service'}, status=200)
 
             else:
@@ -465,6 +471,7 @@ def settings_page(request):
 
 def employee_landing(request):
     user_id = request.session.get('user_id')
+    user_role = request.session.get('user_role')
     is_employee = request.session.get('is_employee')
     is_employee = True
     if not user_id:
@@ -524,6 +531,7 @@ def employee_landing(request):
 
     context = {
         'user_id': user_id,
+        'user_role': user_role,
         'documents': documents,
         'socket_io_server_url': socket_io_server_url,
         'page_obj': page_obj,
@@ -531,7 +539,7 @@ def employee_landing(request):
         'failed_page_obj': failed_page_obj,
         'active_tab': active_tab,
         'sidebar_active_tab': 'fine_tuning'
-    }
+    }    
     return render(request, 'employee-landing.html', context)
 
 @require_POST

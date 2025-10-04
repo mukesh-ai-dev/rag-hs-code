@@ -426,7 +426,7 @@
         document.addEventListener("DOMContentLoaded", function () {
             // Trigger the popup logic
             {% if request.session.popup_flag %}
-                {% if not request.session.name and '' not in request.session.services %}
+                {% if not request.session.name and 'octa ai' not in request.session.services %}
                     Swal.fire({
                         icon: 'error',
                         title: 'Configuration Required',
@@ -460,7 +460,7 @@
                             body: JSON.stringify({ reset: true })
                         });
                     });
-                {% elif '' not in request.session.services %}
+                {% elif 'octa ai' not in request.session.services %}
                     Swal.fire({
                         icon: 'error',
                         title: 'Permission Denied',
