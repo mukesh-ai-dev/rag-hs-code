@@ -111,83 +111,7 @@
                 </span>
             </div>
 
-                <div class="sidebar-chat-history-wrapper mt-2" id="chat-history-container">
-                    <div class="card mt-3 sidebar-chat-history-card active">
-                        <div class="card-body p-2">
-                            <div class="d-flex">
-                                <div class="flex-grow-1">
-                                    <p class="font-semibold mb-2 font-14">General Chat</p>
-                                </div>
-                                <div>
-                                    <a href="" class="link-no-decoration">
-                                        <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
-                                    </a>
-                                   <a href="#" class="delete-chat-icon link-no-decoration" data-chat-id="{{ chat.id }}">
-                                    <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
-                                </a>
-
-                                </div>
-                            </div>
-                            <p class="text-truncate-2-line mb-2 font-12">
-                                Hello! How are you doing today? I hope you are doing well...
-                            </p>
-                            <div class="d-flex gap-2 align-items-center">
-                                <span class="theme-color font-12">Active</span>
-                                <span class="user-away-dot"></span>
-                                <span class="text-muted font-12">Just now</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card mt-3 sidebar-chat-history-card">
-                        <div class="card-body p-2">
-                            <div class="d-flex">
-                                <div class="flex-grow-1">
-                                    <p class="font-semibold mb-2 font-14">General Chat</p>
-                                </div>
-                                <div>
-                                    <a href="" class="link-no-decoration">
-                                        <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
-                                    </a>
-                                    <a href="" class="link-no-decoration">
-                                        <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
-                                    </a>
-                                </div>
-                            </div>
-                            <p class="text-truncate-2-line mb-2 font-12">
-                                Hello! How are you doing today? I hope you are doing well...
-                            </p>
-                            <div class="d-flex gap-2 align-items-center">
-                                <span class="text-muted font-12">2 days ago</span>
-                                <span class="user-away-dot"></span>
-                                <span class="text-muted font-12">Just now</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card mt-3 sidebar-chat-history-card">
-                        <div class="card-body p-2">
-                            <div class="d-flex">
-                                <div class="flex-grow-1">
-                                    <p class="font-semibold mb-2 font-14">General Chat</p>
-                                </div>
-                                <div>
-                                    <a href="" class="link-no-decoration">
-                                        <img src="{% static 'assets/media/app/chat-history-edit-icon.svg' %}" alt="" class="img-fluid">
-                                    </a>
-                                    <a href="" class="link-no-decoration">
-                                        <img src="{% static 'assets/media/app/chat-history-delete-icon.svg' %}" alt="" class="img-fluid">
-                                    </a>
-                                </div>
-                            </div>
-                            <p class="text-truncate-2-line mb-2 font-12">
-                                Hello! How are you doing today? I hope you are doing well...
-                            </p>
-                            <div class="d-flex gap-2 align-items-center">
-                                <span class="text-muted font-12">2 days ago</span>
-                                <span class="user-away-dot"></span>
-                                <span class="text-muted font-12">Just now</span>
-                            </div>
-                        </div>
-                    </div>
+                <div class="sidebar-chat-history-wrapper mt-2" id="chat-history-container">                      
                 </div>                
             </div>
             {% endif %}                  
@@ -343,8 +267,8 @@ document.addEventListener("DOMContentLoaded", function () {
     fetch("/fetch_recent_messages/")
         .then(response => response.json())
         .then(data => {
-            if (loader) loader.remove();
-            container.innerHTML = "";
+            if (loader) loader.style.display = "none";   // loader hide kela, delete nahi kela
+            // container.innerHTML = "";   ❌ nusta blank nako karaycha
 
             const allMessages = [
                 ...data.recent_messages.map(msg => ({...msg, category: "Active"})),
@@ -352,21 +276,21 @@ document.addEventListener("DOMContentLoaded", function () {
                 ...data.last_week_messages.map(msg => ({...msg, category: "Last Week"}))
             ];
 
+            // container clear karaycha tar fkt old chats remove karycha
+            container.querySelectorAll(".sidebar-chat-history-card").forEach(el => el.remove());
+
+            // Show messages
             const maxVisible = 10;
             let messagesToShow = allMessages.slice(0, maxVisible);
-
-            // Show initial messages
             messagesToShow.forEach((msg, index) => {
                 container.appendChild(createChatCard(msg, index));
             });
 
-            // If more than maxVisible messages, add "More" button
             if (allMessages.length > maxVisible) {
                 const moreBtn = document.createElement("button");
                 moreBtn.className = "btn btn-link w-100 mt-2";
                 moreBtn.textContent = "More";
                 moreBtn.addEventListener("click", function() {
-                    container.innerHTML = "";
                     allMessages.forEach((msg, index) => {
                         container.appendChild(createChatCard(msg, index));
                     });
@@ -377,6 +301,7 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .catch(error => console.error("Error fetching messages:", error));
 });
+
 
 function createChatCard(msg, index) {
     const firstUserMessage = (msg.chats || []).find(c => c.Owner === "User");
