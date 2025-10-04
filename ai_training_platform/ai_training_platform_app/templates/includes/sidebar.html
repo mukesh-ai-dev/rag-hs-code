@@ -400,7 +400,7 @@ function getRelativeTime(isoString) {
 }
 
 
-// Edit click with 20 char limit
+
 $(document).on("click", ".edit-chat-icon", function(e) {
     e.preventDefault();
     e.stopPropagation();
@@ -408,7 +408,7 @@ $(document).on("click", ".edit-chat-icon", function(e) {
     const $title = $card.find(".font-semibold");
     const currentTitle = $title.text();
 
-    // Replace <p> with input only if not already editing
+    
     if ($card.find(".edit-title-input").length === 0) {
         $title.replaceWith(
             `<input type="text" 
@@ -420,7 +420,7 @@ $(document).on("click", ".edit-chat-icon", function(e) {
     }
 });
 
-// Force limit on typing/paste also
+
 $(document).on("input", ".edit-title-input", function() {
     if ($(this).val().length > 20) {
         $(this).val($(this).val().substring(0, 20));
