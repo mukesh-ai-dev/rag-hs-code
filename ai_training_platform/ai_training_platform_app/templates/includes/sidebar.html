@@ -267,8 +267,8 @@ document.addEventListener("DOMContentLoaded", function () {
     fetch("/fetch_recent_messages/")
         .then(response => response.json())
         .then(data => {
-            if (loader) loader.style.display = "none";   // loader hide kela, delete nahi kela
-            // container.innerHTML = "";   ❌ nusta blank nako karaycha
+          if (loader) loader.remove();
+            container.innerHTML = "";
 
             const allMessages = [
                 ...data.recent_messages.map(msg => ({...msg, category: "Active"})),
@@ -276,8 +276,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 ...data.last_week_messages.map(msg => ({...msg, category: "Last Week"}))
             ];
 
-            // container clear karaycha tar fkt old chats remove karycha
-            container.querySelectorAll(".sidebar-chat-history-card").forEach(el => el.remove());
+            
 
             // Show messages
             const maxVisible = 10;
