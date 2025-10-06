@@ -20,6 +20,7 @@ def get_extension_id(request):
     desktop_wallet_url = settings.DESKTOP_WALLET_URL
     iam_url = settings.IAM_URL
     socket_io_server = settings.SOCKET_IO_SERVER
+    user_role = request.session.get('user_role')    
     
     return { 'extension_url': extension_url, 'extension_id': extension_id, 'iam_url' : iam_url, "extension_download_link": extension_download_link,
-        "desktop_wallet_url": desktop_wallet_url, 'socket_io_server': socket_io_server}
+        "desktop_wallet_url": desktop_wallet_url, 'socket_io_server': socket_io_server, 'user_role': user_role}
