@@ -1060,3 +1060,9 @@ def reset_popup_flag(request):
         request.session['popup_flag'] = False  # Reset the flag
         return JsonResponse({'status': 'success'}, status=200)
     return JsonResponse({'status': 'failed'}, status=400)
+
+
+
+
+def landing(request):
+        return render(request, 'landing.html')
