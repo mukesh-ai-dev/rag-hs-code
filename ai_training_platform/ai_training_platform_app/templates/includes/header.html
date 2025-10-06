@@ -57,14 +57,55 @@
                                 </div>
                             </button>
                             {% if user_id %}
-                                <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
-                                    <li><a class="dropdown-item model_type {% if not is_employee %} active {% endif %}" data-value="User">User</a></li>
-                                    {% if is_employee %}
-                                    <li><a class="dropdown-item model_type {% if is_employee %} active {% endif %}" data-value="Employee">Employee</a></li>
-                                    {% endif %}
-                                    <li><a class="dropdown-item model_type {% if risk_engine %} active {% endif %}" data-value="risk_engine">Risk Engine</a></li>
-                                </ul>
-                            {% endif %}
+                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton1">
+                                
+                                {% if user_role == "employee" %}
+                                    <!-- Employee can only see Developer Testing -->
+                                    <li>
+                                        <a class="dropdown-item model_type {% if active_model == 'developer' %} active {% endif %}" data-value="developer">
+                                            Developer Testing
+                                        </a>
+                                    </li>
+
+                                {% elif user_role == "lead" %}
+                                    <!-- Team Lead can access User & Employee -->
+                                    <li>
+                                        <a class="dropdown-item model_type {% if active_model == 'User' %} active {% endif %}" data-value="User">
+                                            User
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item model_type {% if active_model == 'Employee' %} active {% endif %}" data-value="Employee">
+                                            Employee
+                                        </a>
+                                    </li>
+
+                                {% elif user_role == "manager" %}
+                                    <!-- Manager has access to all models -->
+                                    <li><a class="dropdown-item model_type {% if active_model == 'User' %} active {% endif %}" data-value="User">User</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'Employee' %} active {% endif %}" data-value="Employee">Employee</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'RiskEngine' %} active {% endif %}" data-value="RiskEngine">Risk Engine</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'Misclassification' %} active {% endif %}" data-value="Misclassification">Misclassification</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'ExemptionAnomalies' %} active {% endif %}" data-value="ExemptionAnomalies">Exemption Anomalies</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'CargoTypeAnomalies' %} active {% endif %}" data-value="CargoTypeAnomalies">Cargo Type Anomalies</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'UnusualImports' %} active {% endif %}" data-value="UnusualImports">Unusual Imports</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'UnusualOriginCountry' %} active {% endif %}" data-value="UnusualOriginCountry">Unusual Origin Country</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'UnderValuation' %} active {% endif %}" data-value="UnderValuation">Under Valuation</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'UnusualPrice' %} active {% endif %}" data-value="UnusualPrice">Unusual Price Per Kg Anomalies</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'DeniedPartyScreening' %} active {% endif %}" data-value="DeniedPartyScreening">Denied Party Screening</a></li>
+                                    <li><a class="dropdown-item model_type {% if active_model == 'developer' %} active {% endif %}" data-value="developer">Developer Testing</a></li>
+
+                                {% else %}
+                                    <!-- Default fallback -->
+                                    <li>
+                                        <a class="dropdown-item model_type {% if active_model == 'developer' %} active {% endif %}" data-value="developer">
+                                            Developer Testing
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        {% endif %}
+
                         </div>
                         {% endif %}
                     </div>
@@ -135,15 +176,27 @@
     });
 </script>
 <script>
+// Load saved model from localStorage
+const savedModel = localStorage.getItem('selected_model');
+if (savedModel) {
+    document.getElementById('selected-model-label').textContent = savedModel;
+    document.querySelectorAll('.dropdown-item.model_type').forEach(el => {
+        el.classList.toggle('active', el.getAttribute('data-value') === savedModel);
+    });
+}
+
+// Update on click
 document.querySelectorAll('.dropdown-item.model_type').forEach(item => {
     item.addEventListener('click', function () {
         const selectedValue = this.getAttribute('data-value');
         document.getElementById('selected-model-label').textContent = selectedValue;
+        localStorage.setItem('selected_model', selectedValue);
 
-        // Optional: toggle active class for visual feedback
+        // toggle active class
         document.querySelectorAll('.dropdown-item.model_type').forEach(el => el.classList.remove('active'));
         this.classList.add('active');
     });
 });
+
 </script>
 {% endblock content %}
