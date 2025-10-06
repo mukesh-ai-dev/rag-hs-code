@@ -242,22 +242,28 @@
 </script>
 <script>
 	const dropdownItems = document.querySelectorAll('.model_type');
-	    let is_employee = '{{ is_employee }}';
-	    let model_type = 'User';
-	    if (is_employee === 'True') {
-	        model_type = 'Employee';
-	    }
-	
-	    dropdownItems.forEach(item  => {
-	        item.addEventListener('click', function(event) {
-	            event.preventDefault();
-	
-	            model_type = item.getAttribute('data-value');
-	            dropdownItems.forEach(i => i.classList.remove('active'));
-	            item.classList.add('active');
-	            console.log('model_type: ', model_type);
-	        })
-	    })
+
+		let is_employee = '{{ is_employee }}';
+		let model_type = localStorage.getItem('selected_model_type') || (is_employee === 'True' ? 'Employee' : 'User');
+		
+		dropdownItems.forEach(item => {
+			if (item.getAttribute('data-value') === model_type) {
+				item.classList.add('active');
+			}
+		});
+
+		dropdownItems.forEach(item => {
+			item.addEventListener('click', function (event) {
+				event.preventDefault();
+				model_type = item.getAttribute('data-value');
+				localStorage.setItem('selected_model_type', model_type);	
+				dropdownItems.forEach(i => i.classList.remove('active'));
+				item.classList.add('active');
+
+				console.log('model_type selected:', model_type);
+			});
+		});
+
 	    const sendButton = $("#send-btn");
 	    const queryTextInput = document.getElementById("chat-input-text");
 	    sendButton.on('click', () => {
