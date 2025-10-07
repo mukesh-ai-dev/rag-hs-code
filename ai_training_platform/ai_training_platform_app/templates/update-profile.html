@@ -42,10 +42,9 @@
                                     <form id="profile-form" class="row g-3 form_field needs-validation text-start" method="POST"
                                         enctype="multipart/form-data" novalidate action="{% url 'update_user_profile' %}">
                                         {% csrf_token %}
-
                                         <div class="profile-container">
                                             <img id="profileImage" 
-                                            src="{% if profile_data.data.profile_pic %}{{ iam_url }}{{ profile_data.data.profile_pic }}{% else %}{% static 'assets/uploads/default-profile.png' %}{% endif %}"
+                                            src="{% if profile_data.data.profile_pic %}{{ profile_data.data.profile_pic }}{% else %}{% static 'assets/uploads/default-profile.png' %}{% endif %}"
                                             alt="Profile Picture"
                                             class="profile-picture">
 
@@ -62,7 +61,7 @@
                                                 picture</button>
                                         </div>
 
-                                        <input type="hidden" name="register_token" value="{{request.session.register_token}}">
+                                        {% comment %} <input type="hidden" name="register_token" value="{{request.session.register_token}}"> {% endcomment %}
                                         <input type="hidden" name="is_deleted" id="is_deleted" value="false">
 
                                         <div class="col-md-6">
@@ -94,8 +93,9 @@
                                                         <div class="dropdown-toggle" id="selectedCountry">Country</div>
                                                         <div class="dropdown-menu">
                                                             <input type="hidden" name="country_flag" value="{{ profile_data.data.country_flag }}">
-                                                            <input type="text" class="search-input" placeholder="Search countries..." id="country_flag" name="country_flag"
+                                                            <input type="text" class="search-input" placeholder="Search countries..." id="countrySearch"
                                                                 oninput="filterOptions(event)">
+
                                                             <div id="optionsContainer"></div>
                                                         </div>
                                                     </div>
@@ -107,7 +107,6 @@
                                                 <div class="invalid-feedback invalid-feedback">Contact Number is required.</div>
                                             </div>
                                         </div>
-
 
                                         <div class="d-flex justify-content-center">
                                             <button id="profileButton" class="btn-primary border-0 profileupdatebtn text-white fs-6 my-3"
@@ -147,56 +146,117 @@
     </script>
 {% endif %}
 
+
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const form = document.getElementById('profile-form');
+document.addEventListener('DOMContentLoaded', function () {
+    const profileInput = document.getElementById('profileInput');
+    const profileImage = document.getElementById('profileImage');
+    const defaultImage = '/static/assets/uploads/default-profile.png';
+    const form = document.getElementById('profile-form');
+    const firstName = document.getElementById("first_name");
+    const lastName = document.getElementById("last_name");
+    const contactNumber = document.getElementById("contact_number");
+    const countryFlagInput = document.querySelector('input[name="country_flag"]');
 
-        form.addEventListener('submit', function (event) {
-            let isValid = true;
+    // Fetch user details and populate fields
+    fetch("{% url 'get_user_details' %}")
+.then(response => response.json())
+.then(data => {
+    if (data.status === 'success') {
+        const user = data.data;
+        const countryFlagInput = document.querySelector('input[name="country_flag"]');
+        const selected = document.getElementById('selectedCountry');
 
-            form.querySelectorAll('.input').forEach(input => {
-                input.classList.remove('is-invalid');
-            })
-
-            // First Name
-            const firstName = document.getElementById("first_name");
-            if (!firstName.value.trim()) {
-                firstName.classList.add("is-invalid");
-                isValid = false;
-            }
-
-            // Last Name
-            const lastName = document.getElementById("last_name");
-            if (!lastName.value.trim()) {
-                lastName.classList.add("is-invalid");
-                isValid = false;
-            }
-
-            // Contact Number
-            const contactNumber = document.getElementById("contact_number");
-            if (!contactNumber.value.trim()) {
-                contactNumber.classList.add("is-invalid");
-                isValid = false;
-            }
-
-            // Country Flag
-            const countryFlag = document.getElementById("country_flag");
-            if (!countryFlag.value.trim()) {
-                countryFlag.classList.add("is-invalid");
-                isValid = false;
-            }
-
-            if (!isValid) {
-                event.preventDefault(); // prevent form submission
-                event.stopPropagation();
-                return false;
+        
+        if (user.country_flag) {
+            const matchedCountry = countries.find(c => c.phone === user.country_flag);
+            if (matchedCountry) {
+                selected.innerHTML = `<img src="https://flagcdn.com/w40/${matchedCountry.code.toLowerCase()}.png"> ${matchedCountry.phone}`;
             } else {
-                // Show loader only if the form is valid
-                showLoader();
+                selected.innerHTML = user.country_flag;
             }
-        })
-    })
-  </script>
+            countryFlagInput.value = user.country_flag;
+        }
+
+        
+        document.getElementById('first_name').value = user.first_name || '';
+        document.getElementById('last_name').value = user.last_name || '';
+        document.getElementById('email_id').value = user.email || '';
+        let contactNumber = user.contact_number || '';
+        if (user.country_flag && contactNumber.startsWith(user.country_flag)) {
+            contactNumber = contactNumber.slice(user.country_flag.length);
+        }
+        document.getElementById('contact_number').value = contactNumber.trim();
+
+    }
+});
+
+
+    
+    profileInput.addEventListener('change', function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const allowedTypes = ['image/png','image/jpeg','image/jpg','image/webp'];
+        const maxSize = 2 * 1024 * 1024; // 2MB
+
+        if (!allowedTypes.includes(file.type)) {
+            alert('Invalid file type! Use PNG, JPG, JPEG, or WEBP.');
+            this.value = '';
+            profileImage.src = defaultImage;
+            return;
+        }
+        if (file.size > maxSize) {
+            alert('File size exceeds 2MB.');
+            this.value = '';
+            profileImage.src = defaultImage;
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = e => profileImage.src = e.target.result;
+        reader.readAsDataURL(file);
+        document.getElementById('is_deleted').value = 'false';
+    });
+
+    // Change / Delete buttons
+    window.changePicture = function() {
+        profileInput.click();
+        document.getElementById('is_deleted').value = 'false';
+    }
+    window.deletePicture = function() {
+        profileImage.src = defaultImage;
+        profileInput.value = '';
+        document.getElementById('is_deleted').value = 'true';
+    }
+
+    // Form submission validation
+    form.addEventListener('submit', function (event) {
+        let isValid = true;
+
+        // Clear previous invalid classes
+        [firstName,lastName,contactNumber].forEach(el => el.classList.remove('is-invalid'));
+
+        if (!firstName.value.trim()) { firstName.classList.add('is-invalid'); isValid = false; }
+        if (!lastName.value.trim()) { lastName.classList.add('is-invalid'); isValid = false; }
+        if (!contactNumber.value.trim()) { contactNumber.classList.add('is-invalid'); isValid = false; }
+        if (!countryFlagInput.value.trim()) { countryFlagInput.classList.add('is-invalid'); isValid = false; }
+
+        if (!isValid) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        }
+ 
+        showLoader(); 
+    });
+
+});
+</script>
+
+
+
+
 
 <script>
     const getFlagEmoji = (countryCode) => {
@@ -226,6 +286,7 @@
             option.onclick = () => {
             selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.phone}`;
             dropdown.classList.remove('open');
+            document.querySelector('input[name="country_flag"]').value = c.phone;
             };
             optionsContainer.appendChild(option);
         });
