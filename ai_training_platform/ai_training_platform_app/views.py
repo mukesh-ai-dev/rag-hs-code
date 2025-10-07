@@ -688,47 +688,70 @@ def query_response(data):
 def update_and_get_summary(request):
     if request.method == "POST":
         try:
-            # Parse request body
-            body = json.loads(request.body.decode("utf-8"))
+            print("👉 Received POST request to update_and_get_summary")
+
+            # Raw body
+            raw_body = request.body.decode("utf-8")
+            print(f"📩 Raw Request Body: {raw_body}")
+
+            # Parse JSON body
+            body = json.loads(raw_body)
+            print(f"✅ Parsed Body: {body}")
+
             declaration_id_str = body.get("declaration_id")
             summary_rating = body.get("summary_rating")
+            print(f"📝 Extracted - declaration_id: {declaration_id_str}, summary_rating: {summary_rating}")
 
             # Validate declaration_id
             if not declaration_id_str:
+                print("❌ Missing declaration_id")
                 return JsonResponse({"error": "declaration_id is required"}, status=400)
 
             try:
                 declaration_id = uuid.UUID(declaration_id_str)
+                print(f"🔸 Converted declaration_id to UUID: {declaration_id}")
             except ValueError:
+                print("❌ Invalid declaration_id format")
                 return JsonResponse({"error": "Invalid declaration_id format. Must be UUID."}, status=400)
 
-            # Get the RiskSummary object by UUID
+            # Query the DB
             try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
+                print(f"✅ Found RiskSummary: ID={risk_summary.id}, declaration_id={risk_summary.declaration_id}")
             except RiskSummary.DoesNotExist:
+                print(f"❌ RiskSummary not found for declaration_id: {declaration_id}")
                 return JsonResponse({"error": "Declaration not found"}, status=404)
 
-            # If summary_rating is sent, update it
+            # Update summary_rating if provided
             if summary_rating is not None:
                 try:
+                    print(f"✏️ Updating summary_rating to {summary_rating}")
                     risk_summary.summary_rating = float(summary_rating)
                     risk_summary.save()
+                    print("💾 Summary rating updated successfully")
                 except ValueError:
+                    print("❌ summary_rating must be a number")
                     return JsonResponse({"error": "summary_rating must be a number"}, status=400)
 
-            # Return updated data
-            return JsonResponse({
+            # Return response
+            response_data = {
                 "declaration_id": str(risk_summary.declaration_id),
                 "summary_rating": risk_summary.summary_rating,
                 "declaration_summary": risk_summary.declaration_summary
-            }, status=200)
+            }
+            print(f"📤 Sending Response: {response_data}")
 
-        except json.JSONDecodeError:
+            return JsonResponse(response_data, status=200)
+
+        except json.JSONDecodeError as e:
+            print(f"❌ JSON Decode Error: {e}")
             return JsonResponse({"error": "Invalid JSON format"}, status=400)
 
         except Exception as e:
+            print(f"🔥 Unexpected Error: {str(e)}")
             return JsonResponse({"error": str(e)}, status=500)
 
+    print("⚠️ Invalid request method (not POST)")
     return JsonResponse({"error": "Only POST method allowed"}, status=405)
     
     
