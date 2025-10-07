@@ -38,6 +38,7 @@ from llama_index.core.llms import ChatMessage, MessageRole
 
 # Initialize LLM and Embedding
 llm = Ollama(model="llama3.1:8b", request_timeout=2400.0, generate_kwargs={"temperature": 0.0})
+print(f"LLM initialized: {llm}")
 Settings.llm = llm
 embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-m3")
 Settings.embed_model = embed_model
@@ -84,16 +85,13 @@ def format_custom_notice(text: str) -> str:
 def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
     phrases = [
-        "who are you","hello","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
-        "who is your developer", "who build you", "what model", "who develop you", "who developed you",
-        "who is your developer", "who design you", "name your developer", "name you model",
+        "who are you","hello","hi","hey","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
+        "who is your developer", "who built you", "what model", "who develop you", "who developed you",
+        "who is your developer", "who design you", "name your developer", "name your model",
         "who make you", "who is your founder", "what is your name", "what is your nationality"
     ]
     return any(phrase in cleaned_input for phrase in phrases)
 
-def is_greeting(input_text):
-    greetings = ["hi", "hello", "hey", "good morning", "good afternoon", "good evening","how are you","how are you doing","wassup","how's it going","how's everything","what's up","how's it going","how's everything","what's up","what are you doing"]
-    return input_text.lower().strip() in greetings
 
 def copy_directory_contents(src_dir, base_dst_dir):
     dir_name = os.path.basename(os.path.normpath(src_dir))
@@ -299,9 +297,7 @@ class CustomsDocumentProcessor:
             cleaned_input = clean_text(query_text)
             query_language = detect(query_text)
             print(f"Detected user query language: {query_language}")
-            if is_greeting(query_text):
-                return {"response": "Hey, how can I help you with regard to customs related queries?"}
-
+            
             if self.documents_loaded:
                 chat_engine = self._get_user_chat_engine(session_id or user_id or "default")
                 response = chat_engine.chat(cleaned_input)
