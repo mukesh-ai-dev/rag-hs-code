@@ -27,39 +27,44 @@
     </head>
 <body>
     <div class="banner-wrapper">
-     <div class="container">
-        <div class="landing-navbar d-flex  align-items-center justify-content-between shadow">
-                <div class="d-flex landing-brand-title">
-                    Octa<span><i class="fa fa-circle" aria-hidden="true"></i></span> <div class="primary-text">AI</div>
-                </div>
-                <div class="landing-nav d-none d-lg-block">
-                    <a href="#">Features</a>
-                    <a href="#">About</a>
-                    <a href="#">Contact</a>
-                </div>
-                <div class="navbar-btn d-none d-lg-block">
-                    <a href="{% url 'signin' %}" class="landing-outline-btn me-2">Log In</a>
-                    <a href="{% url 'upload_documents' %}" class="landing-primary-btn">Get Started<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
-                </div>
-               
-                 <div class="navbar navbar-light bg-light px-3 d-lg-none">
-                    <!-- Hamburger Button -->
-                    <div class="hamburger d-lg-none" id="hamburger">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+        <div class="container-fluid">
+            <div class="landing-navbar d-flex  align-items-center justify-content-between">
+                    <div class="d-flex landing-brand-title">
+                        Octa
+                        <!-- <span><i class="fa fa-circle" aria-hidden="true"></i></span>  -->
+                        <div class="primary-text ps-1">AI</div>
                     </div>
-                </div>
+                    <!-- <div class="landing-nav d-none d-lg-block">
+                        <a href="#">Features</a>
+                        <a href="#">About</a>
+                        <a href="#">Contact</a>
+                    </div> -->
+                    <div class="navbar-btn d-none d-lg-block">
+                        <a href="{% url 'signin' %}" class="landing-outline-btn me-2">Log In</a>
+                        <a href="{% url 'upload_documents' %}" class="landing-primary-btn">Get Started<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                    </div>
+                
+                    <div class="navbar navbar-light px-3 d-lg-none">
+                        <!-- Hamburger Button -->
+                        <div class="hamburger d-lg-none" id="hamburger">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                        </div>
+                    </div>
 
-                <!-- Mobile Menu -->
-                <div class="mobile-menu" id="mobileMenu">
-                    <a href="#">Features</a>
-                    <a href="#">About</a>
-                    <a href="#">Contact</a>
-                    <a href="#" class="landing-outline-btn text-center">Log In</a>
-                    <a href="#" class="landing-primary-btn text-center text-white">Get Started<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
-                </div>
+                    <!-- Mobile Menu -->
+                    <div class="mobile-menu" id="mobileMenu">
+                        <!-- <a href="#">Features</a>
+                        <a href="#">About</a>
+                        <a href="#">Contact</a> -->
+                        <a href="{% url 'signin' %}" class="landing-outline-btn text-center">Log In</a>
+                        <a href="{% url 'upload_documents' %}" class="landing-primary-btn text-center text-white">Get Started<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                    </div>
+            </div>
         </div>
+     <div class="container">
+        
         <div class="banner-heading">
             <h2>Transforming the future of</h2>
             <h1 class="text-theme-gradient">Dubai Customs</h1>
@@ -80,7 +85,7 @@
                 <img src="/static/assets/media/images/trad-landing.svg" alt="icon" class="img-fluid risk-click">
                 <p class="text-black">Guiding businesses through global trade complexities with clarity, strategy, and confidence.</p>
                 <div class="mb-2 mt-4 text-center">
-                    <a href="#" class="landing-primary-btn">Trade Adviser<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                    <a href="#" class="landing-primary-btn">Trade Advisor<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
                 </div>
             </div>
         </div>
@@ -96,7 +101,7 @@
                 <div class="banner-bottom-text primary-text  d-flex flex-column">~99.9% <span class="text-dark">Accuracy in Risk Detection</span></div>
             </div>
             <div class="polygon-right">
-                <div class="banner-bottom-text primary-text d-flex align-items-center">2M+<span class="text-dark ps-4">Declaration Processed</span></div>
+                <div class="banner-bottom-text primary-text d-flex align-items-center"><div id="counter">100</div> +<span class="text-dark ps-4">Declaration Processed</span></div>
             </div>
 
         </div>
@@ -244,11 +249,11 @@
                             </div>
                         
                             <div class="input-wrap">
-                                    <label for="textarea" class="form-label mb-0">How can furda.ai help you? <span class="text-danger">*</span></label>
+                                    <label for="textarea" class="form-label mb-0">How can Octa AI help you? <span class="text-danger">*</span></label>
                                     <textarea class="form-control form-control  border-bottom border-top-0 border-start-0 border-end-0" id="textarea" rows="1"></textarea>
                             </div>
                             <div class="position-relative">
-                                <button type="submit" class="landing-primary-btn w-100">Get Started with octa.ai</button>
+                                <button type="submit" class="landing-primary-btn w-100">Get Started with Octa AI</button>
                                 <img src="/static/assets/media/images/submit-btn.svg" alt="img" class="submit-arrow position-absolute">
                             </div>
                         </form>
@@ -265,7 +270,7 @@
                         </div>
                         <div class="them-dark">
                             <h4>Location</h4>
-                            <p>Dubai, UAE</p>
+                            <p>Dubai Customs, UAE</p>
                         </div>
                     </div>
                     <div class="d-flex mb-4">
@@ -295,13 +300,15 @@
         <div class="container py-3">
 
             <div class="row">
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-md-4 col-lg-5">
                     <div class="d-flex landing-brand-title mb-4">
-                        Octa<span><i class="fa fa-circle" aria-hidden="true"></i></span> <div class="primary-text">AI</div>
+                        Octa
+                        <!-- <span><i class="fa fa-circle" aria-hidden="true"></i></span> -->
+                        <div class="primary-text ps-1">AI</div>
                     </div>
                     <p class="footer-tagline">The future of Dubai Customs powered by advanced AI technology.</p>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <div class="col-12 col-md-4 col-lg-5">
                     <h4>Platform</h4>
                     <div class="d-flex flex-column">
                         <a href="#">Risk Analysis</a>
@@ -310,7 +317,7 @@
                         <a href="#">Analytics</a>
                     </div>
                 </div>
-                <div class="col-12 col-md-6 col-lg-3">
+                <!-- <div class="col-12 col-md-6 col-lg-3">
                     <h4>Company</h4>
                     <div class="d-flex flex-column">
                         <a href="#">About Us</a>
@@ -318,13 +325,13 @@
                         <a href="#">Press</a>
                         <a href="#">Partners</a>
                     </div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-2">
+                </div> -->
+                <div class="col-12 col-md-4 col-lg-2">
                     <h4>Platform</h4>
                     <div class="d-flex flex-column">
                         <a href="#"><i class="fa fa-envelope" aria-hidden="true"></i> <span class="ms-2">hello@octa.ai</span></a>
                         <a href="#"><i class="fa fa-phone" aria-hidden="true"></i><span class="ms-2">+971 4000 2222</span></a>
-                        <a href="#"><i class="fa fa-map-marker" aria-hidden="true"></i><span class="ms-2">Dubai, UAE</span></a>
+                        <a href="#"><i class="fa fa-map-marker" aria-hidden="true"></i><span class="ms-2">Dubai Customs, UAE</span></a>
                     </div>
                 </div>
 
@@ -357,6 +364,32 @@
       mobileMenu.classList.remove("active");
     });
   </script>
+
+<script>
+  const counterEl = document.getElementById("counter");
+  const start = 100;
+  const end = 2000000; // 2 million
+  const duration = 3000; // animation duration in ms
+  const frameRate = 60; // frames per second
+
+  const totalFrames = Math.round((duration / 1000) * frameRate);
+  let frame = 0;
+
+  // Helper to format large numbers
+  function formatNumber(num) {
+    if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + "M";
+    if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + "K";
+    return num;
+  }
+
+  const counter = setInterval(() => {
+    frame++;
+    const progress = frame / totalFrames;
+    const current = Math.round(start + (end - start) * progress);
+    counterEl.textContent = formatNumber(current);
+    if (frame === totalFrames) clearInterval(counter);
+  }, 1000 / frameRate);
+</script>
 
 </body>
 </html>
