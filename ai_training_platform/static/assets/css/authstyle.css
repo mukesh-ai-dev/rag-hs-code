@@ -17,7 +17,7 @@
     --ternary-text-color: #333333;
     --bg-color-base:#f5f5f5;
     --border-color-base: #b9b9b9;
-
+    --dark-text-color: #101010; 
 }
 
 .primary-text{
@@ -28,6 +28,9 @@
 }
 .footer-dark{
   background-color: var(--dark-footer-color);
+}
+.them-dark{
+  color: var(--dark-text-color)
 }
 
 @import url('https://fonts.googleapis.com/css2?family=Jersey+20&family=Source+Sans+3:ital,wght@0,200..900;1,200..900&display=swap');
@@ -2290,3 +2293,516 @@ html.dark .profile-container{
  .border-radius10{
   border-radius: 10px;
  }
+ 
+ /* ============= landing page ============= */
+ .banner-wrapper{
+  background-image: url(../media/images/landing-banner.png);
+  height: 1276px;
+  background-repeat: no-repeat;
+  background-position: center;
+  /* background-size: cover; */
+ }
+ .landing-navbar{
+  position: relative;
+  top: 20px;
+  background: #fff;
+  border-radius: 50px;
+  padding: 15px 20px;
+ }
+ .landing-brand-title{
+  font-size: 26px;
+  font-weight: 800;
+  color: #000;
+  letter-spacing: .29px;
+ }
+.landing-brand-title span{
+  margin: 0 2px;
+}
+.landing-brand-title .fa-circle{
+  font-size: 8px;
+}
+.landing-nav a{
+  font-size: 16px;
+  color: #222222;
+  text-decoration: none;
+  font-weight: 500;
+  margin: 0 12px;
+}
+.landing-nav a:hover{
+  color: var(--primary-text-color);
+}
+.landing-outline-btn{
+  border: 1px solid var(--primary-text-color);
+  padding: 8px 20px;
+  color : var(--primary-text-color);
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 500;
+}
+.landing-outline-btn:hover{
+  background: linear-gradient(90deg, #4F48E6, #2C2880);
+  color: #fff;
+}
+.landing-primary-btn{
+  border: 1px solid var(--primary-text-color);
+  padding: 8px 20px;
+  color : #fff;
+  background: linear-gradient(90deg, #4F48E6, #2C2880);
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 500;
+}
+.landing-primary-btn:hover{
+   border: 1px solid var(--primary-text-color);
+   color : var(--primary-text-color);
+   background: #fff;
+}
+.landing-primary-btn:hover img{
+   filter: invert(31%) sepia(91%) saturate(5210%) hue-rotate(235deg) brightness(92%) contrast(95%);
+}
+.text-theme-gradient {
+  background: linear-gradient(90deg, #4F48E6, #2C2880);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.banner-heading{
+  max-width: 70%;
+  margin: auto;
+  text-align: center;
+  margin-top: 4.2rem;
+}
+.banner-heading h2{
+  color: #101010;
+  font-size: 60px;
+  font-weight: 800;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+@media(max-width:991px){
+  .banner-heading h2{
+    font-size: 40px;
+  }
+}
+.banner-heading h1{
+  font-size: 80px;
+  font-weight: 800;
+  margin: .5rem 0 1.5rem;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+@media(max-width:991px){
+  .banner-heading h1{
+    font-size: 50px;
+  }
+}
+.banner-heading p{
+  font-size: 20px;
+  line-height: 1.4;
+  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+}
+@media(max-width:991px){
+  .banner-heading p{
+    font-size: 16px;
+  }
+}
+
+.landing-curve-left{
+  position: relative;
+}
+@media(max-width:991px){
+  .landing-curve-left{
+    display: flex;
+    justify-content: center;
+    left: -19px;
+    margin: 4rem 0 3.5rem;
+  }
+}
+
+.landing-curve-wrapleft{
+  background-color: #fff;
+  max-width: 255px;
+  padding: 1.5rem;
+  border-top-right-radius: 100px;
+  position: absolute;
+  top: 160px;
+  left: 20px;
+}
+@media(max-width:991px){
+  .landing-curve-wrapleft{
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+}
+
+.landing-curve-wrapleft .risk-click{
+  position: absolute;
+  top: -50px;
+  left: 15%;
+}
+
+.landing-curve-wrapleft p{
+  margin-top: 7rem;
+  font-size: 14px;
+}
+
+.landing-curve-right{
+  position: relative;
+}
+@media(max-width:991px){
+  .landing-curve-right{
+    display: flex;
+    justify-content: center;
+    margin: 0 0 5rem;
+  }
+}
+
+.landing-curve-wrapright{
+  background-color: #fff;
+  max-width: 255px;
+  padding: 1.5rem;
+  border-top-right-radius: 100px;
+  position: absolute;
+  top: 160px;
+  right: 10px;
+}
+@media(max-width:991px){
+  .landing-curve-wrapright{
+    position: relative;
+    top: auto;
+    right: auto;
+  }
+}
+
+.landing-curve-wrapright .risk-click{
+  position: absolute;
+  top: -50px;
+  left: 15%;
+}
+
+.landing-curve-wrapright p{
+  margin-top: 7rem;
+  font-size: 14px;
+}
+.polygon-area{
+  background-image: url(../media/images/polygon.png);
+  height: 400px;
+  width: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  position: absolute;
+  top: -338px;
+}
+@media(max-width:1350px){
+  .polygon-area{
+    top: -303px;
+  }
+}
+
+@media(max-width:991px){
+  .polygon-area{
+   position: relative;
+   top: auto;
+   background-image: none;
+   height: auto;
+  }
+}
+.banner-bottom-text{
+  font-size: 60px;
+  font-weight: 600;
+}
+@media(max-width:991px){
+  .banner-bottom-text{
+    font-size: 40px;
+  }
+}
+.banner-bottom-text span{
+  font-size: 20px;
+}
+.polygon-left{
+  position: absolute;
+  top: 155px;
+  left: 90px;
+}
+@media(max-width:1100px){
+  .polygon-left {
+      left: 70px;
+  }
+}
+@media(max-width:991px){
+  .polygon-left{
+    position: relative;
+    top: auto;
+    left: auto;
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+  }
+}
+.polygon-right{
+  position: absolute;
+  top: 185px;
+  right: 90px;
+}
+@media(max-width:1100px){
+  .polygon-right {
+      right: 70px;
+  }
+}
+@media(max-width:991px){
+  .polygon-right{
+    position: relative;
+    top: auto;
+    right: auto;
+    display: flex;
+    justify-content: center;
+    margin-top: 3rem;
+  }
+}
+
+.polygon-right .banner-bottom-text{
+    width: 255px;
+}
+
+.landing-subtitle{
+  font-size: 50px;
+  font-weight: 800;
+}
+@media(max-width:991px){
+  .landing-subtitle{
+    font-size: 40px;
+  }
+}
+
+.landing-card-wrap{
+  border: 1px solid #B6CBFD;
+  border-radius: 10px;
+  padding: 20px;
+}
+.landing-card-wrap h3{
+ font-size: 20px;
+}
+.landing-card-wrap p{
+  font-size: 13.7px;
+  color: #696969;
+}
+
+.background-section{
+  background-image: url(../media/images/bubble-bg.png);
+  width: 100%;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+ 
+}
+.background-section .section-title p{
+  max-width: 81%;
+  margin: auto;
+  text-align: center;
+  color: #696969;
+  margin-bottom: 2rem;
+}
+.info-boxwrap h3{
+    font-size: 17px;
+    top: 16.5px;
+    left: 75px;
+}
+
+@media(max-width:991px){
+  .info-boxwrap h3{
+    left: 118px;
+  }
+}
+@media(max-width:600px){
+  .info-boxwrap h3{
+    left: 94px !important;
+  }
+}
+@media(max-width:450px){
+  .info-boxwrap h3{
+    left: 30px !important;
+    font-size: 15px;
+  }
+}
+@media(min-width:1400px){
+.info-boxwrap h3{
+  left: 122px;
+}
+}
+.form-wrap {
+  padding: 2rem;
+  border: 1px solid #D0DFFF;
+  border-radius: 20px;
+}
+.form-section .form-title h3{
+  font-size: 28px;
+  font-weight: 700;
+}
+.form-section .form-title p{
+  font-size: 14px;
+  color: #696969;
+}
+.form-section .form-control{
+  border-radius: 0;
+  padding: .2rem .75rem;
+}
+.form-section .input-wrap{
+  margin-bottom: 2rem;
+}
+.form-section .form-control:focus{
+ box-shadow: none;
+ border-color: var(--primary-text-color) !important;
+}
+.form-section .submit-arrow{
+    right: 10px;
+    top: 5.7px;
+}
+.form-section .landing-primary-btn:hover .submit-arrow{
+    filter: invert(20%) sepia(95%) saturate(7400%) hue-rotate(239deg) brightness(150%) contrast(100%);
+}
+.detail-info{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.detail-info h4{
+  font-size: 18px;
+  font-weight: 800;
+}
+.detail-info p{
+  font-size: 16px;
+}
+
+.footer{
+  background-color: #EEF3FF;
+}
+.footer .landing-brand-title{
+  font-size: 32px;
+}
+.footer h4{
+  font-size: 1.2rem;
+  color: #101010;
+  margin-bottom: 20px;
+  margin-top: 8px;
+}
+.footer-tagline{
+  font-size: .9rem;
+  color: #101010;
+  max-width: 60%;
+}
+.footer a{
+  font-size: .9rem;
+  color: #101010;
+  text-decoration: none;
+  margin-bottom: 10px;
+}
+.footer a .fa{
+  color: #696969;
+  font-size: 16px;
+  font-weight: 600;
+  width: 18px;
+}
+.footer a:hover, .footer a:hover .fa{
+  color: var(--primary-text-color);
+}
+
+.base-footer{
+  background-color: var(--primary-bg-color);
+  color: #fff;
+}
+/* --- Mobile Menu Hamburger Button Animation --- */
+    .hamburger {
+      width: 30px;
+      height: 22px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease-in-out;
+      z-index: 1001;
+    }
+
+    .hamburger span {
+      position: absolute;
+      height: 3px;
+      width: 100%;
+      background: #4F48E6;
+      border-radius: 3px;
+      transition: all 0.3s ease-in-out;
+    }
+
+    .hamburger span:nth-child(1) { top: 0; }
+    .hamburger span:nth-child(2) { top: 9px; }
+    .hamburger span:nth-child(3) { top: 18px; }
+
+    .hamburger.active span:nth-child(1) {
+      transform: rotate(45deg);
+      top: 9px;
+    }
+    .hamburger.active span:nth-child(2) {
+      opacity: 0;
+    }
+    .hamburger.active span:nth-child(3) {
+      transform: rotate(-45deg);
+      top: 9px;
+    }
+
+    /* --- Mobile Menu Styles --- */
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 75%;
+      height: 100vh;
+      background: #fff;
+      box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+      transition: right 0.4s ease;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      padding: 80px 20px;
+    }
+
+    .mobile-menu.active {
+      right: 0;
+    }
+
+    .mobile-menu a {
+      color: #4F48E6;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 18px;
+      margin: 15px 0;
+      transition: color 0.2s;
+    }
+
+    .mobile-menu a:hover {
+      color: #2C2880;
+    }
+
+    /* --- Close Button --- */
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 28px;
+      color: #4F48E6;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      transform: rotate(90deg);
+    }
+
+    /* Hide on large screens */
+    @media (min-width: 992px) {
+      .hamburger, .mobile-menu { display: none; }
+    }
+    .mobile-menu .landing-outline-btn:hover, .mobile-menu .landing-outline-btn:active{
+      color: #fff;
+    }
+    .mobile-menu .landing-primary-btn:hover, .mobile-menu .landing-primary-btn:active{
+      color: var(--primary-text-color) !important;
+    }
+  /* --- Mobile Menu Hamburger Button Animation --- */
+ /* ============= End Landing page ======== */

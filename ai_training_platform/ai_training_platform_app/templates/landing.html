@@ -1,0 +1,362 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+        <title>Octa AI</title>
+        <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+        <!-- General CSS Files -->
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+        <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" /> -->
+        <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        
+        <!-- Template CSS -->
+        <!-- <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> -->
+        <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=1.0.3">
+        <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=1.0.3">
+        <script src="https://cdn.socket.io/4.0.1/socket.io.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <style>
+            body{
+                 font-family: "Nunito Sans", sans-serif;
+            }
+        </style>
+    </head>
+<body>
+    <div class="banner-wrapper">
+     <div class="container">
+        <div class="landing-navbar d-flex  align-items-center justify-content-between shadow">
+                <div class="d-flex landing-brand-title">
+                    Octa<span><i class="fa fa-circle" aria-hidden="true"></i></span> <div class="primary-text">AI</div>
+                </div>
+                <div class="landing-nav d-none d-lg-block">
+                    <a href="#">Features</a>
+                    <a href="#">About</a>
+                    <a href="#">Contact</a>
+                </div>
+                <div class="navbar-btn d-none d-lg-block">
+                    <a href="#" class="landing-outline-btn me-2">Log In</a>
+                    <a href="#" class="landing-primary-btn">Get Started<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                </div>
+               
+                 <div class="navbar navbar-light bg-light px-3 d-lg-none">
+                    <!-- Hamburger Button -->
+                    <div class="hamburger d-lg-none" id="hamburger">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    </div>
+                </div>
+
+                <!-- Mobile Menu -->
+                <div class="mobile-menu" id="mobileMenu">
+                    <a href="#">Features</a>
+                    <a href="#">About</a>
+                    <a href="#">Contact</a>
+                    <a href="#" class="landing-outline-btn text-center">Log In</a>
+                    <a href="#" class="landing-primary-btn text-center text-white">Get Started<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                </div>
+        </div>
+        <div class="banner-heading">
+            <h2>Transforming the future of</h2>
+            <h1 class="text-theme-gradient">Dubai Customs</h1>
+            <p>Advanced AI-powered platform that identifies declaration risks and assists traders with customs operations, future-proofed for the evolving world of global commerce.</p>
+        </div>
+
+        <div class="landing-curve-left">
+            <div class="landing-curve-wrapleft">
+                <img src="/static/assets/media/images/risk-landing.svg" alt="img" class="img-fluid risk-click" >
+                <p class="text-black">Transforming uncertainty into actionable intelligence for confident decision-making.</p>
+                <div class="mb-2 mt-4 text-center">
+                    <a href="#" class="landing-primary-btn">Risk Analysis<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                </div>
+            </div>
+        </div>
+        <div class="landing-curve-right">
+            <div class="landing-curve-wrapright">
+                <img src="/static/assets/media/images/trad-landing.svg" alt="icon" class="img-fluid risk-click">
+                <p class="text-black">Guiding businesses through global trade complexities with clarity, strategy, and confidence.</p>
+                <div class="mb-2 mt-4 text-center">
+                    <a href="#" class="landing-primary-btn">Trade Adviser<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                </div>
+            </div>
+        </div>
+        
+     </div>  
+
+    </div>
+
+    <div class="polygon-wrap position-relative">
+        <div class="polygon-area">
+
+            <div class="polygon-left">
+                <div class="banner-bottom-text primary-text  d-flex flex-column">~99.9% <span class="text-dark">Accuracy in Risk Detection</span></div>
+            </div>
+            <div class="polygon-right">
+                <div class="banner-bottom-text primary-text d-flex align-items-center">2M+<span class="text-dark ps-4">Declaration Processed</span></div>
+            </div>
+
+        </div>
+    </div>
+    
+    <div class="mt-4 mb-5">
+        <div class="container">
+            <h2 class="landing-subtitle text-center my-5 ">Powered by <span class="primary-text">Super Intelligent Engine</span></h2>
+            <div class="row">
+            <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="landing-card-wrap shadow-sm h-100">
+                        <img src="/static/assets/media/images/ai-tri.svg" alt="icon" class="img-fluid">
+                        <h3 class="text-dark mt-4">AI Risk Detection</h3>
+                        <p class="mb-0">Advanced machine learning analyzes declarations in real time to detect risks and compliance issues before they escalate.</p>
+                    </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="landing-card-wrap shadow-sm h-100">
+                        <img src="/static/assets/media/images/ai-doc.svg" alt="icon" class="img-fluid">
+                        <h3 class="text-dark mt-4">Smart Declaration Of Goods</h3>
+                        <p class="mb-0">Intelligent assistance for traders to accurately declare goods, ensuring compliance with Dubai Customs regulations and reducing processing time.</p>
+                    </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="landing-card-wrap shadow-sm h-100">
+                        <img src="/static/assets/media/images/ai-clock.svg" alt="icon" class="img-fluid">
+                        <h3 class="text-dark mt-4">Lightning Fast Processing</h3>
+                        <p class="mb-0">Process thousands of declarations per second with our optimized AI engine, delivering insights and recommendations in milliseconds.</p>
+                    </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="landing-card-wrap shadow-sm h-100">
+                        <img src="/static/assets/media/images/ai-graph.svg" alt="icon" class="img-fluid">
+                        <h3 class="text-dark mt-4">Trader-Friendly Interface</h3>
+                        <p class="mb-0">Intuitive platform designed for traders of all experience level, with guided workflows and intelligent suggestions.</p>
+                    </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="landing-card-wrap shadow-sm h-100">
+                        <img src="/static/assets/media/images/ai-barchart.svg" alt="icon" class="img-fluid">
+                        <h3 class="text-dark mt-4">Predictive Analytics</h3>
+                        <p class="mb-0">Leverage historical data and patterns to predict potential issues and optimize your customs declaration process.</p>
+                    </div>
+            </div>
+            <div class="col-12 col-sm-6 col-md-4 mb-4">
+                    <div class="landing-card-wrap shadow-sm h-100">
+                        <img src="/static/assets/media/images/ai-intel.svg" alt="icon" class="img-fluid">
+                        <h3 class="text-dark mt-4">Dubai Customs Integration</h3>
+                        <p class="mb-0">Seamlessly integrated with Dubai Customs systems, ensuring real-time compliance and regulatory alignment.</p>
+                    </div>
+            </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="background-section py-5">
+        <div class="container py-3">
+             <div class="section-title">
+                <h2 class="landing-subtitle text-center mb-5 ">The <span class="primary-text">Strategic Brainpower</span><br /> Behind Dubai Customs</h2>
+                <p>Frurda.ai facilitates the next generation of customs technology. Our AI system has been trained on millions of trade documents and regulatory patterns, creating an intelligent assistant that understand the complexities of international trade.</p>
+             </div>
+             <div class="row px-md-5">
+                <div class="col-12 col-lg-6 mb-2">
+                    <div class="info-boxwrap position-relative d-flex justify-content-center">
+                        <div class="info-box">
+                            <img src="/static/assets/media/images/landing-rectangle.png" alt="img" class="" >
+                        </div>
+                        <h3 class="position-absolute primary-text">~99.9% Accuracy in Risk Detection</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 mb-2">
+                    <div class="info-boxwrap position-relative d-flex justify-content-center">
+                        <div class="info-box">
+                            <img src="/static/assets/media/images/landing-rectangle.png" alt="img" class="" >
+                        </div>
+                        <h3 class="position-absolute primary-text">Up to 50% Faster Declaration processing</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 mb-2">
+                    <div class="info-boxwrap position-relative d-flex justify-content-center">
+                        <div class="info-box">
+                            <img src="/static/assets/media/images/landing-rectangle.png" alt="img" class="" >
+                        </div>
+                        <h3 class="position-absolute primary-text">Real-time Compliance Monitoring</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 mb-2">
+                    <div class="info-boxwrap position-relative d-flex justify-content-center">
+                        <div class="info-box">
+                            <img src="/static/assets/media/images/landing-rectangle.png" alt="img" class="" >
+                        </div>
+                        <h3 class="position-absolute primary-text">24/7 AI-powered assistance</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 mb-2">
+                    <div class="info-boxwrap position-relative d-flex justify-content-center">
+                        <div class="info-box">
+                            <img src="/static/assets/media/images/landing-rectangle.png" alt="img" class="" >
+                        </div>
+                        <h3 class="position-absolute primary-text">Seamless Dubai Customs Integration</h3>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 mb-2">
+                    <div class="info-boxwrap position-relative d-flex justify-content-center">
+                        <div class="info-box">
+                            <img src="/static/assets/media/images/landing-rectangle.png" alt="img" class="">
+                        </div>
+                        <h3 class="position-absolute primary-text">Advance Regulatory Intelligence</h3>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section pt-5 pb-4 py-lg-5">
+        <div class="container py-3">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="form-wrap shadow-sm">
+                        <div class="form-title mb-4 pb-1">
+                            <h3 class="primary-text">Start Your AI Journey</h3>
+                            <p>We’re excited to hear from you and let’s start something special together. Mail us for any inquiry.</p>
+                        </div>
+                        <form>
+                            <div class="row">
+                                <div class="input-wrap col-12 col-md-6">
+                                    <label for="name" class="form-label mb-0">Full Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control  border-bottom border-top-0 border-start-0 border-end-0" id="name">
+                                </div>
+                                <div class="input-wrap col-12 col-md-6">
+                                    <label for="email" class="form-label mb-0">Email Address <span class="text-danger">*</span></label>
+                                    <input type="email" class="form-control form-control  border-bottom border-top-0 border-start-0 border-end-0" id="email">
+                                </div>
+                                <div class="input-wrap col-12 col-md-6">
+                                    <label for="company-name" class="form-label mb-0">Company Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control form-control  border-bottom border-top-0 border-start-0 border-end-0" id="company-name">
+                                </div>
+                                <div class="input-wrap col-12 col-md-6">
+                                    <label for="phone-number" class="form-label mb-0">Phone Number <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control form-control  border-bottom border-top-0 border-start-0 border-end-0" id="phone-number">
+                                </div>
+                                
+                            </div>
+                        
+                            <div class="input-wrap">
+                                    <label for="textarea" class="form-label mb-0">How can furda.ai help you? <span class="text-danger">*</span></label>
+                                    <textarea class="form-control form-control  border-bottom border-top-0 border-start-0 border-end-0" id="textarea" rows="1"></textarea>
+                            </div>
+                            <div class="position-relative">
+                                <button type="submit" class="landing-primary-btn w-100">Get Started with octa.ai</button>
+                                <img src="/static/assets/media/images/submit-btn.svg" alt="img" class="submit-arrow position-absolute">
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-4 detail-info ps-lg-5 mt-5 mt-lg-0">
+                    
+                    <div class="form-title mb-4">
+                        <h3 class="primary-text">Get In Touch</h3>
+                    </div>
+                    <div class="d-flex  mb-4">
+                        <div class="me-4">
+                            <img src="/static/assets/media/images/location.svg" alt="icon" class="img-fluid">
+                        </div>
+                        <div class="them-dark">
+                            <h4>Location</h4>
+                            <p>Dubai, UAE</p>
+                        </div>
+                    </div>
+                    <div class="d-flex mb-4">
+                        <div class="me-4">
+                            <img src="/static/assets/media/images/contact-us.svg" alt="icon" class="img-fluid">
+                        </div>
+                        <div class="them-dark">
+                            <h4>Contact Number</h4>
+                            <p>+971 4000 2222</p>
+                        </div>
+                    </div>
+                    <div class="d-flex mb-4">
+                        <div class="me-4">
+                            <img src="/static/assets/media/images/email.svg" alt="icon" class="img-fluid">
+                        </div>
+                        <div class="them-dark">
+                            <h4>Email </h4>
+                            <p>hello@octa.ai</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer py-5">
+        <div class="container py-3">
+
+            <div class="row">
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="d-flex landing-brand-title mb-4">
+                        Octa<span><i class="fa fa-circle" aria-hidden="true"></i></span> <div class="primary-text">AI</div>
+                    </div>
+                    <p class="footer-tagline">The future of Dubai Customs powered by advanced AI technology.</p>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h4>Platform</h4>
+                    <div class="d-flex flex-column">
+                        <a href="#">Risk Analysis</a>
+                        <a href="#">Smart Documentation</a>
+                        <a href="#">API Integration</a>
+                        <a href="#">Analytics</a>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <h4>Company</h4>
+                    <div class="d-flex flex-column">
+                        <a href="#">About Us</a>
+                        <a href="#">Careers</a>
+                        <a href="#">Press</a>
+                        <a href="#">Partners</a>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-2">
+                    <h4>Platform</h4>
+                    <div class="d-flex flex-column">
+                        <a href="#"><i class="fa fa-envelope" aria-hidden="true"></i> <span class="ms-2">hello@octa.ai</span></a>
+                        <a href="#"><i class="fa fa-phone" aria-hidden="true"></i><span class="ms-2">+971 4000 2222</span></a>
+                        <a href="#"><i class="fa fa-map-marker" aria-hidden="true"></i><span class="ms-2">Dubai, UAE</span></a>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="base-footer text-center">
+        <p class="mb-0 p-3">Copyright © 2022 - 2025 Octa.ai. All rights reserved.</p>
+    </div>
+
+<!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
+<script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+<script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
+
+<script>
+    const hamburger = document.getElementById("hamburger");
+    const mobileMenu = document.getElementById("mobileMenu");
+    const closeBtn = document.getElementById("closeMenu");
+
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("active");
+      mobileMenu.classList.toggle("active");
+    });
+
+    closeBtn.addEventListener("click", () => {
+      hamburger.classList.remove("active");
+      mobileMenu.classList.remove("active");
+    });
+  </script>
+
+</body>
+</html>
