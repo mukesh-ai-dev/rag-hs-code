@@ -368,27 +368,41 @@
 <script>
   const counterEl = document.getElementById("counter");
   const start = 100;
-  const end = 2000000; // 2 million
-  const duration = 3000; // animation duration in ms
-  const frameRate = 60; // frames per second
+  const end = 2000000;
+  const duration = 3000;
+  const frameRate = 60;
+  let animated = false;
 
-  const totalFrames = Math.round((duration / 1000) * frameRate);
-  let frame = 0;
-
-  // Helper to format large numbers
   function formatNumber(num) {
     if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + "M";
     if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + "K";
     return num;
   }
 
-  const counter = setInterval(() => {
-    frame++;
-    const progress = frame / totalFrames;
-    const current = Math.round(start + (end - start) * progress);
-    counterEl.textContent = formatNumber(current);
-    if (frame === totalFrames) clearInterval(counter);
-  }, 1000 / frameRate);
+  function animateCounter() {
+    const totalFrames = Math.round((duration / 1000) * frameRate);
+    let frame = 0;
+    const counter = setInterval(() => {
+      frame++;
+      const progress = frame / totalFrames;
+      const current = Math.round(start + (end - start) * progress);
+      counterEl.textContent = formatNumber(current);
+      if (frame === totalFrames) clearInterval(counter);
+    }, 1000 / frameRate);
+  }
+
+  // Use IntersectionObserver to trigger animation when in view
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !animated) {
+        animated = true;
+        counterEl.classList.add('active');
+        animateCounter();
+      }
+    });
+  }, { threshold: 0.6 });
+
+  observer.observe(counterEl);
 </script>
 
 </body>
