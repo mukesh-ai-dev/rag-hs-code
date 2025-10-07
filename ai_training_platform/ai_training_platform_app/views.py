@@ -688,19 +688,27 @@ def query_response(data):
 def update_and_get_summary(request):
     if request.method == "POST":
         try:
+            # Parse request body
             body = json.loads(request.body.decode("utf-8"))
-            declaration_id = body.get("declaration_id")
-            summary_rating = body.get("summary_rating")   
+            declaration_id_str = body.get("declaration_id")
+            summary_rating = body.get("summary_rating")
 
-            if not declaration_id:
+            # Validate declaration_id
+            if not declaration_id_str:
                 return JsonResponse({"error": "declaration_id is required"}, status=400)
 
+            try:
+                declaration_id = uuid.UUID(declaration_id_str)
+            except ValueError:
+                return JsonResponse({"error": "Invalid declaration_id format. Must be UUID."}, status=400)
+
+            # Get the RiskSummary object by UUID
             try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
             except RiskSummary.DoesNotExist:
                 return JsonResponse({"error": "Declaration not found"}, status=404)
 
-            
+            # If summary_rating is sent, update it
             if summary_rating is not None:
                 try:
                     risk_summary.summary_rating = float(summary_rating)
@@ -708,11 +716,15 @@ def update_and_get_summary(request):
                 except ValueError:
                     return JsonResponse({"error": "summary_rating must be a number"}, status=400)
 
+            # Return updated data
             return JsonResponse({
                 "declaration_id": str(risk_summary.declaration_id),
                 "summary_rating": risk_summary.summary_rating,
                 "declaration_summary": risk_summary.declaration_summary
             }, status=200)
+
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON format"}, status=400)
 
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
