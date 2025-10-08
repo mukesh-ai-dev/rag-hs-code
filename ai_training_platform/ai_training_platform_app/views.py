@@ -717,7 +717,7 @@ def update_and_get_summary(request):
             # Query the DB
             try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
-                print(f"✅ Found RiskSummary: ID={risk_summary.id}, declaration_id={risk_summary.declaration_id}")
+                print(f"✅ Found RiskSummary: ID={risk_summary.summary_id}, declaration_id={risk_summary.declaration_id}")
             except RiskSummary.DoesNotExist:
                 print(f"❌ RiskSummary not found for declaration_id: {declaration_id}")
                 return JsonResponse({"error": "Declaration not found"}, status=404)
