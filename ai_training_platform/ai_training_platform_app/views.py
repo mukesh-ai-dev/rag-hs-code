@@ -32,6 +32,10 @@ from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
 from .models import ChatData
 from django.db.models import Q
+
+from gtts import gTTS
+from pathlib import Path
+#from socket_data import hi
 # from .graphql_data import on_message_query
 
 # Initialize the Socket.IO client
@@ -591,6 +595,36 @@ def query(request, id=''):
         print(f"Error handling query: {e}")
         return JsonResponse({"error": "Internal server error"}, status=500)
 
+
+def converting_text_to_speech(chat_id, bot_response):
+    """
+    Converts bot text response into an audio file (MP3) and returns its path.
+    Supports English and Arabic text.
+    """
+    # Create audio folder if not exists
+    AUDIO_FOLDER = Path("media/audio")
+    AUDIO_FOLDER.mkdir(parents=True, exist_ok=True)
+
+    # Detect language (Arabic vs English)
+    if any("\u0600" <= c <= "\u06FF" for c in bot_response):
+        lang_code = "ar"
+    else:
+        lang_code = "en"
+
+    # Generate unique file name
+    timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+    audio_filename = f"bot_{chat_id}_{timestamp}.mp3"
+    audio_path = AUDIO_FOLDER / audio_filename
+
+    # Convert text to speech
+    tts = gTTS(text=bot_response, lang=lang_code)
+    tts.save(audio_path)
+
+    # Return relative path (for DB)
+    relative_path = f"audio/{audio_filename}"
+    return relative_path
+
+
 # # Listen for a response
 @socket_io_client.on('model-query')
 def query_response(data):
@@ -600,7 +634,9 @@ def query_response(data):
     Also saves RiskEngine responses in RiskSummary with versioning.
     """
     try:
+        bot_response = data.get('response', {}).get('response')
         print('data from model-query: ', data)
+        
         user_id = data.get('user_id')
         chat_id = data.get('id')   
 
@@ -667,10 +703,36 @@ def query_response(data):
                        for chat in chat_data.chats):
                     return JsonResponse({"message": "Duplicate response ignored"}, status=200)
 
+
+                # --------- TTS SECTION (gTTS) ----------
+                # Create folder for audio files
+                # AUDIO_FOLDER = Path("media/audio")
+                # AUDIO_FOLDER.mkdir(parents=True, exist_ok=True)
+
+                # # Detect language (Arabic vs English)
+                # if any("\u0600" <= c <= "\u06FF" for c in bot_response):
+                #     lang_code = "ar"
+                # else:
+                #     lang_code = "en"
+
+                # # Generate unique file name
+                # timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
+                # audio_filename = f"bot_{chat_id}_{timestamp}.mp3"
+                # audio_path = AUDIO_FOLDER / audio_filename
+
+                # # Convert text to speech
+                # tts = gTTS(text=bot_response, lang=lang_code)
+                # tts.save(audio_path)
+
+                # ---------------------------------------
+
+                audio_path = converting_text_to_speech(chat_id, bot_response)
+
                 chat_data.chats.append({
                     'Owner': 'AI BOT',
                     'Message': bot_response,
-                    'Timestamp': datetime.datetime.now().isoformat()
+                    'Timestamp': datetime.datetime.now().isoformat(),
+                    'audio_file': str(audio_path)
                 })
                 chat_data.save()
 
