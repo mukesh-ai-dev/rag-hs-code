@@ -87,14 +87,18 @@
 		</div> -->
 	<!-- /loader -->
 	<!-- chat  -->
-	<div class="row d-flex justify-content-center welcome-text-card-wrap">
+	<div class="row d-flex justify-content-center">
 		<div class="d-flex align-items-center justify-content-center">
-			<div class="card welcome-text-card" id="welcome_div">
+			<div class="card welcome-text-card welcome-text-card-wrap" id="welcome_div">
 				<div class="card-body p-5">
 					<div class="assist-text">
 						<img src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="" class="img-fluid">
 						<p class="mb-0 mt-4 text-center welcome-text">
-							Welcome <strong class="theme-color">{{user_name}}</strong> To <strong class="theme-color"> Octa AI</strong>
+							{% if user_id %}
+								Welcome <strong class="theme-color">{{user_name}}</strong> To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  DC</strong>
+							{% else %}
+							   Welcome To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  Dubai Customs</strong>
+							{% endif %}
 						</p>
 						<p class="text-muted font-14 text-center mb-0 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
 					</div>
@@ -139,10 +143,13 @@
 
 		{% endfor %}
 	</div>
-	<div id="main_loader" class="loader-container" style="position: relative; display: none;">
+	<!-- <div id="main_loader" class="loader-container" style="position: relative; display: none;">
         	<div class="circle"></div>
         	<img class="logo" src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="Logo">
-    </div>
+    </div> -->
+    <div id="main_loader" style="position: relative; display: none;">
+    	<h1  class="shiny-text px-4" >Thinking...</h1>
+	</div>
 	<!-- /chat  -->
 <footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
 	<div class="row g-3 d-flex align-items-center">
@@ -158,12 +165,12 @@
                                     <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-attachment.svg' %}" alt="" class="img-fluid">
                                     </button>
-                                    <button type="button" class="btn btn-link">
+                                    <!-- <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-upload.svg' %}" alt="" class="img-fluid">
                                     </button>
                                     <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-emoticons.svg' %}" alt="" class="img-fluid">
-                                    </button>
+                                    </button> -->
                                 </div>
                 			</div>
                 		</div>

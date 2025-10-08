@@ -688,35 +688,70 @@ def query_response(data):
 def update_and_get_summary(request):
     if request.method == "POST":
         try:
-            body = json.loads(request.body.decode("utf-8"))
-            declaration_id = body.get("declaration_id")
-            summary_rating = body.get("summary_rating")   
+            print("👉 Received POST request to update_and_get_summary")
 
-            if not declaration_id:
+            # Raw body
+            raw_body = request.body.decode("utf-8")
+            print(f"📩 Raw Request Body: {raw_body}")
+
+            # Parse JSON body
+            body = json.loads(raw_body)
+            print(f"✅ Parsed Body: {body}")
+
+            declaration_id_str = body.get("declaration_id")
+            summary_rating = body.get("summary_rating")
+            print(f"📝 Extracted - declaration_id: {declaration_id_str}, summary_rating: {summary_rating}")
+
+            # Validate declaration_id
+            if not declaration_id_str:
+                print("❌ Missing declaration_id")
                 return JsonResponse({"error": "declaration_id is required"}, status=400)
 
             try:
+                declaration_id = uuid.UUID(declaration_id_str)
+                print(f"🔸 Converted declaration_id to UUID: {declaration_id}")
+            except ValueError:
+                print("❌ Invalid declaration_id format")
+                return JsonResponse({"error": "Invalid declaration_id format. Must be UUID."}, status=400)
+
+            # Query the DB
+            try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
+                print(f"✅ Found RiskSummary: ID={risk_summary.summary_id}, declaration_id={risk_summary.declaration_id}")
             except RiskSummary.DoesNotExist:
+                print(f"❌ RiskSummary not found for declaration_id: {declaration_id}")
                 return JsonResponse({"error": "Declaration not found"}, status=404)
 
-            
+            # Update summary_rating if provided
             if summary_rating is not None:
                 try:
+                    print(f"✏️ Updating summary_rating to {summary_rating}")
                     risk_summary.summary_rating = float(summary_rating)
                     risk_summary.save()
+                    print("💾 Summary rating updated successfully")
                 except ValueError:
+                    print("❌ summary_rating must be a number")
                     return JsonResponse({"error": "summary_rating must be a number"}, status=400)
 
-            return JsonResponse({
+            # Return response
+            response_data = {
                 "declaration_id": str(risk_summary.declaration_id),
                 "summary_rating": risk_summary.summary_rating,
                 "declaration_summary": risk_summary.declaration_summary
-            }, status=200)
+            }
+            print(f"📤 Sending Response: {response_data}")
+
+            return JsonResponse(response_data, status=200)
+
+        except json.JSONDecodeError as e:
+            print(f"❌ JSON Decode Error: {e}")
+            return JsonResponse({"error": "Invalid JSON format"}, status=400)
 
         except Exception as e:
+            print(f"🔥 Unexpected Error: {str(e)}")
             return JsonResponse({"error": str(e)}, status=500)
 
+    print("⚠️ Invalid request method (not POST)")
     return JsonResponse({"error": "Only POST method allowed"}, status=405)
     
     
@@ -840,121 +875,156 @@ def usage(request):
 
 
 def update_profile(request):
-    register_token = request.session.get('register_token')
-    if not register_token:
-        return redirect('login')
-    headers = {
-        'Authorization': f'token {register_token}',
-    }
+    """Fetch user profile from IAM and render profile page."""
+    token = request.session.get("token")
+    if not token:
+        messages.error(request, "Authentication missing — please login.")
+        return redirect("login")
+
+    headers = {"Authorization": f"Bearer {token}"}
+    url = f"{settings.IAM_URL.rstrip('/')}/api/user-profile/"
+
     try:
-        response = requests.get(f"{settings.IAM_URL}/api/update-profile/", headers=headers)
-        data = response.json()
-        print('data',data)
-        return render(request, 'update-profile.html', {'profile_data': data})
+        resp = requests.get(url, headers=headers, timeout=10)
     except Exception as e:
-        return render(request, 'update-profile.html', {'error_message': str(e)})
+        messages.error(request, f"Error calling IAM: {e}")
+        return redirect("login")
+
+    if resp.status_code == 200:
+        data = resp.json()
+        user = data.get("data", {})
+
+        # Normalize profile_pic
+        pic = user.get("profile_pic")
+        if pic and not pic.startswith("http"):
+            if not pic.startswith("/"):
+                pic = "/" + pic
+            pic = settings.IAM_URL.rstrip("/") + pic
+        request.session["profile_pic"] = pic or None
+        user["profile_pic"] = pic
+
+        # Update session fields
+        request.session["name"] = f"{user.get('first_name','')} {user.get('last_name','')}".strip()
+        request.session["email"] = user.get("email", request.session.get("email"))
+        request.session["contact_number"] = user.get("contact_number", request.session.get("contact_number"))
+        request.session["country_flag"] = user.get("country_flag", request.session.get("country_flag"))
+
+        return render(request, "update-profile.html", {"profile_data": data})
+
+    if resp.status_code in (401, 403, 500):
+        request.session.flush()
+        messages.error(request, "Session expired — please login again.")
+        return redirect("login")
+
+    messages.error(request, f"IAM error {resp.status_code}")
+    return redirect("login")
+
 
 def get_user_details(request):
-    register_token = request.session.get('register_token')
-    if not register_token:
-        return JsonResponse({'status': 'error', 'message': 'User not logged in'}, status=403)
-    
-    headers = {
-        'Authorization': f'token {register_token}',
-    }
+    """Return user profile JSON for AJAX calls."""
+    token = request.session.get("token")
+    if not token:
+        return JsonResponse({"status": "error", "message": "User not logged in"}, status=403)
+
+    headers = {"Authorization": f"Bearer {token}"}
+    url = f"{settings.IAM_URL.rstrip('/')}/api/user-profile/"
 
     try:
-        response = requests.get(f"{os.getenv('IAM_URL')}/api/update-profile/", headers=headers)
-        data = response.json()
-        return JsonResponse(data)
+        resp = requests.get(url, headers=headers, timeout=10)
+        resp.raise_for_status()
+        data = resp.json()
+        user = data.get("data", {})
+
+        return JsonResponse({
+            "status": "success",
+            "data": user
+        })
     except Exception as e:
-        return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
-    
+        return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+
+
 @require_POST
 def update_user_profile(request):
-
-    required_fields = ['first_name', 'last_name', 'contact_number', 'country_flag', 'register_token']
-    for field in required_fields:
-        if not request.POST.get(field):
-            messages.error(request, f"{field.replace('_', ' ').capitalize()} is required.")
-            return redirect('update_profile')
+    """Update user profile via IAM and refresh session data."""
+    token = request.session.get("token")
+    if not token:
+        messages.error(request, "Authentication missing — please login.")
+        return redirect("login")
     
-    # Basic manual validation
-    contact_number = request.POST.get('contact_number')
-    if not contact_number.isdigit() or not (7 <= len(contact_number) <= 15):
-        messages.error(request, "Contact number must be between 7 and 15 digits.")
-        return redirect('update_profile')
+    country_flag = request.POST.get("country_flag", "").strip()
+    contact_number_raw = request.POST.get("contact_number", "").strip()
 
-    token = request.session.get('register_token')
-    headers = {
-        'Authorization': f'token {token}',
-        'Cookie': 'csrftoken=EyQIguySYO7Rb5Fw1qUuOgl558ZR17yO; sessionid=189voxh21dpo3gpj4gn3vegz7nczjo53; csrftoken=v6D9d9YPCY4S4WdZJauPco1q25u1Ulne; sessionid=25f744qd12r5d7q20rut52217w819d2k'
-    }
+   
+    if not country_flag.startswith("+"):
+        country_flag = f"+{country_flag}"
+
+   
+    contact_number = f"{contact_number_raw}"
+    print("Contact Number:", contact_number)
+
+    headers = {"Authorization": f"Bearer {token}"}
 
     payload = {
-        'first_name': request.POST.get('first_name'),
-        'last_name': request.POST.get('last_name'),
-        'contact_number': request.POST.get('contact_number'),
-        'country_flag': request.POST.get('country_flag'),
+        "first_name": request.POST.get("first_name", "").strip(),
+        "last_name": request.POST.get("last_name", "").strip(),
+        "contact_number": contact_number,     
+        "country_flag": country_flag          
     }
 
+    print(payload)
+
     files = {}
-    if request.POST.get('is_deleted') == 'false':
-        if request.FILES.get('profile_pic'):
-            profile_pic = request.FILES['profile_pic']
-            if profile_pic.content_type not in ['image/jpeg', 'image/png', 'image/webp']:
-                messages.error(request, "Profile picture must be JPG, JPEG, PNG, or WEBP format.")
-                return redirect('update_profile')
+    f = request.FILES.get("profile_pic")
+    if f:
+        if f.content_type not in ["image/jpeg", "image/png", "image/webp"]:
+            messages.error(request, "Profile picture must be JPG, PNG, or WEBP.")
+            return redirect("update_profile")
+        if f.size > 2 * 1024 * 1024:
+            messages.error(request, "Profile picture must not exceed 2MB.")
+            return redirect("update_profile")
+        files["profile_pic"] = (f.name, f.file, f.content_type)
 
-            if profile_pic.size > 2 * 1024 * 1024:
-                messages.error(request, "Profile picture must not exceed 2MB.")
-                return redirect('update_profile')
-            
-            files['profile_pic'] = (profile_pic.name, profile_pic.file, profile_pic.content_type)
-            response = requests.put(
-                f"{os.getenv('IAM_URL')}/api/update-profile/",
-                data=payload,
-                headers=headers,
-                files=files
-            )
-        else:
-            response = requests.put(
-                f"{os.getenv('IAM_URL')}/api/update-profile/",
-                data=payload,
-                headers=headers,
-                files=files
-            )
-    else:
-        default_image_path = os.path.join(settings.BASE_DIR, 'static/assets/uploads/default-profile.png')
-
-        with open(default_image_path, 'rb') as f:
-            files['profile_pic'] = ('no-user.png', f, 'image/png')
-            response = requests.put(
-                f"{os.getenv('IAM_URL')}/api/update-profile/",
-                data=payload,
-                headers=headers,
-                files=files
-            )
-        
+    url = f"{settings.IAM_URL.rstrip('/')}/api/user-profile/"
     try:
-        response_data = response.json()
-
-        if response.status_code == 200 and response_data.get('status') == 'success':
-            messages.success(request, response_data.get('message', 'Profile updated successfully.'))
-            request.session['name'] = f"{payload['first_name']} {payload['last_name']}"
-            profile_pic_url = response_data.get('data', {}).get('profile_pic', '')
-            if profile_pic_url:
-                request.session['profile_pic'] = os.getenv('IAM_URL') + profile_pic_url
-            else:
-                request.session['profile_pic'] = '/static/assets/uploads/default-profile.png'
-            request.session.save()
-        else:
-            messages.error(request, response_data.get('message', 'Something went wrong.'))
-
+        resp = requests.put(url, data=payload, headers=headers, files=files or None, timeout=20)
     except Exception as e:
-        messages.error(request, f"Error: {str(e)}")
+        messages.error(request, f"Error updating profile: {e}")
+        return redirect("update_profile")
 
-    return redirect('update_profile')
+    try:
+        resp_json = resp.json()
+    except Exception:
+        resp_json = {}
+
+    if resp.status_code in (200, 201) and (resp_json.get("success") or resp_json.get("status") == "success"):
+        user = resp_json.get("data", {})
+
+        # Normalize profile_pic
+        pic = user.get("profile_pic")
+        if pic and not pic.startswith("http"):
+            if not pic.startswith("/"):
+                pic = "/" + pic
+            pic = settings.IAM_URL.rstrip("/") + pic
+        request.session["profile_pic"] = pic or None
+
+        # Update session fields
+        request.session["name"] = f"{user.get('first_name','')} {user.get('last_name','')}".strip()
+        request.session["email"] = user.get("email", request.session.get("email"))
+        request.session["contact_number"] = user.get("contact_number", request.session.get("contact_number"))
+        request.session["country_flag"] = user.get("country_flag", request.session.get("country_flag"))
+
+        messages.success(request, resp_json.get("message", "Profile updated successfully."))
+        
+        return redirect("update_profile")
+
+    if resp.status_code in (401, 403, 500):
+        request.session.flush()
+        messages.error(request, "Session expired — please login again.")
+        return redirect("update_profile")
+
+    messages.error(request, resp_json.get("message", f"IAM error {resp.status_code}"))
+    return redirect("update_profile")
 
 # @require_http_methods(["POST"])
 # def risk_summary(request):
