@@ -68,7 +68,7 @@ body {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: "Source Sans 3", sans-serif;
+    font-family: "Nunito Sans", sans-serif;
 }
 
 .main-wrapper{
@@ -2962,3 +2962,36 @@ html.dark .profile-container{
     margin-top: 100px;
   }
  /* ============= End Landing page ======== */
+
+ /* shiny text */
+  .shiny-text {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    position: relative;
+    background: linear-gradient(90deg, #4F48E6, #2C2880, #4F48E6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    overflow: hidden;
+    letter-spacing: .5px;
+  }
+
+  /* Animated shine effect */
+  .shiny-text::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 10%;
+    height: 100%;
+    background: #ffffff78;
+    transform: skewX(-20deg);
+    animation: shine 1.5s infinite;
+  }
+
+  @keyframes shine {
+    0% { left: -5%; }
+    100% { left: 100%; }
+    
+  }
+ /* End Shiny text */
