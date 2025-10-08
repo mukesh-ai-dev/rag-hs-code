@@ -35,6 +35,7 @@ from django.db.models import Q
 
 from gtts import gTTS
 from pathlib import Path
+from bs4 import BeautifulSoup
 #from socket_data import hi
 # from .graphql_data import on_message_query
 
@@ -601,28 +602,42 @@ def converting_text_to_speech(chat_id, bot_response):
     Converts bot text response into an audio file (MP3) and returns its path.
     Supports English and Arabic text.
     """
-    # Create audio folder if not exists
+
+    plain_text = BeautifulSoup(bot_response, "html.parser").get_text().strip()
+
     AUDIO_FOLDER = Path("media/audio")
     AUDIO_FOLDER.mkdir(parents=True, exist_ok=True)
 
-    # Detect language (Arabic vs English)
+    existing_files = list(AUDIO_FOLDER.glob(f"bot_{chat_id}_*.mp3"))
+    
+    # for file_path in existing_files:
+    #     if file_path.exists():
+    #         os.remove(file_path)
+
+    for file_path in existing_files:
+        try:
+            if file_path.exists():
+                os.remove(file_path)
+        except PermissionError:
+            # File is still in use; wait and try again
+                time.sleep(0.1)
+                os.remove(file_path)
+    
     if any("\u0600" <= c <= "\u06FF" for c in bot_response):
         lang_code = "ar"
     else:
         lang_code = "en"
 
-    # Generate unique file name
     timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
     audio_filename = f"bot_{chat_id}_{timestamp}.mp3"
     audio_path = AUDIO_FOLDER / audio_filename
 
-    # Convert text to speech
-    tts = gTTS(text=bot_response, lang=lang_code)
+    tts = gTTS(text=plain_text, lang=lang_code)
     tts.save(audio_path)
 
-    # Return relative path (for DB)
     relative_path = f"audio/{audio_filename}"
     return relative_path
+
 
 
 # # Listen for a response
@@ -635,7 +650,7 @@ def query_response(data):
     """
     try:
         bot_response = data.get('response', {}).get('response')
-        print('data from model-query: ', data)
+        # print('data from model-query: ', data)
         
         user_id = data.get('user_id')
         chat_id = data.get('id')   
@@ -725,8 +740,14 @@ def query_response(data):
                 # tts.save(audio_path)
 
                 # ---------------------------------------
-
                 audio_path = converting_text_to_speech(chat_id, bot_response)
+                
+                # ----------------------------------------------------
+                if 'response' in data:
+                    data['response']['audio_file'] = str(audio_path)
+                else:
+                    data['response'] = {'audio_file': str(audio_path)}
+                # --------------------------------------------------------
 
                 chat_data.chats.append({
                     'Owner': 'AI BOT',
@@ -736,6 +757,7 @@ def query_response(data):
                 })
                 chat_data.save()
 
+                print('data from model-queryyyyyyyyyyy: ', data)
                 return JsonResponse({"message": "BOT response saved successfully"}, status=200)
 
     except ChatData.DoesNotExist:
