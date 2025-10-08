@@ -36,6 +36,7 @@ from django.db.models import Q
 from gtts import gTTS
 from pathlib import Path
 from bs4 import BeautifulSoup
+from io import BytesIO
 #from socket_data import hi
 # from .graphql_data import on_message_query
 
@@ -81,6 +82,30 @@ def upload_documents(request):
         'session_id': session_id
     }
     return render(request, 'upload_document.html', context)
+
+@require_POST
+def text_to_speech_stream(request):
+    """
+    Receives text from frontend, converts to speech (MP3),
+    and streams the audio directly without storing.
+    """
+    text = request.POST.get("text")
+    if not text:
+        return JsonResponse({"error": "No text provided"}, status=400)
+    
+    plain_text = BeautifulSoup(text, "html.parser").get_text().strip()
+    
+    lang_code = "ar" if any("\u0600" <= c <= "\u06FF" for c in plain_text) else "en"
+
+    mp3_fp = BytesIO()
+    tts = gTTS(text=text, lang=lang_code)
+    tts.write_to_fp(mp3_fp)
+    mp3_fp.seek(0)
+
+    # Return MP3 file as response
+    return HttpResponse(mp3_fp, content_type="audio/mpeg")
+
+
 
 #wallet manager function
 @csrf_exempt
@@ -597,49 +622,6 @@ def query(request, id=''):
         return JsonResponse({"error": "Internal server error"}, status=500)
 
 
-def converting_text_to_speech(chat_id, bot_response):
-    """
-    Converts bot text response into an audio file (MP3) and returns its path.
-    Supports English and Arabic text.
-    """
-
-    plain_text = BeautifulSoup(bot_response, "html.parser").get_text().strip()
-
-    AUDIO_FOLDER = Path("media/audio")
-    AUDIO_FOLDER.mkdir(parents=True, exist_ok=True)
-
-    existing_files = list(AUDIO_FOLDER.glob(f"bot_{chat_id}_*.mp3"))
-    
-    # for file_path in existing_files:
-    #     if file_path.exists():
-    #         os.remove(file_path)
-
-    for file_path in existing_files:
-        try:
-            if file_path.exists():
-                os.remove(file_path)
-        except PermissionError:
-            # File is still in use; wait and try again
-                time.sleep(0.1)
-                os.remove(file_path)
-    
-    if any("\u0600" <= c <= "\u06FF" for c in bot_response):
-        lang_code = "ar"
-    else:
-        lang_code = "en"
-
-    timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-    audio_filename = f"bot_{chat_id}_{timestamp}.mp3"
-    audio_path = AUDIO_FOLDER / audio_filename
-
-    tts = gTTS(text=plain_text, lang=lang_code)
-    tts.save(audio_path)
-
-    relative_path = f"audio/{audio_filename}"
-    return relative_path
-
-
-
 # # Listen for a response
 @socket_io_client.on('model-query')
 def query_response(data):
@@ -650,7 +632,7 @@ def query_response(data):
     """
     try:
         bot_response = data.get('response', {}).get('response')
-        # print('data from model-query: ', data)
+        print('data from model-query: ', data)
         
         user_id = data.get('user_id')
         chat_id = data.get('id')   
@@ -719,45 +701,13 @@ def query_response(data):
                     return JsonResponse({"message": "Duplicate response ignored"}, status=200)
 
 
-                # --------- TTS SECTION (gTTS) ----------
-                # Create folder for audio files
-                # AUDIO_FOLDER = Path("media/audio")
-                # AUDIO_FOLDER.mkdir(parents=True, exist_ok=True)
-
-                # # Detect language (Arabic vs English)
-                # if any("\u0600" <= c <= "\u06FF" for c in bot_response):
-                #     lang_code = "ar"
-                # else:
-                #     lang_code = "en"
-
-                # # Generate unique file name
-                # timestamp = datetime.datetime.now().strftime("%Y%m%d%H%M%S")
-                # audio_filename = f"bot_{chat_id}_{timestamp}.mp3"
-                # audio_path = AUDIO_FOLDER / audio_filename
-
-                # # Convert text to speech
-                # tts = gTTS(text=bot_response, lang=lang_code)
-                # tts.save(audio_path)
-
-                # ---------------------------------------
-                audio_path = converting_text_to_speech(chat_id, bot_response)
-                
-                # ----------------------------------------------------
-                if 'response' in data:
-                    data['response']['audio_file'] = str(audio_path)
-                else:
-                    data['response'] = {'audio_file': str(audio_path)}
-                # --------------------------------------------------------
-
                 chat_data.chats.append({
                     'Owner': 'AI BOT',
                     'Message': bot_response,
-                    'Timestamp': datetime.datetime.now().isoformat(),
-                    'audio_file': str(audio_path)
+                    'Timestamp': datetime.datetime.now().isoformat()
                 })
                 chat_data.save()
 
-                print('data from model-queryyyyyyyyyyy: ', data)
                 return JsonResponse({"message": "BOT response saved successfully"}, status=200)
 
     except ChatData.DoesNotExist:
