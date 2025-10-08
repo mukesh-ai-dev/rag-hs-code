@@ -1064,7 +1064,5 @@ def reset_popup_flag(request):
 
 
 
-def landing(request):
-    if(request.session.get('user_id')):
-        delete_session(request);  
+def landing(request):      
     return render(request, 'landing.html')
