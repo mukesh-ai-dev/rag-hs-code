@@ -87,18 +87,14 @@
 		</div> -->
 	<!-- /loader -->
 	<!-- chat  -->
-	<div class="row d-flex justify-content-center">
+	<div class="row d-flex justify-content-center welcome-text-card-wrap">
 		<div class="d-flex align-items-center justify-content-center">
-			<div class="card welcome-text-card welcome-text-card-wrap" id="welcome_div">
+			<div class="card welcome-text-card" id="welcome_div">
 				<div class="card-body p-5">
 					<div class="assist-text">
 						<img src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="" class="img-fluid">
 						<p class="mb-0 mt-4 text-center welcome-text">
-							{% if user_id %}
-								Welcome <strong class="theme-color">{{user_name}}</strong> To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  DC</strong>
-							{% else %}
-							   Welcome To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  Dubai Customs</strong>
-							{% endif %}
+							Welcome <strong class="theme-color">{{user_name}}</strong> To <strong class="theme-color"> Octa AI</strong>
 						</p>
 						<p class="text-muted font-14 text-center mb-0 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
 					</div>
@@ -143,13 +139,10 @@
 
 		{% endfor %}
 	</div>
-	<!-- <div id="main_loader" class="loader-container" style="position: relative; display: none;">
+	<div id="main_loader" class="loader-container" style="position: relative; display: none;">
         	<div class="circle"></div>
         	<img class="logo" src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="Logo">
-    </div> -->
-    <div id="main_loader" style="position: relative; display: none;">
-    	<h1  class="shiny-text px-4" >Thinking...</h1>
-	</div>
+    </div>
 	<!-- /chat  -->
 <footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
 	<div class="row g-3 d-flex align-items-center">
@@ -165,12 +158,12 @@
                                     <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-attachment.svg' %}" alt="" class="img-fluid">
                                     </button>
-                                    <!-- <button type="button" class="btn btn-link">
+                                    <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-upload.svg' %}" alt="" class="img-fluid">
                                     </button>
                                     <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-emoticons.svg' %}" alt="" class="img-fluid">
-                                    </button> -->
+                                    </button>
                                 </div>
                 			</div>
                 		</div>
@@ -464,8 +457,7 @@
                                     <p onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></p>    
                                     <p class='material-symbols-rounded'><i class="fa fa-thumbs-o-up" aria-hidden="true"></i></p>    
                                     <p class='material-symbols-rounded'><i class="fa fa-upload" aria-hidden="true"></i></p> 
-									<p class='material-symbols-rounded play-audio-btn' 
-										data-audio="${data.response.audio_url}">
+									<p class='material-symbols-rounded play-audio-btn'>
 										<i class="fa fa-volume-up" aria-hidden="true"></i>
 									</p>   
                                 </div>
@@ -738,37 +730,100 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </script>
 
+
 <script>
-document.addEventListener('click', function (event) {
-    if (event.target.closest('.play-audio-btn')) {
-        const button = event.target.closest('.play-audio-btn');
-        const audioUrl = button.getAttribute('data-audio');
+const audioMap = new Map(); // btn -> Audio
 
-        if (!audioUrl) {
-            console.error("No audio URL found for this message.");
-            return;
+document.addEventListener("click", async function (e) {
+    // Ensure we get the button whether user clicks <p> or <i>
+    const btn = e.target.closest(".play-audio-btn");
+    if (!btn) return;
+
+    const icon = btn.querySelector("i");
+    let audio = audioMap.get(btn);
+
+    if (audio) {
+        // Toggle pause/play
+        if (!audio.paused) {
+            audio.pause();
+            audio.currentTime = 0;
+            if (icon) icon.className = "fa fa-volume-up";
+        } else {
+            audio.play();
+            if (icon) icon.className = "fa fa-pause";
         }
+        return;
+    }
 
-        // If another audio is playing, stop it
-        if (window.currentAudio && !window.currentAudio.paused) {
-            window.currentAudio.pause();
-            window.currentAudio.currentTime = 0;
+    // Stop all other audios
+    for (const [otherBtn, otherAudio] of audioMap.entries()) {
+        otherAudio.pause();
+        otherAudio.currentTime = 0;
+        const otherIcon = otherBtn.querySelector("i");
+        if (otherIcon) otherIcon.className = "fa fa-volume-up";
+        audioMap.delete(otherBtn);
+    }
+
+    // Get full message text
+    const messageElement = btn.closest(".chat-content") || btn.closest(".chat-incoming");
+    let messageText = "";
+    if (messageElement) {
+        const paragraphs = messageElement.querySelectorAll(".chat-details p");
+        if (paragraphs.length > 0) {
+            messageText = Array.from(paragraphs).map(el => el.textContent.trim()).join("\n\n");
+        } else {
+            messageText = messageElement.textContent.trim();
         }
+    }
 
-        // Create or reuse audio object
-        window.currentAudio = new Audio(audioUrl);
-        window.currentAudio.play()
-            .then(() => {
-                button.innerHTML = '<i class="fa fa-pause" aria-hidden="true"></i>';
-                window.currentAudio.onended = () => {
-                    button.innerHTML = '<i class="fa fa-volume-up" aria-hidden="true"></i>';
-                };
-            })
-            .catch(err => {
-                console.error("Audio playback failed:", err);
-            });
+    if (!messageText) {
+        console.warn("No message text found for this audio button.");
+        return;
+    }
+
+    if (icon) icon.className = "fa fa-pause";
+
+    try {
+        const formData = new FormData();
+        formData.append("text", messageText);
+
+        const response = await fetch("/text-to-speech-stream/", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": getCSRFToken(),
+            },
+        });
+
+        if (!response.ok) throw new Error("Failed to get audio");
+
+        const blob = await response.blob();
+        const audioUrl = URL.createObjectURL(blob);
+
+        audio = new Audio(audioUrl);
+        audioMap.set(btn, audio);
+        audio.play();
+
+        audio.onended = () => {
+            if (icon) icon.className = "fa fa-volume-up";
+            audioMap.delete(btn);
+        };
+
+    } catch (err) {
+        console.error("Audio error:", err);
+        if (icon) icon.className = "fa fa-volume-up";
+        audioMap.delete(btn);
     }
 });
+
+function getCSRFToken() {
+    const name = "csrftoken";
+    const cookieValue = document.cookie
+        .split("; ")
+        .find(row => row.startsWith(name + "="))
+        ?.split("=")[1];
+    return cookieValue || "";
+}
 </script>
 
 {% endblock content %}

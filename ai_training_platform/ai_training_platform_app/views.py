@@ -32,6 +32,12 @@ from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
 from .models import ChatData
 from django.db.models import Q
+
+from gtts import gTTS
+from pathlib import Path
+from bs4 import BeautifulSoup
+from io import BytesIO
+#from socket_data import hi
 # from .graphql_data import on_message_query
 
 # Initialize the Socket.IO client
@@ -76,6 +82,29 @@ def upload_documents(request):
         'session_id': session_id
     }
     return render(request, 'upload_document.html', context)
+
+@require_POST
+def text_to_speech_stream(request):
+    """
+    Receives text from frontend, converts to speech (MP3),
+    and streams the audio directly without storing.
+    """
+    text = request.POST.get("text")
+    if not text:
+        return JsonResponse({"error": "No text provided"}, status=400)
+    
+    plain_text = BeautifulSoup(text, "html.parser").get_text().strip()
+    
+    lang_code = "ar" if any("\u0600" <= c <= "\u06FF" for c in plain_text) else "en"
+
+    mp3_fp = BytesIO()
+    tts = gTTS(text=text, lang=lang_code)
+    tts.write_to_fp(mp3_fp)
+    mp3_fp.seek(0)
+
+    # Return MP3 file as response
+    return HttpResponse(mp3_fp, content_type="audio/mpeg")
+
 
 #wallet manager function
 @csrf_exempt
@@ -591,6 +620,7 @@ def query(request, id=''):
         print(f"Error handling query: {e}")
         return JsonResponse({"error": "Internal server error"}, status=500)
 
+
 # # Listen for a response
 @socket_io_client.on('model-query')
 def query_response(data):
@@ -600,7 +630,9 @@ def query_response(data):
     Also saves RiskEngine responses in RiskSummary with versioning.
     """
     try:
+        bot_response = data.get('response', {}).get('response')
         print('data from model-query: ', data)
+        
         user_id = data.get('user_id')
         chat_id = data.get('id')   
 
@@ -666,6 +698,7 @@ def query_response(data):
                 if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT'
                        for chat in chat_data.chats):
                     return JsonResponse({"message": "Duplicate response ignored"}, status=200)
+
 
                 chat_data.chats.append({
                     'Owner': 'AI BOT',
