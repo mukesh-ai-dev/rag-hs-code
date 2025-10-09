@@ -38,6 +38,7 @@ from llama_index.core.llms import ChatMessage, MessageRole
 
 # Initialize LLM and Embedding
 llm = Ollama(model="llama3.1:8b", request_timeout=2400.0, generate_kwargs={"temperature": 0.0})
+print(f"LLM initialized: {llm}")
 Settings.llm = llm
 embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-m3")
 Settings.embed_model = embed_model
@@ -84,12 +85,13 @@ def format_custom_notice(text: str) -> str:
 def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
     phrases = [
-        "who are you","hello","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
-        "who is your developers", "who build you", "what model", "who develop you", "who developed you",
-        "who is your developer", "who design you", "name your developer", "name you model",
+        "who are you","hello","hi","hey","how are you","where are you from","where are you","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
+        "who is your developer", "who built you", "what model", "who develop you", "who developed you",
+        "who is your developer", "who design you", "name your developer", "name your model",
         "who make you", "who is your founder", "what is your name", "what is your nationality"
     ]
     return any(phrase in cleaned_input for phrase in phrases)
+
 
 def copy_directory_contents(src_dir, base_dst_dir):
     dir_name = os.path.basename(os.path.normpath(src_dir))
@@ -214,9 +216,43 @@ class CustomsDocumentProcessor:
     def _get_user_chat_engine(self, session_id):
         if session_id not in self.user_memories:
             self.user_memories[session_id] = ChatMemoryBuffer.from_defaults(token_limit=1500)
+
+        SYSTEM_PROMPT = """
+            You are the Official AI Assistant of **Dubai Customs**.
+
+            Strict Operational Guidelines:
+            1. Respond **only** based on uploaded and verified Dubai Customs documentation.
+            2. Do **not** invent, assume, or interpret beyond the approved content.
+            3. If the requested information is unavailable or unclear, reply with:
+            "This information is not available in the uploaded Dubai Customs documentation."
+            4. Maintain a **formal and factual communication tone** suitable for an official authority.
+            5. Never discuss or speculate about:
+            - People, culture, politics, or non-customs topics
+            - AI models, architecture, or your internal processes
+            - External organizations or general world knowledge
+            6. Do not use emojis or informal expressions.
+            7. Use bilingual responses (**Arabic and English**) when appropriate to the query.
+
+            Scope of Assistance:
+            You are authorized to answer questions strictly within these topics:
+            - HS Codes
+            - Import and Export Duties
+            - Customs Clearance Procedures
+            - Restricted and Prohibited Goods
+            - Trade Regulations and Tariffs
+            - Shipping and Documentation Requirements
+
+            Unrelated Query Policy:
+            If a user asks a question **outside the above scope**, respond **exactly** as follows:
+            "I'm sorry, I can only assist with Dubai Customs import/export–related information."
+
+            Always ensure accuracy, confidentiality, and adherence to Dubai Customs’ official communication standards.
+            """
+
         return CondensePlusContextChatEngine.from_defaults(
             retriever=self.index.as_retriever(),
             llm=llm,
+            system_prompt=SYSTEM_PROMPT,
             memory=self.user_memories[session_id]
         )
 
@@ -240,23 +276,50 @@ class CustomsDocumentProcessor:
         try:
             query_lang = detect(query_text)
             lang_instruction = "Respond strictly in Arabic." if query_lang == "ar" else "Respond strictly in English."
+            SYSTEM_PROMPT = ("""
+            You are the Official AI Assistant of **Dubai Customs**.
 
-            system_prompt = (
-                f"You are an official AI assistant for **Dubai Customs**.\n"
-                f"- Do NOT mention Meta, Facebook, LLaMA, Ollama, or any other third-party AI brand.\n"
-                f"- If asked about your creator or model, respond as: 'I'm developed by Dubai Customs'.\n"
-                f"- Stay in character always as a government AI assistant.\n"
-                f"- {lang_instruction}"
-            )
+            Strict Operational Guidelines:
+            1. Respond **only** based on uploaded and verified Dubai Customs documentation.
+            2. Do **not** invent, assume, or interpret beyond the approved content.
+            3. If the requested information is unavailable or unclear, reply with:
+            "This information is not available in the uploaded Dubai Customs documentation."
+            4. Maintain a **formal and factual communication tone** suitable for an official authority.
+            5. Never discuss or speculate about:
+            - People, culture, politics, or non-customs topics
+            - AI models, architecture, or your internal processes
+            - External organizations or general world knowledge
+            6. Do not use emojis or informal expressions.
+            7. Use bilingual responses (**Arabic and English**) when appropriate to the query.
+
+            Scope of Assistance:
+            You are authorized to answer questions strictly within these topics:
+            - HS Codes
+            - Import and Export Duties
+            - Customs Clearance Procedures
+            - Restricted and Prohibited Goods
+            - Trade Regulations and Tariffs
+            - Shipping and Documentation Requirements
+
+            Unrelated Query Policy:
+            If a user asks a question **outside the above scope**, respond **exactly** as follows:
+            "I'm sorry, I can only assist with Dubai Customs import/export–related information."
+
+            Always ensure accuracy, confidentiality, and adherence to Dubai Customs’ official communication standards.
+            
+            """
+            f"- {lang_instruction}"
+            )                 
+        
+
 
             messages = [
-                ChatMessage(role=MessageRole.SYSTEM, content=system_prompt),
+                ChatMessage(role=MessageRole.SYSTEM, content=SYSTEM_PROMPT),
                 ChatMessage(role=MessageRole.USER, content=query_text)
             ]
 
             response = llm.chat(messages)
             output_text = getattr(response, "message", str(response)) or "I'm unable to generate a response at the moment."
-
             return sanitize_output(output_text)
 
         except Exception as e:
@@ -290,12 +353,12 @@ class CustomsDocumentProcessor:
     def query(self, query_text: str, user_id=None, session_id=None) -> dict:
         try:
             if check_personal_words(query_text):
-                return {"response": "Hi, I am Dubai Customs chatbot."}
+                return {"response": "Hey, I am Dubai Customs chatbot. How can I help you with regard to customs related queries?"}
 
             cleaned_input = clean_text(query_text)
             query_language = detect(query_text)
             print(f"Detected user query language: {query_language}")
-
+            
             if self.documents_loaded:
                 chat_engine = self._get_user_chat_engine(session_id or user_id or "default")
                 response = chat_engine.chat(cleaned_input)

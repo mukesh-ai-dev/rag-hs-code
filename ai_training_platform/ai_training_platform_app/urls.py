@@ -6,7 +6,7 @@ from graphene_django.views import GraphQLView
 from django.views.decorators.csrf import csrf_exempt
 
 urlpatterns = [
-    path('', views.upload_documents, name='upload_documents'),
+    path('get_started/', views.upload_documents, name='upload_documents'),
     path('<uuid:id>/', views.get_session_chat, name='get_session_chat'),
     path("proxy/walletmanager.js", views.proxy_walletmanager, name="proxy_walletmanager"),
     path('fetch/user/', views.fetch_user_info, name="fetch_user_info"),
@@ -39,6 +39,6 @@ urlpatterns = [
     path("api/get-tunnings/<str:status>/", views.get_documents, name="get_documents"),
     path('update_chat_title/', views.update_chat_title, name='update_chat_title'),
     path('reset_popup_flag/', views.reset_popup_flag, name='reset_popup_flag'),
-    path('landing/', views.landing, name='landing'),
+    path('', views.landing, name='landing'),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

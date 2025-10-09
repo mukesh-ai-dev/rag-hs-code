@@ -68,7 +68,7 @@ body {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: "Source Sans 3", sans-serif;
+    font-family: "Nunito Sans", sans-serif;
 }
 
 .main-wrapper{
@@ -2302,15 +2302,27 @@ html.dark .profile-container{
   background-position: center;
   /* background-size: cover; */
  }
+ @media(max-width:1400px){
+   .banner-wrapper{
+      height: 778px;
+      background-size: cover;
+   }
+ }
+ @media(max-width:991px){
+  .banner-wrapper{
+     height: 1030px;
+     background-size: auto;
+   }
+ }
  .landing-navbar{
   position: relative;
   top: 20px;
-  background: #fff;
+  /* background: #fff; */
   border-radius: 50px;
   padding: 15px 20px;
  }
  .landing-brand-title{
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 800;
   color: #000;
   letter-spacing: .29px;
@@ -2325,8 +2337,13 @@ html.dark .profile-container{
   font-size: 16px;
   color: #222222;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 700;
   margin: 0 12px;
+}
+@media(max-width:1400px){
+  .landing-nav a{
+     font-size: 14px;
+  }
 }
 .landing-nav a:hover{
   color: var(--primary-text-color);
@@ -2337,7 +2354,12 @@ html.dark .profile-container{
   color : var(--primary-text-color);
   border-radius: 10px;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 700;
+}
+@media(max-width:1400px){
+  .landing-outline-btn{
+    font-size: 14px;
+  }
 }
 .landing-outline-btn:hover{
   background: linear-gradient(90deg, #4F48E6, #2C2880);
@@ -2350,7 +2372,12 @@ html.dark .profile-container{
   background: linear-gradient(90deg, #4F48E6, #2C2880);
   border-radius: 10px;
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 700;
+}
+@media(max-width:1400px){
+  .landing-primary-btn{
+    font-size: 14px;
+  }
 }
 .landing-primary-btn:hover{
    border: 1px solid var(--primary-text-color);
@@ -2371,15 +2398,32 @@ html.dark .profile-container{
   text-align: center;
   margin-top: 4.2rem;
 }
+@media(max-width:1400px){
+  .banner-heading{
+    margin-top: 0rem;
+  }
+}
+@media(max-width:991px){
+  .banner-heading{
+    margin-top: 3rem;
+    max-width: 100%;
+  }
+}
 .banner-heading h2{
   color: #101010;
   font-size: 60px;
   font-weight: 800;
   text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
 }
+@media(max-width:1400px){
+.banner-heading h2{
+    font-size: 45px;
+    margin-bottom: 0;
+  }
+}
 @media(max-width:991px){
   .banner-heading h2{
-    font-size: 40px;
+    font-size: 34px;
   }
 }
 .banner-heading h1{
@@ -2388,15 +2432,28 @@ html.dark .profile-container{
   margin: .5rem 0 1.5rem;
   text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
 }
+@media(max-width:1400px){
+  .banner-heading h1{
+    font-size: 60px;
+    margin: 0rem 0 .9rem;
+  }
+}
 @media(max-width:991px){
   .banner-heading h1{
-    font-size: 50px;
+    font-size: 40px;
   }
 }
 .banner-heading p{
   font-size: 20px;
   line-height: 1.4;
   text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+  max-width: 80%;
+  margin: auto;
+}
+@media(max-width:1400px){
+  .banner-heading p{
+    font-size: 14px;
+  }
 }
 @media(max-width:991px){
   .banner-heading p{
@@ -2425,6 +2482,12 @@ html.dark .profile-container{
   top: 160px;
   left: 20px;
 }
+@media(max-width:1400px){
+  .landing-curve-wrapleft{
+    max-width: 248px;
+    top: 0px;
+  }
+}
 @media(max-width:991px){
   .landing-curve-wrapleft{
     position: relative;
@@ -2438,10 +2501,21 @@ html.dark .profile-container{
   top: -50px;
   left: 15%;
 }
+@media(max-width:1400px){
+  .landing-curve-wrapleft .risk-click{
+    width: 50%;
+    height: auto;
+  }
+}
 
 .landing-curve-wrapleft p{
   margin-top: 7rem;
   font-size: 14px;
+}
+@media(max-width:1400px){
+ .landing-curve-wrapleft p{
+    margin-top: 3.5rem;
+  } 
 }
 
 .landing-curve-right{
@@ -2462,7 +2536,13 @@ html.dark .profile-container{
   border-top-right-radius: 100px;
   position: absolute;
   top: 160px;
-  right: 10px;
+  right: 20px;
+}
+@media(max-width:1400px){
+  .landing-curve-wrapright{
+    max-width: 248px;
+    top: 0;
+  }
 }
 @media(max-width:991px){
   .landing-curve-wrapright{
@@ -2477,10 +2557,21 @@ html.dark .profile-container{
   top: -50px;
   left: 15%;
 }
+@media(max-width:1400px){
+  .landing-curve-wrapright .risk-click{
+    width: 50%;
+    height: auto;
+  }
+}
 
 .landing-curve-wrapright p{
   margin-top: 7rem;
   font-size: 14px;
+}
+@media(max-width:1400px){
+  .landing-curve-wrapright p{
+    margin-top: 3.5rem;
+  }
 }
 .polygon-area{
   background-image: url(../media/images/polygon.png);
@@ -2510,17 +2601,28 @@ html.dark .profile-container{
   font-size: 60px;
   font-weight: 600;
 }
+@media(max-width:1400px){
+  .banner-bottom-text{
+    font-size: 45px;
+  }
+}
 @media(max-width:991px){
   .banner-bottom-text{
-    font-size: 40px;
+    font-size: 34px;
   }
 }
 .banner-bottom-text span{
   font-size: 20px;
 }
+@media(max-width:1400px){
+  .banner-bottom-text span{
+    font-size: 16px;
+  }
+}
 .polygon-left{
   position: absolute;
-  top: 155px;
+  /* top: 155px; */
+  top: 185px;
   left: 90px;
 }
 @media(max-width:1100px){
@@ -2558,6 +2660,11 @@ html.dark .profile-container{
     margin-top: 3rem;
   }
 }
+@media(min-width:1600px){
+.polygon-right{
+  right: 198px;
+}
+}
 
 .polygon-right .banner-bottom-text{
     width: 255px;
@@ -2567,9 +2674,14 @@ html.dark .profile-container{
   font-size: 50px;
   font-weight: 800;
 }
-@media(max-width:991px){
+@media(max-width:1400px){
   .landing-subtitle{
     font-size: 40px;
+  }
+}
+@media(max-width:991px){
+.landing-subtitle{
+    font-size: 34px;
   }
 }
 
@@ -2580,6 +2692,12 @@ html.dark .profile-container{
 }
 .landing-card-wrap h3{
  font-size: 20px;
+ font-weight: 700;
+}
+@media(max-width:1400px){
+  .landing-card-wrap h3{
+    font-size: 18px;
+  }
 }
 .landing-card-wrap p{
   font-size: 13.7px;
@@ -2601,10 +2719,20 @@ html.dark .profile-container{
   color: #696969;
   margin-bottom: 2rem;
 }
+@media(max-width:1400px){
+  .background-section .section-title p{
+    font-size: 14px;
+  }
+}
 .info-boxwrap h3{
     font-size: 17px;
     top: 16.5px;
     left: 75px;
+}
+@media(max-width:1400px){
+  .info-boxwrap h3{
+    font-size: 16px;
+  }
 }
 
 @media(max-width:991px){
@@ -2637,6 +2765,11 @@ html.dark .profile-container{
   font-size: 28px;
   font-weight: 700;
 }
+@media(max-width:1400px){
+  .form-section .form-title h3{
+    font-size: 22px;
+  }
+}
 .form-section .form-title p{
   font-size: 14px;
   color: #696969;
@@ -2651,6 +2784,11 @@ html.dark .profile-container{
 .form-section .form-control:focus{
  box-shadow: none;
  border-color: var(--primary-text-color) !important;
+}
+@media(max-width:1400px){
+  .form-section .input-wrap label{
+    font-size: 14px;
+  }
 }
 .form-section .submit-arrow{
     right: 10px;
@@ -2668,8 +2806,18 @@ html.dark .profile-container{
   font-size: 18px;
   font-weight: 800;
 }
+@media(max-width:1400px){
+  .detail-info h4{
+   font-size: 16px;
+  }
+}
 .detail-info p{
   font-size: 16px;
+}
+@media(max-width:1400px){
+  .detail-info p{
+  font-size: 14px;
+}
 }
 
 .footer{
@@ -2687,7 +2835,7 @@ html.dark .profile-container{
 .footer-tagline{
   font-size: .9rem;
   color: #101010;
-  max-width: 60%;
+  max-width: 51%;
 }
 .footer a{
   font-size: .9rem;
@@ -2708,6 +2856,7 @@ html.dark .profile-container{
 .base-footer{
   background-color: var(--primary-bg-color);
   color: #fff;
+  font-size: 14px;
 }
 /* --- Mobile Menu Hamburger Button Animation --- */
     .hamburger {
@@ -2805,4 +2954,44 @@ html.dark .profile-container{
       color: var(--primary-text-color) !important;
     }
   /* --- Mobile Menu Hamburger Button Animation --- */
+   .counter {
+    font-size: 48px;
+    font-weight: bold;
+    color: #4F48E6;
+    text-align: center;
+    margin-top: 100px;
+  }
  /* ============= End Landing page ======== */
+
+ /* shiny text */
+  .shiny-text {
+    font-size: 15px;
+    font-weight: bold;
+    color: #fff;
+    position: relative;
+    background: linear-gradient(90deg, #4F48E6, #2C2880, #4F48E6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    overflow: hidden;
+    letter-spacing: .5px;
+  }
+
+  /* Animated shine effect */
+  .shiny-text::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -75%;
+    width: 10%;
+    height: 100%;
+    background: #ffffff78;
+    transform: skewX(-20deg);
+    animation: shine 1.5s infinite;
+  }
+
+  @keyframes shine {
+    0% { left: -5%; }
+    100% { left: 100%; }
+    
+  }
+ /* End Shiny text */
