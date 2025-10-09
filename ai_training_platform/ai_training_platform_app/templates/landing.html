@@ -35,8 +35,12 @@
                         <a href="#">Contact</a>
                     </div> -->
                     <div class="navbar-btn d-none d-lg-block">
+                    {% if not request.session.email %}
                         <a href="{% url 'signin' %}" class="landing-outline-btn me-2">Log In</a>
-                        <a href="{% url 'upload_documents' %}" class="landing-primary-btn">Chat With Octa<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
+                    {% else %}
+                        <a href="{% url 'delete_session' %}" class="landing-outline-btn me-2">Log Out</a>
+                    {% endif %}
+                    <a href="{% url 'upload_documents' %}" class="landing-primary-btn">Chat With Octa<img src="/static/assets/media/images/right-arrow.svg" alt="img" class="img-fluid ms-2" ></a>
                     </div>
                 
                     <div class="navbar navbar-light px-3 d-lg-none">

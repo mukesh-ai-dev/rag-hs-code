@@ -40,5 +40,6 @@ urlpatterns = [
     path('update_chat_title/', views.update_chat_title, name='update_chat_title'),
     path('reset_popup_flag/', views.reset_popup_flag, name='reset_popup_flag'),
     path('', views.landing, name='landing'),
+    path('text-to-speech-stream/', views.text_to_speech_stream, name='text-to-speech-stream'),
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
