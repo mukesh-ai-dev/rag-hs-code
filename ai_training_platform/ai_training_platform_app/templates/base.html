@@ -123,26 +123,49 @@
         document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
         document.getElementById("sidebar")?.classList.add("p-0");
 
+         window.toggleNav = function () {
+        const sidebar = document.getElementById("sidebar");
+        const btn = document.getElementById("openNav");
 
-        window.openNav = function () {
-            document.getElementById("sidebar")?.style.setProperty("width", "100%");
-            document.getElementById("sidebar")?.style.setProperty("position", "absolute");
-            document.getElementById("sidebar")?.style.setProperty("z-index", "3");
-            document.getElementById("sidebar")?.style.setProperty("height", "100vh");
-            document.getElementById("sidebar")?.style.setProperty("margin-top", "80px");
-            document.getElementById("sidebar")?.classList.remove("p-0");
-            // document.getElementById("openNav")?.classList.add("d-none");
+        // check if sidebar is already open
+        const isOpen = sidebar.style.width === "100%";
 
-        };
+        if (!isOpen) {
+        // OPEN sidebar
+        sidebar.style.width = "100%";
+        sidebar.style.position = "absolute";
+        sidebar.style.zIndex = "4";
+        sidebar.style.height = "100vh";
+        sidebar.style.marginTop = "80px";
+        sidebar.classList.remove("p-0");
+        btn.classList.add("active"); // optional class for styling
+        } else {
+        // CLOSE sidebar
+        sidebar.style.marginTop = "0";
+        sidebar.style.width = "0";
+        sidebar.style.height = "0";
+        sidebar.style.overflow = "hidden";
+        btn.classList.remove("active");
+        }
+    };
 
-        window.closeNav = function () {
-            document.getElementById("sidebar")?.style.setProperty("width", "0");
-            document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
-            document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
-            document.getElementById("sidebar")?.classList.add("p-0");
-            // document.getElementById("openNav")?.classList.remove("d-none");
+        // window.openNav = function () {
+        //     document.getElementById("sidebar")?.style.setProperty("width", "100%");
+        //     document.getElementById("sidebar")?.style.setProperty("position", "absolute");
+        //     document.getElementById("sidebar")?.style.setProperty("z-index", "3");
+        //     document.getElementById("sidebar")?.style.setProperty("height", "100vh");
+        //     document.getElementById("sidebar")?.style.setProperty("margin-top", "80px");
+        //     document.getElementById("sidebar")?.classList.remove("p-0");
 
-        };
+        // };
+
+        // window.closeNav = function () {
+        //     document.getElementById("sidebar")?.style.setProperty("width", "0");
+        //     document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
+        //     document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
+        //     document.getElementById("sidebar")?.classList.add("p-0");
+
+        // };
 
     } else {
         document.getElementById("openNav")?.classList.add("d-none");
