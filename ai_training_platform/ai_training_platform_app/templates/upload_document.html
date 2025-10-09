@@ -463,7 +463,10 @@
 	                            <div class="d-flex gap-3 mt-2">
                                     <p onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></p>    
                                     <p class='material-symbols-rounded'><i class="fa fa-thumbs-o-up" aria-hidden="true"></i></p>    
-                                    <p class='material-symbols-rounded'><i class="fa fa-upload" aria-hidden="true"></i></p>    
+                                    <p class='material-symbols-rounded'><i class="fa fa-upload" aria-hidden="true"></i></p>
+									<p class='material-symbols-rounded play-audio-btn'>
+										<i class="fa fa-volume-up" aria-hidden="true"></i>
+									</p>  
                                 </div>
 	                        </div>
 	                    `;
@@ -731,6 +734,197 @@ document.addEventListener("DOMContentLoaded", function () {
     startSessionTimer();
 });
 
+
+</script>
+
+<script>
+const audioMap = new Map(); // btn -> Audio
+
+document.addEventListener("click", async function (e) {
+    // Ensure we get the button whether user clicks <p> or <i>
+    const btn = e.target.closest(".play-audio-btn");
+    if (!btn) return;
+
+    const icon = btn.querySelector("i");
+    let audio = audioMap.get(btn);
+
+    if (audio) {
+        // Toggle pause/play
+        if (!audio.paused) {
+            audio.pause();
+            audio.currentTime = 0;
+            if (icon) icon.className = "fa fa-volume-up";
+        } else {
+            audio.play();
+            if (icon) icon.className = "fa fa-pause";
+        }
+        return;
+    }
+
+    // Stop all other audios
+    for (const [otherBtn, otherAudio] of audioMap.entries()) {
+        otherAudio.pause();
+        otherAudio.currentTime = 0;
+        const otherIcon = otherBtn.querySelector("i");
+        if (otherIcon) otherIcon.className = "fa fa-volume-up";
+        audioMap.delete(otherBtn);
+    }
+
+    // Get full message text
+    const messageElement = btn.closest(".chat-content") || btn.closest(".chat-incoming");
+    let messageText = "";
+
+    if (messageElement) {
+        const chatDetails = messageElement.querySelector(".chat-details");
+
+        if (chatDetails) {
+            const html = chatDetails.innerHTML;
+
+            // --- Convert HTML to readable formatted text ---
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+
+            function htmlToReadableText(node, prefix = "") {
+                let text = "";
+
+                node.childNodes.forEach((child, index) => {
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        text += child.textContent.trim();
+                    } else if (child.nodeType === Node.ELEMENT_NODE) {
+                        switch (child.tagName.toLowerCase()) {
+                            case "p":
+                                text += htmlToReadableText(child, prefix) + "\n\n";
+                                break;
+                            case "br":
+                                text += "\n";
+                                break;
+                            case "ul":
+                                text += htmlToReadableText(child, prefix) + "\n";
+                                break;
+                            case "ol":
+                                child.querySelectorAll(":scope > li").forEach((li, i) => {
+                                    text += `${prefix}${i + 1}. ${htmlToReadableText(li, prefix + "   ")}\n`;
+                                });
+                                break;
+                            case "li":
+                                if (child.parentElement.tagName.toLowerCase() === "ul") {
+                                    text += `${prefix}• ${htmlToReadableText(child, prefix + "   ")}\n`;
+                                } else {
+                                    text += htmlToReadableText(child, prefix + "   ");
+                                }
+                                break;
+                            default:
+                                text += htmlToReadableText(child, prefix);
+                        }
+                    }
+                });
+
+                return text.trim();
+            }
+
+            messageText = htmlToReadableText(doc.body).trim();
+        }
+    }	
+
+    if (!messageText) {
+        console.warn("No message text found for this audio button.");
+        return;
+    }
+
+    if (icon) icon.className = "fa fa-pause";
+
+    try {
+        const formData = new FormData();
+        formData.append("text", messageText);
+
+        const response = await fetch("/text-to-speech-stream/", {
+            method: "POST",
+            body: formData,
+            headers: {
+                "X-CSRFToken": getCSRFToken(),
+            },
+        });
+
+        if (!response.ok) throw new Error("Failed to get audio");
+
+        const blob = await response.blob();
+        const audioUrl = URL.createObjectURL(blob);
+
+        audio = new Audio(audioUrl);
+		audio.playbackRate = 1.2; // we can increase audio speed from here
+        audioMap.set(btn, audio);
+        audio.play();
+
+        audio.onended = () => {
+            if (icon) icon.className = "fa fa-volume-up";
+            audioMap.delete(btn);
+        };
+
+    } catch (err) {
+        console.error("Audio error:", err);
+        if (icon) icon.className = "fa fa-volume-up";
+        audioMap.delete(btn);
+    }
+});
+
+function getCSRFToken() {
+    const name = "csrftoken";
+    const cookieValue = document.cookie
+        .split("; ")
+        .find(row => row.startsWith(name + "="))
+        ?.split("=")[1];
+    return cookieValue || "";
+}
+
+function htmlToReadableText(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+
+    function parseNode(node, indentLevel = 0, listType = null, index = 1) {
+        let text = "";
+        const indent = "   ".repeat(indentLevel);
+
+        node.childNodes.forEach((child, i) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+                text += child.textContent.trim();
+            } 
+            else if (child.nodeName === "BR") {
+                text += "\n";
+            } 
+            else if (child.nodeName === "P") {
+                const pText = parseNode(child, indentLevel).trim();
+                if (pText) text += pText + "\n\n";
+            } 
+            else if (child.nodeName === "OL" || child.nodeName === "UL") {
+                const isOrdered = child.nodeName === "OL";
+                let liIndex = 1;
+                child.querySelectorAll(":scope > li").forEach(li => {
+                    const marker = isOrdered && indentLevel === 0
+                        ? `${liIndex}. `
+                        : isOrdered
+                            ? `${indentLevel}.${liIndex} `
+                            : "• ";
+                    const liText = parseNode(li, indentLevel + 1, isOrdered ? "ol" : "ul").trim();
+                    text += `${indent}${marker}${liText}\n`;
+                    liIndex++;
+                });
+                text += "\n";
+            } 
+            else if (child.nodeName === "LI") {
+                text += parseNode(child, indentLevel, listType);
+            } 
+            else if (child.nodeType === Node.ELEMENT_NODE) {
+                text += parseNode(child, indentLevel, listType);
+            }
+        });
+
+        return text;
+    }
+
+    let result = parseNode(doc.body);
+    result = result.replace(/\n{3,}/g, "\n\n").trim();
+    return result;
+}
 
 </script>
 {% endblock content %}
