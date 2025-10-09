@@ -106,7 +106,6 @@ def text_to_speech_stream(request):
     return HttpResponse(mp3_fp, content_type="audio/mpeg")
 
 
-
 #wallet manager function
 @csrf_exempt
 def fetch_user_info(request):
