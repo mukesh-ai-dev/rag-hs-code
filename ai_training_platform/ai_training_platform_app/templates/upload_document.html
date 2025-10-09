@@ -696,9 +696,9 @@ function endSession() {
     chatIncoming.setAttribute("id", "session-retry-block");
 
     chatIncoming.innerHTML = `
-       <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;">
+       <div style="display: flex; justify-content: center; align-items: center; margin: 8px 0;position: absolute;bottom: 110px;left: 56%;">
             <img 
-                src="{% static 'assets/uploads/try_again.png' %}" 
+                src="{% static 'assets/uploads/try-again.gif' %}" 
                 alt="Retry" 
                 style="width: 48px; height: 48px; cursor: pointer; border-radius: 50%; transition: transform 0.2s;"
                 onclick="retrySession('session-retry-block')"
