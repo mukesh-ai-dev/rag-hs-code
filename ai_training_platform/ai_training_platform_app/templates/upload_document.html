@@ -87,14 +87,18 @@
 		</div> -->
 	<!-- /loader -->
 	<!-- chat  -->
-	<div class="row d-flex justify-content-center welcome-text-card-wrap">
+	<div class="row d-flex justify-content-center">
 		<div class="d-flex align-items-center justify-content-center">
-			<div class="card welcome-text-card" id="welcome_div">
+			<div class="card welcome-text-card welcome-text-card-wrap" id="welcome_div">
 				<div class="card-body p-5">
 					<div class="assist-text">
 						<img src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="" class="img-fluid">
 						<p class="mb-0 mt-4 text-center welcome-text">
-							Welcome <strong class="theme-color">{{user_name}}</strong> To <strong class="theme-color"> Octa AI</strong>
+							{% if user_id %}
+								Welcome <strong class="theme-color">{{user_name}}</strong> To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  DC</strong>
+							{% else %}
+							   Welcome To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  Dubai Customs</strong>
+							{% endif %}
 						</p>
 						<p class="text-muted font-14 text-center mb-0 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
 					</div>
@@ -139,10 +143,13 @@
 
 		{% endfor %}
 	</div>
-	<div id="main_loader" class="loader-container" style="position: relative; display: none;">
+	<!-- <div id="main_loader" class="loader-container" style="position: relative; display: none;">
         	<div class="circle"></div>
         	<img class="logo" src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="Logo">
-    </div>
+    </div> -->
+    <div id="main_loader" style="position: relative; display: none;">
+    	<h1  class="shiny-text px-4" >Thinking...</h1>
+	</div>
 	<!-- /chat  -->
 <footer id="search-wrap" class="stickyFooter search-wrap"  style="position: relative;">
 	<div class="row g-3 d-flex align-items-center">
@@ -158,12 +165,12 @@
                                     <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-attachment.svg' %}" alt="" class="img-fluid">
                                     </button>
-                                    <button type="button" class="btn btn-link">
+                                    <!-- <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-upload.svg' %}" alt="" class="img-fluid">
                                     </button>
                                     <button type="button" class="btn btn-link">
                                         <img src="{% static 'assets/media/app/chat-input-emoticons.svg' %}" alt="" class="img-fluid">
-                                    </button>
+                                    </button> -->
                                 </div>
                 			</div>
                 		</div>
@@ -456,10 +463,10 @@
 	                            <div class="d-flex gap-3 mt-2">
                                     <p onclick='copyResponse(this)' class='material-symbols-rounded'><i class="fa fa-clone" aria-hidden="true"></i></p>    
                                     <p class='material-symbols-rounded'><i class="fa fa-thumbs-o-up" aria-hidden="true"></i></p>    
-                                    <p class='material-symbols-rounded'><i class="fa fa-upload" aria-hidden="true"></i></p> 
+                                    <p class='material-symbols-rounded'><i class="fa fa-upload" aria-hidden="true"></i></p>
 									<p class='material-symbols-rounded play-audio-btn'>
 										<i class="fa fa-volume-up" aria-hidden="true"></i>
-									</p>   
+									</p>  
                                 </div>
 	                        </div>
 	                    `;
@@ -730,7 +737,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
 </script>
 
-
 <script>
 const audioMap = new Map(); // btn -> Audio
 
@@ -767,14 +773,58 @@ document.addEventListener("click", async function (e) {
     // Get full message text
     const messageElement = btn.closest(".chat-content") || btn.closest(".chat-incoming");
     let messageText = "";
+
     if (messageElement) {
-        const paragraphs = messageElement.querySelectorAll(".chat-details p");
-        if (paragraphs.length > 0) {
-            messageText = Array.from(paragraphs).map(el => el.textContent.trim()).join("\n\n");
-        } else {
-            messageText = messageElement.textContent.trim();
+        const chatDetails = messageElement.querySelector(".chat-details");
+
+        if (chatDetails) {
+            const html = chatDetails.innerHTML;
+
+            // --- Convert HTML to readable formatted text ---
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, "text/html");
+
+            function htmlToReadableText(node, prefix = "") {
+                let text = "";
+
+                node.childNodes.forEach((child, index) => {
+                    if (child.nodeType === Node.TEXT_NODE) {
+                        text += child.textContent.trim();
+                    } else if (child.nodeType === Node.ELEMENT_NODE) {
+                        switch (child.tagName.toLowerCase()) {
+                            case "p":
+                                text += htmlToReadableText(child, prefix) + "\n\n";
+                                break;
+                            case "br":
+                                text += "\n";
+                                break;
+                            case "ul":
+                                text += htmlToReadableText(child, prefix) + "\n";
+                                break;
+                            case "ol":
+                                child.querySelectorAll(":scope > li").forEach((li, i) => {
+                                    text += `${prefix}${i + 1}. ${htmlToReadableText(li, prefix + "   ")}\n`;
+                                });
+                                break;
+                            case "li":
+                                if (child.parentElement.tagName.toLowerCase() === "ul") {
+                                    text += `${prefix}• ${htmlToReadableText(child, prefix + "   ")}\n`;
+                                } else {
+                                    text += htmlToReadableText(child, prefix + "   ");
+                                }
+                                break;
+                            default:
+                                text += htmlToReadableText(child, prefix);
+                        }
+                    }
+                });
+
+                return text.trim();
+            }
+
+            messageText = htmlToReadableText(doc.body).trim();
         }
-    }
+    }	
 
     if (!messageText) {
         console.warn("No message text found for this audio button.");
@@ -801,6 +851,7 @@ document.addEventListener("click", async function (e) {
         const audioUrl = URL.createObjectURL(blob);
 
         audio = new Audio(audioUrl);
+		audio.playbackRate = 1.2; // we can increase audio speed from here
         audioMap.set(btn, audio);
         audio.play();
 
@@ -824,6 +875,56 @@ function getCSRFToken() {
         ?.split("=")[1];
     return cookieValue || "";
 }
-</script>
 
+function htmlToReadableText(html) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, "text/html");
+
+    function parseNode(node, indentLevel = 0, listType = null, index = 1) {
+        let text = "";
+        const indent = "   ".repeat(indentLevel);
+
+        node.childNodes.forEach((child, i) => {
+            if (child.nodeType === Node.TEXT_NODE) {
+                text += child.textContent.trim();
+            } 
+            else if (child.nodeName === "BR") {
+                text += "\n";
+            } 
+            else if (child.nodeName === "P") {
+                const pText = parseNode(child, indentLevel).trim();
+                if (pText) text += pText + "\n\n";
+            } 
+            else if (child.nodeName === "OL" || child.nodeName === "UL") {
+                const isOrdered = child.nodeName === "OL";
+                let liIndex = 1;
+                child.querySelectorAll(":scope > li").forEach(li => {
+                    const marker = isOrdered && indentLevel === 0
+                        ? `${liIndex}. `
+                        : isOrdered
+                            ? `${indentLevel}.${liIndex} `
+                            : "• ";
+                    const liText = parseNode(li, indentLevel + 1, isOrdered ? "ol" : "ul").trim();
+                    text += `${indent}${marker}${liText}\n`;
+                    liIndex++;
+                });
+                text += "\n";
+            } 
+            else if (child.nodeName === "LI") {
+                text += parseNode(child, indentLevel, listType);
+            } 
+            else if (child.nodeType === Node.ELEMENT_NODE) {
+                text += parseNode(child, indentLevel, listType);
+            }
+        });
+
+        return text;
+    }
+
+    let result = parseNode(doc.body);
+    result = result.replace(/\n{3,}/g, "\n\n").trim();
+    return result;
+}
+
+</script>
 {% endblock content %}
