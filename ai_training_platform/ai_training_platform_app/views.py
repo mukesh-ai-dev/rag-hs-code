@@ -630,45 +630,35 @@ def query_response(data):
     Also saves RiskEngine responses in RiskSummary with versioning.
     """
     try:
-        bot_response = data.get('response', {}).get('response')
         print('data from model-query: ', data)
-        
         user_id = data.get('user_id')
         chat_id = data.get('id')   
 
-        # RISK ENGINE RESPONSE
+        # ============================
+        # 📌 RISK ENGINE RESPONSE LOGIC
+        # ============================
         if data.get('rag_id') == 'RiskEngine' or data.get('model_type') == 'RiskEngine':
             raw_response = data.get('response')
 
             # Case 1: response is a plain string
             if isinstance(raw_response, str):
                 summary_text = raw_response
-                declaration_id = str(uuid.uuid4())   # fallback unique ID
+                declaration_id = str(uuid.uuid4())  # fallback unique ID if not provided
                 summary_rating = 0
 
             # Case 2: response is a dictionary
             elif isinstance(raw_response, dict):
-                declaration_id = raw_response.get("declaration_id") or  str(uuid.uuid4())
+                declaration_id = raw_response.get("declaration_id") or str(uuid.uuid4())
                 summary_text = raw_response.get("response", "No summary")
                 summary_rating = raw_response.get("summary_rating", 0)
 
             else:
                 return JsonResponse({"error": "Unsupported response format"}, status=400)
 
-            # Save/update RiskSummary with versioning
-            risk_summary, created = RiskSummary.objects.get_or_create(
-                declaration_id=declaration_id,
-                defaults={
-                    "summary_rating": summary_rating,
-                    "declaration_summary": [{
-                        "declaration_version": 0,
-                        "summary": summary_text
-                    }]
-                }
-            )
-
-            if not created:
-                # Existing record -> add new version
+            # Check if RiskSummary already exists for this declaration_id
+            try:
+                risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
+                # Existing record → update with new version
                 existing_versions = risk_summary.declaration_summary or []
                 latest_version = max(
                     [item.get("declaration_version", 0) for item in existing_versions],
@@ -684,10 +674,25 @@ def query_response(data):
                 risk_summary.declaration_summary = existing_versions
                 risk_summary.summary_rating = summary_rating
                 risk_summary.save()
+                print(f"✅ Updated existing RiskSummary for declaration_id={declaration_id} (version={new_version})")
 
-            return JsonResponse({"message": "RiskEngine suggestion version saved"}, status=200)
+            except RiskSummary.DoesNotExist:
+                # New declaration_id → create new record with version 0
+                RiskSummary.objects.create(
+                    declaration_id=declaration_id,
+                    summary_rating=summary_rating,
+                    declaration_summary=[{
+                        "declaration_version": 0,
+                        "summary": summary_text
+                    }]
+                )
+                print(f"🆕 Created new RiskSummary for declaration_id={declaration_id}")
 
-        # NORMAL BOT RESPONSE
+            return JsonResponse({"message": "RiskEngine suggestion saved/updated successfully"}, status=200)
+
+        # =============================
+        # 🤖 NORMAL BOT RESPONSE LOGIC
+        # =============================
         else:
             if data.get('response'):
                 bot_response = data.get('response', {}).get('response')
@@ -698,7 +703,6 @@ def query_response(data):
                 if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT'
                        for chat in chat_data.chats):
                     return JsonResponse({"message": "Duplicate response ignored"}, status=200)
-
 
                 chat_data.chats.append({
                     'Owner': 'AI BOT',
@@ -716,6 +720,7 @@ def query_response(data):
     except Exception as e:
         print(f"Unexpected error in query_response: {e}")
         return JsonResponse({"error": "Internal server error"}, status=500)
+
     
 @csrf_exempt
 def update_and_get_summary(request):
