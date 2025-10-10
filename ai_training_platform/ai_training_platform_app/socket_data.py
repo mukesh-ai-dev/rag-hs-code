@@ -46,6 +46,7 @@ def get_notice_html(text: str) -> str:
 rag_ids = load_existing_rags()
 from flask import Flask, request, jsonify
 def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    print('upload_documents called with:', directory_path, rag_id, user_id)
     if not directory_path or not rag_id:
         return {"error": "Both 'directory_path' and 'rag_id' are required"}
 
@@ -82,7 +83,7 @@ def on_message(data):
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
         history_id = data.get("document_id", "")
-
+        print('directory_path:', directory_path, 'rag_id:', rag_id, 'user_id:', user_id)
         # For RiskEngine, only pass rag_id and directory_path
         if rag_id == "RiskEngine":
             response = upload_documents(directory_path, rag_id, None)

@@ -596,7 +596,7 @@
 	
 	        loader.style.display = 'block';
 	        formContainer.style.filter = 'blur(1px)';
-	
+			console.log('Form Data to be sent:', formData);
 	        $.ajax({
 	            url: "{% url 'employee_landing' %}",
 	            method: 'POST',
