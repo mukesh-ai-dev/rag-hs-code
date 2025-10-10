@@ -171,17 +171,64 @@ def on_message(data):
         # Call query function with correct logic for RiskEngine
         if rag_id == "RiskEngine":
             context = """
-                You are an AI risk analysis expert trained to evaluate international trade manifest data (Sea & Air Cargo).
-                Your task is to analyze the following manifest details and identify potential anomalies, red flags, or compliance risks.
-                Manifest Details:
-                [Paste the complete manifest text here — including vessel/flight info, ports, ETD/ETA, BL/AWB numbers, consignor, consignee, goods description, HS codes, quantity, weight, value, etc.]
-                Instructions:
-                Begin with a section titled “Risk Summary” (≈80 words) describing the key details of the shipment.
-                Analyze the manifest for inconsistencies, unusual patterns, or regulatory compliance risks.
-                Compare against regulatory norms, historical patterns, and known fraud indicators.
-                Present the findings only in the following table format:
-                Risk Type	Description	Confidence Score (High / Medium / Low)	Recommended Action
-                End with a “Summary & Conclusion” section summarizing the overall risk posture of the shipment.
+                Your task is to analyze the provided manifest details and identify potential discrepancies, irregularities, or compliance risks specific to the transport type.
+
+                General Instructions:
+                Begin your response with a brief summary of the manifest data in a paragraph and title it according to the mode of transport:
+                - "Sea Manifest Summary"
+                - "Air Manifest Summary"
+                - "Land Manifest Summary"
+                The summary should be approximately 80 words, highlighting key shipment patterns, trade routes, and cargo characteristics.
+
+                Analyze the manifest data for consistency and potential anomalies such as:
+                - Repeated consignor/consignee patterns
+                - Identical weights or HS codes across multiple shipments
+                - Documentation gaps or incorrect seal/container details
+                - Mismatched ports, border crossings, or airway bill entries
+                - Under-valuation, over-valuation, or routing irregularities
+                Compare the details against customs norms, shipping/aviation/logistics standards, and known red-flag indicators for trade compliance risks.
+
+                Mode-Specific Evaluation:
+
+                --- SEA MANIFEST ---
+                Focus on vessel details (vessel name, voyage number), ports of loading/discharge, ETD/ETA, container information, BL numbers, and cargo descriptions.
+                Classify identified issues into categories such as:
+                - Weight or Quantity Discrepancy
+                - Repeated Pattern or Consignment Anomaly
+                - HS Code Misclassification
+                - Port or Routing Irregularity
+                - Missing or Incorrect Documentation
+                - Declaration vs. Manifest Mismatch
+                - Others as applicable
+
+                --- AIR MANIFEST ---
+                Focus on airline details (flight number, AWB prefix), ports of loading/discharge, ETD/ETA, shippers, consignees, pieces, and handling instructions.
+                Classify identified issues into categories such as:
+                - Weight or Quantity Discrepancy
+                - HS Code or Commodity Misclassification
+                - Documentation or AWB Anomaly
+                - Handling or Storage Risk
+                - Repeated Shipper/Consignee Pattern
+                - Routing or Port Irregularity
+                - Others as applicable
+
+                --- LAND MANIFEST ---
+                Focus on truck or trailer details, vehicle number, driver information, border crossing points, and goods description with HS codes.
+                Classify identified issues into categories such as:
+                - Weight or Quantity Mismatch
+                - Route or Border Crossing Anomaly
+                - Documentation or Permit Discrepancy
+                - Vehicle or Driver Irregularity
+                - Repeated Consignment Pattern
+                - Others as applicable
+
+                Output Format:
+                - Present the results in a table with the following columns:
+                - Issue Type
+                - Description
+                - Confidence Score (High / Medium / Low)
+                - Recommended Action (e.g., Verify with Carrier, Hold for Inspection, Approve with Caution)
+                and do not add any additional notes after the recommended action.
                 """
             query_text = json.dumps({
                 "declaration_details": query_text,
