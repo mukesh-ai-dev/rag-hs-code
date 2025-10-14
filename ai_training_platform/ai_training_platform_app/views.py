@@ -621,44 +621,71 @@ def query(request, id=''):
         return JsonResponse({"error": "Internal server error"}, status=500)
 
 
-# # Listen for a response
+last_decl_id = None
+
+## LISTEN FOR MODEL QUERY RESPONSE
+
 @socket_io_client.on('model-query')
 def query_response(data):
     """
-    Handles the response from the model and stores the bot's reply
-    in the corresponding ChatData entry.
-    Also saves RiskEngine responses in RiskSummary with versioning.
+    Handles both AI Bot and RiskEngine responses via WebSocket.
+    - AI Bot → Saves chat messages in ChatData.
+    - RiskEngine → Saves or updates RiskSummary with versioning.
     """
+    global last_decl_id
+
     try:
-        print('data from model-query: ', data)
+        print("data from model-query:", data)
+
+        # Ensure data is a dictionary
+        if isinstance(data, str):
+            try:
+                data = json.loads(data)
+                print("Converted JSON string to dict successfully.")
+            except json.JSONDecodeError:
+                print("Failed to decode JSON string. Skipping.")
+                return
+
         user_id = data.get('user_id')
-        chat_id = data.get('id')   
+        chat_id = data.get('id')
+        model_type = data.get("model_type")
+        rag_id = data.get("rag_id")
+        declaration_id = data.get("declaration_id")
+        raw_response = data.get("response")
 
-        # ============================
-        # 📌 RISK ENGINE RESPONSE LOGIC
-        # ============================
-        if data.get('rag_id') == 'RiskEngine' or data.get('model_type') == 'RiskEngine':
-            raw_response = data.get('response')
+        if declaration_id:
+            last_decl_id = declaration_id
+            print(f"📦 Stored declaration_id for next response: {last_decl_id}")
 
-            # Case 1: response is a plain string
-            if isinstance(raw_response, str):
+        # RISK ENGINE RESPONSE HANDLING
+        
+        if rag_id == "RiskEngine" or model_type == "RiskEngine":
+            
+            if not declaration_id and last_decl_id:
+                declaration_id = last_decl_id
+                print(f"♻️ Using stored declaration_id: {declaration_id}")
+
+            if not declaration_id:
+                print("⚠️ No declaration_id found — skipping RiskSummary creation.")
+                return
+
+            # Handle raw_response cases
+            if raw_response is None:
+                print("⚠️ Response is None — ignoring (likely a query event).")
+                return
+            elif isinstance(raw_response, str):
                 summary_text = raw_response
-                declaration_id = str(uuid.uuid4())  # fallback unique ID if not provided
                 summary_rating = 0
-
-            # Case 2: response is a dictionary
             elif isinstance(raw_response, dict):
-                declaration_id = raw_response.get("declaration_id") or str(uuid.uuid4())
                 summary_text = raw_response.get("response", "No summary")
                 summary_rating = raw_response.get("summary_rating", 0)
-
             else:
-                return JsonResponse({"error": "Unsupported response format"}, status=400)
+                print("⚠️ Unsupported response format:", type(raw_response))
+                return
 
-            # Check if RiskSummary already exists for this declaration_id
+            
             try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
-                # Existing record → update with new version
                 existing_versions = risk_summary.declaration_summary or []
                 latest_version = max(
                     [item.get("declaration_version", 0) for item in existing_versions],
@@ -674,51 +701,55 @@ def query_response(data):
                 risk_summary.declaration_summary = existing_versions
                 risk_summary.summary_rating = summary_rating
                 risk_summary.save()
-                print(f"✅ Updated existing RiskSummary for declaration_id={declaration_id} (version={new_version})")
+
+                print(f"Updated RiskSummary for {declaration_id} (version={new_version})")
 
             except RiskSummary.DoesNotExist:
-                # New declaration_id → create new record with version 0
                 RiskSummary.objects.create(
                     declaration_id=declaration_id,
-                    summary_rating=summary_rating,
                     declaration_summary=[{
                         "declaration_version": 0,
                         "summary": summary_text
-                    }]
+                    }],
+                    summary_rating=summary_rating
                 )
-                print(f"🆕 Created new RiskSummary for declaration_id={declaration_id}")
+                print(f"Created new RiskSummary for declaration_id={declaration_id}")
 
-            return JsonResponse({"message": "RiskEngine suggestion saved/updated successfully"}, status=200)
+            return JsonResponse(
+                {"message": "RiskEngine suggestion saved/updated successfully"},
+                status=200
+            )
 
-        # =============================
-        # 🤖 NORMAL BOT RESPONSE LOGIC
-        # =============================
-        else:
-            if data.get('response'):
-                bot_response = data.get('response', {}).get('response')
+        # NORMAL AI BOT RESPONSE HANDLING
+        
+        if raw_response:
+            bot_response = raw_response.get('response') if isinstance(raw_response, dict) else raw_response
 
+            try:
                 chat_data = ChatData.objects.get(user_id=user_id, id=chat_id)
+            except ChatData.DoesNotExist:
+                print(f'ChatData not found for user_id={user_id} and id={chat_id}')
+                return JsonResponse({'error': 'Chat session not found'}, status=404)
 
-                # Avoid duplicate BOT responses
-                if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT'
-                       for chat in chat_data.chats):
-                    return JsonResponse({"message": "Duplicate response ignored"}, status=200)
+            # Avoid duplicate BOT responses
+            if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT'
+                   for chat in chat_data.chats):
+                print("Duplicate BOT response ignored.")
+                return JsonResponse({"message": "Duplicate response ignored"}, status=200)
 
-                chat_data.chats.append({
-                    'Owner': 'AI BOT',
-                    'Message': bot_response,
-                    'Timestamp': datetime.datetime.now().isoformat()
-                })
-                chat_data.save()
+            # Append new bot message
+            chat_data.chats.append({
+                'Owner': 'AI BOT',
+                'Message': bot_response,
+                'Timestamp': datetime.datetime.now().isoformat()
+            })
+            chat_data.save()
 
-                return JsonResponse({"message": "BOT response saved successfully"}, status=200)
-
-    except ChatData.DoesNotExist:
-        print(f'ChatData not found for user_id={user_id} and id={chat_id}')
-        return JsonResponse({'error': 'Chat session not found'}, status=404)
+            print("BOT response saved successfully.")
+            return JsonResponse({"message": "BOT response saved successfully"}, status=200)
 
     except Exception as e:
-        print(f"Unexpected error in query_response: {e}")
+        print(f"Error in query_response: {e}")
         return JsonResponse({"error": "Internal server error"}, status=500)
 
     
