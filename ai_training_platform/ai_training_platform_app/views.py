@@ -802,14 +802,27 @@ def update_and_get_summary(request):
                     print("❌ summary_rating must be a number")
                     return JsonResponse({"error": "summary_rating must be a number"}, status=400)
 
-            # Return response
+            # Filter declaration_summary to return only the latest version
+            declaration_summary_data = risk_summary.declaration_summary
+            print(f"📌 Original Declaration Summary: {declaration_summary_data}")
+
+            if isinstance(declaration_summary_data, list) and declaration_summary_data:
+                # Find the item with the highest declaration_version
+                latest_summary = max(
+                    declaration_summary_data,
+                    key=lambda x: x.get("declaration_version", 0)
+                )
+                declaration_summary_data = [latest_summary]
+                print(f"✅ Latest Declaration Summary Selected: {latest_summary}")
+
+            # Prepare response
             response_data = {
                 "declaration_id": str(risk_summary.declaration_id),
                 "summary_rating": risk_summary.summary_rating,
-                "declaration_summary": risk_summary.declaration_summary
+                "declaration_summary": declaration_summary_data
             }
-            print(f"📤 Sending Response: {response_data}")
 
+            print(f"📤 Sending Response (Latest Version): {response_data}")
             return JsonResponse(response_data, status=200)
 
         except json.JSONDecodeError as e:
