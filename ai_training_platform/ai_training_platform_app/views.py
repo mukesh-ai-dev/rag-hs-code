@@ -943,6 +943,7 @@ def create_new_chat(request):
         'user_id': request.session.get('user_id'),
         'name': request.session.get('name'),
         'email': request.session.get('email'),
+        'user_role' : request.session.get('user_role'),
     }
     request.session.flush()
     for key, value in user_data.items():
