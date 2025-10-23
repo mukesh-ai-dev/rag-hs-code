@@ -82,16 +82,31 @@ def format_custom_notice(text: str) -> str:
         console.print(md)
     return capture.get()
 
+# def check_personal_words(input_text):
+#     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
+#     phrases = [
+#         "who are you","hello","hi","hey","how are you","where are you from","where are you","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
+#         "who is your developer", "who built you", "what model", "who develop you", "who developed you",
+#         "who is your developer", "who design you", "name your developer", "name your model",
+#         "who make you", "who is your founder", "what is your name", "what is your nationality"
+#     ]
+#     return any(phrase in cleaned_input for phrase in phrases)
+
 def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
     phrases = [
-        "who are you","hello","hi","hey","how are you","where are you from","where are you","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
-        "who is your developer", "who built you", "what model", "who develop you", "who developed you",
-        "who is your developer", "who design you", "name your developer", "name your model",
-        "who make you", "who is your founder", "what is your name", "what is your nationality"
+        "who are you","hello","hi","hey","how are you","where are you from","where are you",
+        "meta","llama","facebook","instagram",
+        "who made you", "who is your creator", "which model", "who created you",
+        "who is your developer", "who built you", "what model", "who developed you",
+        "who designed you", "name your developer", "name your model",
+        "who made you", "who is your founder", "what is your name", "what is your nationality"
     ]
-    return any(phrase in cleaned_input for phrase in phrases)
-
+    for phrase in phrases:
+        # \b ensures phrase is matched as a separate word or exact phrase
+        if re.search(r'\b' + re.escape(phrase) + r'\b', cleaned_input):
+            return True
+    return False
 
 def copy_directory_contents(src_dir, base_dst_dir):
     dir_name = os.path.basename(os.path.normpath(src_dir))
