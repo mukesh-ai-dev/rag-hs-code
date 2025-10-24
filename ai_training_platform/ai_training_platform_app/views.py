@@ -498,6 +498,9 @@ def signupsteps(request):
 def settings_page(request):
     return render(request, 'settings.html', {'sidebar_active_tab': 'settings'})
 
+MAX_FILE_SIZE_MB = 25
+MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024  # 25 MB
+
 def employee_landing(request):
     user_id = request.session.get('user_id')
     user_role = request.session.get('user_role')
@@ -513,6 +516,13 @@ def employee_landing(request):
         print("under upload document - user id --", user_id,directory_path)
         if not directory_path:
             return JsonResponse({'error': 'No document uploaded'}, status = 400)
+        
+        # Check file size (backend validation)
+        if directory_path.size > MAX_FILE_SIZE_BYTES:
+            return JsonResponse(
+                {'error': f'File size exceeds {MAX_FILE_SIZE_MB} MB limit. Please upload a smaller file.'},
+                status=400
+            )
         
         try:
             model_type = request.POST.get('model_type')
