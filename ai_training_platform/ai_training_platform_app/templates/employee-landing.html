@@ -450,6 +450,7 @@
                             		</label>
 							<input type="file" id="fileInput" placeholder="Choose file" class="file-input d-none" multiple name="upload_document" required>
                             		<p class="font-12 mt-2 mb-0">Only PNG, JPG, and PDF files are supported</p>
+									<p id="errorMessage" style="color: red; font-size: 14px; margin-top: 5px;"></p>
 						</div>
 						<ul id="fileList" class=""></ul>
 					</div>
@@ -685,6 +686,8 @@
 	const dropArea = document.getElementById('drop-area');
 	const fileInput = document.getElementById('fileInput');
 	const fileList = document.getElementById('fileList');
+	const MAX_SIZE_MB = 25; // 25 MB limit
+	const errorMessage = document.getElementById('errorMessage');
 	
 	dropArea.addEventListener('dragover', (event) => {
 	    event.preventDefault();
@@ -707,9 +710,31 @@
 	
 	function handleFiles(files) {
 	    fileList.innerHTML = '';
+		errorMessage.textContent = '';
+
+		let totalSize = 0;
+	    for (let file of files) {
+	        totalSize += file.size;
+	    }
+
+	    const totalSizeMB = totalSize / (1024 * 1024);
+
+		// Restrict total file size to 25 MB
+	    if (totalSizeMB > MAX_SIZE_MB) {
+	        errorMessage.textContent = `Total file size exceeds ${MAX_SIZE_MB} MB limit! Please upload smaller files.`;
+	        fileInput.value = ''; // Reset input
+	        return;
+	    }
+
 	    for (let file of files) {
 	        let listItem = document.createElement('li');
-	        listItem.textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+	        let fileSizeMB = file.size / (1024 * 1024);
+	        let displaySize =
+	            fileSizeMB >= 1
+	                ? `${fileSizeMB.toFixed(2)} MB`
+	                : `${(file.size / 1024).toFixed(2)} KB`;
+
+	        listItem.textContent = `${file.name} (${displaySize})`;
 	        fileList.appendChild(listItem);
 	    }
 	}
