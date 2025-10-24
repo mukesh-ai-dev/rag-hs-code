@@ -82,15 +82,6 @@ def format_custom_notice(text: str) -> str:
         console.print(md)
     return capture.get()
 
-# def check_personal_words(input_text):
-#     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
-#     phrases = [
-#         "who are you","hello","hi","hey","how are you","where are you from","where are you","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
-#         "who is your developer", "who built you", "what model", "who develop you", "who developed you",
-#         "who is your developer", "who design you", "name your developer", "name your model",
-#         "who make you", "who is your founder", "what is your name", "what is your nationality"
-#     ]
-#     return any(phrase in cleaned_input for phrase in phrases)
 
 def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
