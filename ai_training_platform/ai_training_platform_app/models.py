@@ -43,7 +43,7 @@ class ChatData(models.Model):
         
 class RiskSummary(models.Model):
     summary_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
-    declaration_id = models.UUIDField(editable=False)
+    declaration_id = models.UUIDField(unique=True, editable=False)
     declaration_summary = models.JSONField(default=list, blank=True)
     summary_rating = models.FloatField(default=0.0)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -52,3 +52,4 @@ class RiskSummary(models.Model):
 
     class Meta:
         db_table = 'risk_summary'
+
