@@ -538,13 +538,14 @@ def employee_landing(request):
 
             document_id = document.id
             print('status: ', document.status)
+            print("global_model_training event triggerd BEFORE ---", model_type,user_id,directory_path,document_id)
             socket_io_client.emit('global_model_training', {
                 'user_id': user_id,
                 'model_type': model_type,
                 'document_id': str(document_id),
                 'directory_path': os.path.dirname(document.document.path)
             })
-            print("global_model_training event triggerd ---", model_type,user_id,directory_path,document_id)
+            print("global_model_training event triggerd AFTER ---", model_type,user_id,directory_path,document_id)
 
             return JsonResponse({'message': 'Document uploaded successfully!'}, status = 200)
         except Document.DoesNotExist:
@@ -852,24 +853,61 @@ def upload_document_response(data):
     """
     Handles the response from the global model training event.
     Updates the document status based on the response.
+    Only processes messages that contain a 'response' key (actual responses from processing).
     """
     try:
-        print('data from global_model_training: ', data)
-        response = str(data.get('response', '')).strip().lower()
+        print('='*80)
+        print('📥 Received global_model_training event in views.py:')
+        print(f'   Full data: {data}')
+        print('='*80)
+        
+        # Only process if this is a response message (has 'response' key)
+        if 'response' not in data:
+            print("⚠️ No 'response' key found - this is an initial request, not a response. Ignoring.")
+            return
+        
         document_id = data.get('document_id')
-        print('response: ', response)
+        response_raw = data.get('response')
+        
+        print(f'   document_id: {document_id}')
+        print(f'   response_raw type: {type(response_raw)}')
+        print(f'   response_raw: {response_raw}')
 
-        if not document_id or not response:
+        if not document_id:
+            print("❌ Missing document_id in response")
             return JsonResponse({"error": "Missing document_id"}, status=400)
         
-        status = 'Trained' if response == 'rag created' else 'Failed'
-        # document = Document.objects.filter(id=document_id).values('status').last()
-        # print('status: ', document['status'])
-        Document.objects.filter(id=document_id).update(status=status)
+        # Handle both string and dict responses
+        if isinstance(response_raw, dict):
+            # If response is a dict, it's likely an error
+            error_msg = response_raw.get('error', 'Unknown error')
+            print(f"⚠️ Response is a dict (error): {error_msg}")
+            status = 'Failed'
+        elif isinstance(response_raw, str):
+            response_lower = response_raw.strip().lower()
+            print(f"   response_lower: '{response_lower}'")
+            status = 'Trained' if response_lower == 'rag created' else 'Failed'
+        else:
+            print(f"⚠️ Unexpected response type: {type(response_raw)}")
+            status = 'Failed'
+        
+        print(f"   Final status to set: {status}")
+        
+        # Update the document status
+        updated_count = Document.objects.filter(id=document_id).update(status=status)
+        print(f"   Updated {updated_count} document(s) with status: {status}")
+        
+        if updated_count == 0:
+            print(f"⚠️ No document found with id: {document_id}")
+            return JsonResponse({"error": f"Document with id {document_id} not found"}, status=404)
 
+        print(f"✅ Document {document_id} status updated to: {status}")
         return JsonResponse({"message": f"Document status updated to {status}"}, status=200)
+        
     except Exception as e:
-        print(f"Error in global_model_training handler: {e}")
+        import traceback
+        print(f"❌ Error in global_model_training handler: {e}")
+        print(f"❌ Full traceback:\n{traceback.format_exc()}")
         return JsonResponse({"error": "Internal server error"}, status=500)
 
 def get_session_chat(request, id):
