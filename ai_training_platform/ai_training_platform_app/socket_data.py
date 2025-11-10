@@ -46,20 +46,41 @@ def get_notice_html(text: str) -> str:
 rag_ids = load_existing_rags()
 from flask import Flask, request, jsonify
 def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    print('='*80)
+    print('upload_documents called with:')
+    print(f'  directory_path: {directory_path}')
+    print(f'  rag_id: {rag_id}')
+    print(f'  user_id: {user_id}')
+    print('='*80)
+    
     if not directory_path or not rag_id:
-        return {"error": "Both 'directory_path' and 'rag_id' are required"}
+        error_msg = {"error": "Both 'directory_path' and 'rag_id' are required"}
+        print(f"❌ Validation error: {error_msg}")
+        return error_msg
 
-    # For RiskEngine, use_disk_storage=True and ignore user_id
-    if rag_id == "RiskEngine":
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir, use_disk_storage=True)
-        success = rag_ids[rag_id].upload_documents(directory_path)
-    else:
-        if rag_id not in rag_ids:
-            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
-        success = rag_ids[rag_id].upload_documents(directory_path, user_id)
+    try:
+        # For RiskEngine, use_disk_storage=True and ignore user_id
+        if rag_id == "RiskEngine":
+            if rag_id not in rag_ids:
+                print(f"Creating new CustomsDocumentProcessor for {rag_id} (RiskEngine)")
+                rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir, use_disk_storage=True)
+            success = rag_ids[rag_id].upload_documents(directory_path)
+        else:
+            if rag_id not in rag_ids:
+                print(f"Creating new CustomsDocumentProcessor for {rag_id}")
+                rag_ids[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
+            # Note: upload_documents only takes directory_path, not user_id
+            success = rag_ids[rag_id].upload_documents(directory_path)
 
-    return "Rag Created" if success else {"error": "Failed to upload documents."}
+        result = "Rag Created" if success else {"error": "Failed to upload documents."}
+        print(f"Upload result for {rag_id}: {result}")
+        return result
+    except Exception as e:
+        import traceback
+        error_msg = {"error": f"Exception during upload: {str(e)}"}
+        print(f"❌ Exception in upload_documents: {e}")
+        print(f"❌ Full traceback:\n{traceback.format_exc()}")
+        return error_msg
 
 # Initialize SocketIO client
 sio = socketio.Client()
@@ -78,19 +99,44 @@ def on_message(data):
         if isinstance(data, str):  
             data = json.loads(data)
 
+        # Check if this is a response (has 'response' key) - if so, ignore to prevent loop
+        if 'response' in data:
+            print("⚠️ Ignoring response message to prevent circular loop")
+            return
+
         directory_path = data.get("directory_path", "")
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
         history_id = data.get("document_id", "")
-
+        print('directory_path:', directory_path, 'rag_id:', rag_id, 'user_id:', user_id)
+        
+        # Validate required fields before processing
+        if not directory_path or not rag_id:
+            print(f"❌ Missing required fields - directory_path: '{directory_path}', rag_id: '{rag_id}'")
+            error_response = {"error": "Both 'directory_path' and 'rag_id' are required"}
+            sio.emit('global_model_training', {
+                "user_id": user_id, 
+                "model_type": rag_id, 
+                "response": error_response, 
+                "document_id": history_id,
+                "directory_path": directory_path  # Include to prevent re-processing
+            })
+            return
+        
         # For RiskEngine, only pass rag_id and directory_path
         if rag_id == "RiskEngine":
             response = upload_documents(directory_path, rag_id, None)
         else:
             response = upload_documents(directory_path, rag_id, user_id)
 
-        # Emit response back
-        sio.emit('global_model_training', {"user_id": user_id, "model_type": rag_id, "response": response, "document_id": history_id})
+        # Emit response back WITH directory_path to prevent circular loop
+        sio.emit('global_model_training', {
+            "user_id": user_id, 
+            "model_type": rag_id, 
+            "response": response, 
+            "document_id": history_id,
+            "directory_path": directory_path  # IMPORTANT: Include this to prevent re-processing
+        })
 
     except json.JSONDecodeError as e:
         print(f"JSON decode error: {e}")

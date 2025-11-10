@@ -85,12 +85,18 @@ def format_custom_notice(text: str) -> str:
 def check_personal_words(input_text):
     cleaned_input = re.sub(r'[^a-zA-Z\s]', '', input_text).lower().strip()
     phrases = [
-        "who are you","hello","hi","hey","how are you","where are you from","where are you","meta","llama","facebook","instagram", "who made you", "who is your creater", "which model", "who create you",
-        "who is your developer", "who built you", "what model", "who develop you", "who developed you",
-        "who is your developer", "who design you", "name your developer", "name your model",
-        "who make you", "who is your founder", "what is your name", "what is your nationality"
+        "who are you","hello","hi","hey","how are you","where are you from","where are you",
+        "meta","llama","facebook","instagram",
+        "who made you", "who is your creator", "which model", "who created you",
+        "who is your developer", "who built you", "what model", "who developed you",
+        "who designed you", "name your developer", "name your model",
+        "who made you", "who is your founder", "what is your name", "what is your nationality"
     ]
-    return any(phrase in cleaned_input for phrase in phrases)
+    for phrase in phrases:
+        # \b ensures phrase is matched as a separate word or exact phrase
+        if re.search(r'\b' + re.escape(phrase) + r'\b', cleaned_input):
+            return True
+    return False
 
 
 def copy_directory_contents(src_dir, base_dst_dir):
@@ -327,27 +333,71 @@ class CustomsDocumentProcessor:
 
     def upload_documents(self, directory_path: str, update_global=True) -> bool:
         try:
+            print(f"Starting document upload for {self.rag_id}...")
+            
+            # Validate directory path
+            if not os.path.exists(directory_path):
+                print(f"❌ Directory does not exist: {directory_path}")
+                return False
+            
+            if not os.path.isdir(directory_path):
+                print(f"❌ Path is not a directory: {directory_path}")
+                return False
+            
+            # Check if directory is readable
+            if not os.access(directory_path, os.R_OK):
+                print(f"❌ Directory is not readable: {directory_path}")
+                return False
+            
+            # List files in directory
+            files_in_dir = os.listdir(directory_path)
+            print(f"Files in directory: {files_in_dir}")
+            if not files_in_dir:
+                print(f"⚠️ Warning: Directory is empty: {directory_path}")
+            
             base_destination = "/home/ubuntu/vaishali-work-dir/user_1"
+            
+            # Ensure base destination exists
+            #os.makedirs(base_destination, exist_ok=True)
+            
+            print(f"Copying directory contents from {directory_path}...")
             copied_directory = copy_directory_contents(directory_path, base_destination)
+            
+            print(f"Processing all files in {copied_directory}...")
             process_all_files(copied_directory)
+            
+            print(f"Loading documents from {directory_path}...")
             documents = SimpleDirectoryReader(directory_path).load_data()
+            
+            print(f"Splitting documents into nodes...")
             nodes = splitter.get_nodes_from_documents(documents)
             final_chunks = [node.get_text() for node in nodes]
             final_docs = [Document(text=clean_text(chunk)) for chunk in final_chunks]
+            print(f"Created {len(final_docs)} document chunks")
 
             if self.documents_loaded:
+                print(f"Appending to existing index for {self.rag_id}...")
                 for doc in final_docs:
                     self.index.insert(doc)
-                print(f"New documents appended to existing index for {self.rag_id}.")
+                print(f"✅ New documents appended to existing index for {self.rag_id}.")
             else:
+                print(f"Creating new index for {self.rag_id}...")
                 self.storage_context = StorageContext.from_defaults(vector_store=self.vector_store)
                 self.index = VectorStoreIndex.from_documents(final_docs, storage_context=self.storage_context)
-                print(f"New index created for {self.rag_id}.")
+                print(f"✅ New index created for {self.rag_id}.")
+            
             self.documents_loaded = True
+            
+            print(f"Persisting storage context to {self.storage_dir}...")
             self.storage_context.persist(persist_dir=self.storage_dir)
+            print(f"✅ Storage context persisted successfully")
+            
+            print(f"✅ Document upload completed successfully for {self.rag_id}")
             return True
         except Exception as e:
-            print(f"Error uploading documents for {self.rag_id}: {e}")
+            import traceback
+            print(f"❌ Error uploading documents for {self.rag_id}: {e}")
+            print(f"❌ Full traceback:\n{traceback.format_exc()}")
             return False
 
     def query(self, query_text: str, user_id=None, session_id=None) -> dict:
