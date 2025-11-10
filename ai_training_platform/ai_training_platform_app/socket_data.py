@@ -46,7 +46,6 @@ def get_notice_html(text: str) -> str:
 rag_ids = load_existing_rags()
 from flask import Flask, request, jsonify
 def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
-    print('upload_documents called with:', directory_path, rag_id, user_id)
     if not directory_path or not rag_id:
         return {"error": "Both 'directory_path' and 'rag_id' are required"}
 
@@ -83,7 +82,7 @@ def on_message(data):
         user_id = data.get("user_id", "")
         rag_id = data.get("model_type", "")
         history_id = data.get("document_id", "")
-        print('directory_path:', directory_path, 'rag_id:', rag_id, 'user_id:', user_id)
+
         # For RiskEngine, only pass rag_id and directory_path
         if rag_id == "RiskEngine":
             response = upload_documents(directory_path, rag_id, None)
@@ -171,64 +170,27 @@ def on_message(data):
         # Call query function with correct logic for RiskEngine
         if rag_id == "RiskEngine":
             context = """
-                Your task is to analyze the provided manifest details and identify potential discrepancies, irregularities, or compliance risks specific to the transport type.
-
-                General Instructions:
-                Begin your response with a brief summary of the manifest data in a paragraph and title it according to the mode of transport:
-                - "Sea Manifest Summary"
-                - "Air Manifest Summary"
-                - "Land Manifest Summary"
-                The summary should be approximately 80 words, highlighting key shipment patterns, trade routes, and cargo characteristics.
-
-                Analyze the manifest data for consistency and potential anomalies such as:
-                - Repeated consignor/consignee patterns
-                - Identical weights or HS codes across multiple shipments
-                - Documentation gaps or incorrect seal/container details
-                - Mismatched ports, border crossings, or airway bill entries
-                - Under-valuation, over-valuation, or routing irregularities
-                Compare the details against customs norms, shipping/aviation/logistics standards, and known red-flag indicators for trade compliance risks.
-
-                Mode-Specific Evaluation:
-
-                --- SEA MANIFEST ---
-                Focus on vessel details (vessel name, voyage number), ports of loading/discharge, ETD/ETA, container information, BL numbers, and cargo descriptions.
-                Classify identified issues into categories such as:
-                - Weight or Quantity Discrepancy
-                - Repeated Pattern or Consignment Anomaly
-                - HS Code Misclassification
-                - Port or Routing Irregularity
-                - Missing or Incorrect Documentation
-                - Declaration vs. Manifest Mismatch
-                - Others as applicable
-
-                --- AIR MANIFEST ---
-                Focus on airline details (flight number, AWB prefix), ports of loading/discharge, ETD/ETA, shippers, consignees, pieces, and handling instructions.
-                Classify identified issues into categories such as:
-                - Weight or Quantity Discrepancy
-                - HS Code or Commodity Misclassification
-                - Documentation or AWB Anomaly
-                - Handling or Storage Risk
-                - Repeated Shipper/Consignee Pattern
-                - Routing or Port Irregularity
-                - Others as applicable
-
-                --- LAND MANIFEST ---
-                Focus on truck or trailer details, vehicle number, driver information, border crossing points, and goods description with HS codes.
-                Classify identified issues into categories such as:
-                - Weight or Quantity Mismatch
-                - Route or Border Crossing Anomaly
-                - Documentation or Permit Discrepancy
-                - Vehicle or Driver Irregularity
-                - Repeated Consignment Pattern
-                - Others as applicable
+                You are an AI risk analysis expert trained to evaluate international trade declaration data.
+                Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
+                Instructions:
+                Begin your response with a brief summary of the declaration data in a paragraph and title should be "Risk Summary"(approximately 80 words).
+                Analyze the declaration data for inconsistencies, unusual patterns, or compliance risks.
+                Compare the information against regulatory norms, historical risk patterns, and known fraud indicators.
+                Classify identified risks into appropriate categories, such as:
+                -Valuation Risk
+                -Tariff Misclassification
+                -Documentation Gap
+                -Origin-Based Risk
+                -Repeated Pattern Anomaly
+                -Others as applicable
 
                 Output Format:
-                - Present the results in a table with the following columns:
-                - Issue Type
-                - Description
-                - Confidence Score (High / Medium / Low)
-                - Recommended Action (e.g., Verify with Carrier, Hold for Inspection, Approve with Caution)
-                and do not add any additional notes after the recommended action.
+                -Present the results in a table with the following columns:
+                -Risk Type
+                -Description
+                -Confidence Score (High / Medium / Low)
+                -Recommended Action (e.g., Send to Risk Team, Hold, Approve with Caution)
+                and dont add any additional notes after recomded action.
                 """
             query_text = json.dumps({
                 "declaration_details": query_text,
