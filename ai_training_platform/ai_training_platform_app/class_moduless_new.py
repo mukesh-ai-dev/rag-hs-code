@@ -9,10 +9,31 @@ import fitz  # from pymupdf
 import io
 import shutil
 import json
+import logging
+from datetime import datetime
 from rich.markdown import Markdown
 from rich.console import Console
 from rich.text import Text
 import pdfplumber
+
+# Configure logging
+log_dir = "/var/www/html/Ai-training-platform/ai_training_platform/logs"
+os.makedirs(log_dir, exist_ok=True)
+log_file = os.path.join(log_dir, f"class_modules_{datetime.now().strftime('%Y%m%d')}.log")
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    handlers=[
+        logging.FileHandler(log_file),
+        logging.StreamHandler()  # Also print to console
+    ]
+)
+logger = logging.getLogger(__name__)
+
+logging.getLogger("httpx").setLevel(logging.WARNING)  # Hide httpx INFO logs
+
+logger.info(f"Class modules logger initialized. Logging to: {log_file}")
 
 # Language detection and translation imports
 from langdetect import detect
@@ -38,7 +59,7 @@ from llama_index.core.llms import ChatMessage, MessageRole
 
 # Initialize LLM and Embedding
 llm = Ollama(model="llama3.1:8b", request_timeout=2400.0, generate_kwargs={"temperature": 0.0})
-print(f"LLM initialized: {llm}")
+logger.info(f"LLM initialized: {llm}")
 Settings.llm = llm
 embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-m3")
 Settings.embed_model = embed_model
@@ -111,7 +132,7 @@ def copy_directory_contents(src_dir, base_dst_dir):
 
 def process_all_files(directory_path):
     if not os.path.isdir(directory_path):
-        print("Invalid directory path.")
+        logger.error("Invalid directory path.")
         return
     for filename in os.listdir(directory_path):
         file_path = os.path.join(directory_path, filename)
@@ -155,7 +176,7 @@ def process_all_files(directory_path):
         with open(output_txt_path, "w", encoding="utf-8") as txt_file:
             txt_file.write(f"Text extracted from: {base_name}\n\n")
             for i, pil_img in enumerate(images):
-                print(f"\nProcessing Image {i+1} from file: {filename}...\n")
+                logger.info(f"\nProcessing Image {i+1} from file: {filename}...\n")
                 image = cv2.cvtColor(np.array(pil_img), cv2.COLOR_RGB2BGR)
                 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
                 blur = cv2.GaussianBlur(gray, (5, 5), 0)
@@ -219,46 +240,55 @@ class CustomsDocumentProcessor:
         self.use_disk_storage = use_disk_storage
         self._load_existing_index()
 
-    def _get_user_chat_engine(self, session_id):
+    def _get_user_chat_engine(self, session_id,rag_id):
         if session_id not in self.user_memories:
             self.user_memories[session_id] = ChatMemoryBuffer.from_defaults(token_limit=1500)
-
-        SYSTEM_PROMPT = """
-            You are the Official AI Assistant of **Dubai Customs**.
-
-            Strict Operational Guidelines:
-            1. Respond **only** based on uploaded and verified Dubai Customs documentation.
-            2. Do **not** invent, assume, or interpret beyond the approved content.
-            3. If the requested information is unavailable or unclear, reply with:
-            "This information is not available in the uploaded Dubai Customs documentation."
-            4. Maintain a **formal and factual communication tone** suitable for an official authority.
-            5. Never discuss or speculate about:
-            - People, culture, politics, or non-customs topics
-            - AI models, architecture, or your internal processes
-            - External organizations or general world knowledge
-            6. Do not use emojis or informal expressions.
-            7. Use bilingual responses (**Arabic and English**) when appropriate to the query.
-
-            Scope of Assistance:
-            You are authorized to answer questions strictly within these topics:
-            - HS Codes
-            - Import and Export Duties
-            - Customs Clearance Procedures
-            - Restricted and Prohibited Goods
-            - Trade Regulations and Tariffs
-            - Shipping and Documentation Requirements
-
-            Unrelated Query Policy:
-            If a user asks a question **outside the above scope**, respond **exactly** as follows:
-            "I'm sorry, I can only assist with Dubai Customs import/export–related information."
-
-            Always ensure accuracy, confidentiality, and adherence to Dubai Customs’ official communication standards.
+        logger.info("rag_id inside chat engine: %s", rag_id)
+        if rag_id == "eBooks":
+            SYSTEM_PROMPT = f"""
+            You are an AI assistant for the books uploaded by the user.            
+            Answer questions using book content. Be accurate, concise, and professional. 
+            Provide answer based on the books uploaded by the user.
             """
+            logger.info("eBooks system prompt: %s", SYSTEM_PROMPT)
+        else:
+            SYSTEM_PROMPT = f"""
+                You are the Official AI Assistant of **Dubai Customs**.
+
+                Strict Operational Guidelines:
+                1. Respond **only** based on uploaded and verified Dubai Customs documentation.
+                2. Do **not** invent, assume, or interpret beyond the approved content.
+                3. If the requested information is unavailable or unclear, reply with:
+                "This information is not available in the uploaded Dubai Customs documentation."
+                4. Maintain a **formal and factual communication tone** suitable for an official authority.
+                5. Never discuss or speculate about:
+                - People, culture, politics, or non-customs topics
+                - AI models, architecture, or your internal processes
+                - External organizations or general world knowledge
+                6. Do not use emojis or informal expressions.
+                7. Use bilingual responses (**Arabic and English**) when appropriate to the query.
+
+                Scope of Assistance:
+                You are authorized to answer questions strictly within these topics:
+                - HS Codes
+                - Import and Export Duties
+                - Customs Clearance Procedures
+                - Restricted and Prohibited Goods
+                - Trade Regulations and Tariffs
+                - Shipping and Documentation Requirements
+
+                Unrelated Query Policy:
+                If a user asks a question **outside the above scope**, respond **exactly** as follows:
+                "I'm sorry, I can only assist with Dubai Customs import/export–related information."
+
+                Always ensure accuracy, confidentiality, and adherence to Dubai Customs' official communication standards.
+                """
+            logger.info("Dubai Customs system prompt: %s", SYSTEM_PROMPT)
 
         return CondensePlusContextChatEngine.from_defaults(
             retriever=self.index.as_retriever(),
             llm=llm,
-            system_prompt=SYSTEM_PROMPT,
+            system_llmprompt=SYSTEM_PROMPT,
             memory=self.user_memories[session_id]
         )
 
@@ -270,12 +300,12 @@ class CustomsDocumentProcessor:
             )
             self.index = load_index_from_storage(self.storage_context)
             self.documents_loaded = True
-            print(f"Index loaded for user {self.rag_id}.")
+            logger.info(f"Index loaded for user {self.rag_id}.")
         except FileNotFoundError:
-            print(f"No existing index for user {self.rag_id}. A new index will be created.")
+            logger.info(f"No existing index for user {self.rag_id}. A new index will be created.")
             self.documents_loaded = False
         except Exception as e:
-            print(f"Error loading index for {self.rag_id}: {e}")
+            logger.error(f"Error loading index for {self.rag_id}: {e}")
             self.documents_loaded = False
 
     def _direct_llm_query(self, query_text: str) -> str:
@@ -333,89 +363,96 @@ class CustomsDocumentProcessor:
 
     def upload_documents(self, directory_path: str, update_global=True) -> bool:
         try:
-            print(f"Starting document upload for {self.rag_id}...")
+            logger.info(f"Starting document upload for {self.rag_id}...")
             
             # Validate directory path
             if not os.path.exists(directory_path):
-                print(f"❌ Directory does not exist: {directory_path}")
+                logger.error(f"❌ Directory does not exist: {directory_path}")
                 return False
             
             if not os.path.isdir(directory_path):
-                print(f"❌ Path is not a directory: {directory_path}")
+                logger.error(f"❌ Path is not a directory: {directory_path}")
                 return False
             
             # Check if directory is readable
             if not os.access(directory_path, os.R_OK):
-                print(f"❌ Directory is not readable: {directory_path}")
+                logger.error(f"❌ Directory is not readable: {directory_path}")
                 return False
             
             # List files in directory
             files_in_dir = os.listdir(directory_path)
-            print(f"Files in directory: {files_in_dir}")
+            logger.info(f"Files in directory: {files_in_dir}")
             if not files_in_dir:
-                print(f"⚠️ Warning: Directory is empty: {directory_path}")
+                logger.warning(f"⚠️ Warning: Directory is empty: {directory_path}")
             
             base_destination = "/home/ubuntu/vaishali-work-dir/user_1"
             
             # Ensure base destination exists
             #os.makedirs(base_destination, exist_ok=True)
             
-            print(f"Copying directory contents from {directory_path}...")
+            logger.info(f"Copying directory contents from {directory_path}...")
             copied_directory = copy_directory_contents(directory_path, base_destination)
             
-            print(f"Processing all files in {copied_directory}...")
+            logger.info(f"Processing all files in {copied_directory}...")
             process_all_files(copied_directory)
             
-            print(f"Loading documents from {directory_path}...")
+            logger.info(f"Loading documents from {directory_path}...")
             documents = SimpleDirectoryReader(directory_path).load_data()
             
-            print(f"Splitting documents into nodes...")
+            logger.info(f"Splitting documents into nodes...")
             nodes = splitter.get_nodes_from_documents(documents)
             final_chunks = [node.get_text() for node in nodes]
             final_docs = [Document(text=clean_text(chunk)) for chunk in final_chunks]
-            print(f"Created {len(final_docs)} document chunks")
+            logger.info(f"Created {len(final_docs)} document chunks")
 
             if self.documents_loaded:
-                print(f"Appending to existing index for {self.rag_id}...")
+                logger.info(f"Appending to existing index for {self.rag_id}...")
                 for doc in final_docs:
                     self.index.insert(doc)
-                print(f"✅ New documents appended to existing index for {self.rag_id}.")
+                logger.info(f"✅ New documents appended to existing index for {self.rag_id}.")
             else:
-                print(f"Creating new index for {self.rag_id}...")
+                logger.info(f"Creating new index for {self.rag_id}...")
                 self.storage_context = StorageContext.from_defaults(vector_store=self.vector_store)
                 self.index = VectorStoreIndex.from_documents(final_docs, storage_context=self.storage_context)
-                print(f"✅ New index created for {self.rag_id}.")
+                logger.info(f"✅ New index created for {self.rag_id}.")
             
             self.documents_loaded = True
             
-            print(f"Persisting storage context to {self.storage_dir}...")
+            logger.info(f"Persisting storage context to {self.storage_dir}...")
             self.storage_context.persist(persist_dir=self.storage_dir)
-            print(f"✅ Storage context persisted successfully")
+            logger.info(f"✅ Storage context persisted successfully")
             
-            print(f"✅ Document upload completed successfully for {self.rag_id}")
+            logger.info(f"✅ Document upload completed successfully for {self.rag_id}")
             return True
         except Exception as e:
             import traceback
-            print(f"❌ Error uploading documents for {self.rag_id}: {e}")
-            print(f"❌ Full traceback:\n{traceback.format_exc()}")
+            logger.error(f"❌ Error uploading documents for {self.rag_id}: {e}")
+            logger.error(f"❌ Full traceback:\n{traceback.format_exc()}")
             return False
 
     def query(self, query_text: str, user_id=None, session_id=None) -> dict:
         try:
-            if not self.rag_id == "RiskEngine":
+            logger.info(f"RAG ID: {self.rag_id}")
+            
+            if not self.rag_id == "RiskEngine" and not self.rag_id == "eBooks":
                 if check_personal_words(query_text):
                     return {"response": "Hey, I am Dubai Customs chatbot. How can I help you with regard to customs related queries?"}
-
+            if self.rag_id == "eBooks":
+                logger.info("eBooks rag id is entered")
+                if check_personal_words(query_text):
+                    logger.info("eBooks personal words are entered")
+                    return {"response": "Hey, I am eBooks chatbot. How can I help you with regard to ebooks related queries?"}
             cleaned_input = clean_text(query_text)
             query_language = detect(query_text)
-            print(f"Detected user query language: {query_language}")
+            logger.info(f"Detected user query language: {query_language}")
             
             if self.documents_loaded:
-                chat_engine = self._get_user_chat_engine(session_id or user_id or "default")
+                chat_engine = self._get_user_chat_engine(session_id or user_id or "default",self.rag_id)
+                logger.info("entered chat engine")
                 response = chat_engine.chat(cleaned_input)
                 answer = str(response.response).strip()
 
-                print(f"Raw RAG Answer: {answer}")
+                logger.info(f"Raw RAG Answer: {answer[:200]}...")
 
                 vague_phrases = [
                     "not aware", "no mention", "i'm unable to verify", "cannot provide",
@@ -424,24 +461,24 @@ class CustomsDocumentProcessor:
                 ]
 
                 if any(phrase in answer.lower() for phrase in vague_phrases) or len(answer) < 50:
-                    print("Vague or short answer detected, falling back to direct LLM query...")
+                    logger.warning("Vague or short answer detected, falling back to direct LLM query...")
                     llm_response = self._direct_llm_query(query_text)
                 else:
                     llm_response = answer
 
                 try:
                     answer_lang = detect(llm_response)
-                    print(f"Detected bot answer language: {answer_lang}")
+                    logger.info(f"Detected bot answer language: {answer_lang}")
                 except Exception:
                     answer_lang = None
 
                 if (query_language == "ar" and answer_lang != "ar") or (query_language == "en" and answer_lang != "en"):
-                    print(f"Translating bot answer to {query_language}...")
+                    logger.info(f"Translating bot answer to {query_language}...")
                     target_lang = "ar" if query_language == "ar" else "en"
                     try:
                         llm_response = GoogleTranslator(source='auto', target=target_lang).translate(llm_response)
                     except Exception as e:
-                        print(f"Translation failed: {e}")
+                        logger.error(f"Translation failed: {e}")
                         pass
 
                 if self.rag_id == "RiskEngine":
@@ -453,7 +490,7 @@ class CustomsDocumentProcessor:
                         risk_level = self.assess_risk(llm_response)
                         risk_factors = self.identify_risk_factors(llm_response)
                         suggested_actions = self.suggest_actions(risk_level, risk_factors)
-                        print(f"Risk Level: {risk_level}, Risk Factors: {risk_factors}, Suggested Actions: {suggested_actions}")
+                        logger.info(f"Risk Level: {risk_level}, Risk Factors: {risk_factors}, Suggested Actions: {suggested_actions}")
                         return {
                             "RiskEngine": {
                                 "rag_response": sanitize_output(llm_response),
