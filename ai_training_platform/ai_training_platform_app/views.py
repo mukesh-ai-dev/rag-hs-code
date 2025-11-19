@@ -796,7 +796,12 @@ def update_and_get_summary(request):
 
             # Query the DB
             try:
-                risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
+                risk_summary = (
+                    RiskSummary.objects
+                    .filter(declaration_id=declaration_id, is_deleted=False)
+                    .order_by('-created_at')
+                    .first()
+                )
                 print(f"✅ Found RiskSummary: ID={risk_summary.summary_id}, declaration_id={risk_summary.declaration_id}")
             except RiskSummary.DoesNotExist:
                 print(f"❌ RiskSummary not found for declaration_id: {declaration_id}")
