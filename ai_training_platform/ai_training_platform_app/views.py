@@ -45,8 +45,12 @@ socket_io_client = socketio.Client()
 
 # Connect to the external Socket.IO server
 socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
+
+token = os.getenv("SOCKET_AUTH_TOKEN")
+
 try:
-    socket_io_client.connect(socket_io_server_url)
+    #socket_io_client.connect(socket_io_server_url)
+    socket_io_client.connect(socket_io_server_url,auth={'token': token})
 except Exception as e:
     pass
 
@@ -636,6 +640,137 @@ last_decl_id = None
 
 ## LISTEN FOR MODEL QUERY RESPONSE
 
+# @socket_io_client.on('model-query')
+# def query_response(data):
+#     """
+#     Handles both AI Bot and RiskEngine responses via WebSocket.
+#     - AI Bot → Saves chat messages in ChatData.
+#     - RiskEngine → Saves or updates RiskSummary with versioning.
+#     """
+#     global last_decl_id
+
+#     try:
+#         print("data from model-query:", data)
+
+#         # Ensure data is a dictionary
+#         if isinstance(data, str):
+#             try:
+#                 data = json.loads(data)
+#                 print("Converted JSON string to dict successfully.")
+#             except json.JSONDecodeError:
+#                 print("Failed to decode JSON string. Skipping.")
+#                 return
+
+#         user_id = data.get('user_id')
+#         chat_id = data.get('id')
+#         model_type = data.get("model_type")
+#         rag_id = data.get("rag_id")
+#         declaration_id = data.get("declaration_id")
+#         raw_response = data.get("response")
+#         print("##Declaration ID: ", declaration_id)
+#         print("## Declaration payload:",data.get("query_text"))
+
+
+#         if declaration_id:
+#             last_decl_id = declaration_id
+#             print(f"📦 Stored declaration_id for next response: {last_decl_id}")
+
+#         # RISK ENGINE RESPONSE HANDLING
+        
+#         if rag_id == "RiskEngine" or model_type == "RiskEngine":
+            
+#             if not declaration_id and last_decl_id:
+#                 declaration_id = last_decl_id
+#                 print(f"♻️ Using stored declaration_id: {declaration_id}")
+
+#             if not declaration_id:
+#                 print("⚠️ No declaration_id found — skipping RiskSummary creation.")
+#                 return
+
+#             # Handle raw_response cases
+#             if raw_response is None:
+#                 print("⚠️ Response is None — ignoring (likely a query event).")
+#                 return
+#             elif isinstance(raw_response, str):
+#                 summary_text = raw_response
+#                 summary_rating = 0
+#             elif isinstance(raw_response, dict):
+#                 summary_text = raw_response.get("response", "No summary")
+#                 summary_rating = raw_response.get("summary_rating", 0)
+#             else:
+#                 print("⚠️ Unsupported response format:", type(raw_response))
+#                 return
+
+            
+#             try:
+#                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
+#                 existing_versions = risk_summary.declaration_summary or []
+#                 latest_version = max(
+#                     [item.get("declaration_version", 0) for item in existing_versions],
+#                     default=-1
+#                 )
+#                 new_version = latest_version + 1
+
+#                 existing_versions.append({
+#                     "declaration_version": new_version,
+#                     "summary": summary_text
+#                 })
+
+#                 risk_summary.declaration_summary = existing_versions
+#                 risk_summary.summary_rating = summary_rating
+#                 risk_summary.save()
+
+#                 print(f"Updated RiskSummary for {declaration_id} (version={new_version})")
+
+#             except RiskSummary.DoesNotExist:
+#                 RiskSummary.objects.create(
+#                     declaration_id=declaration_id,
+#                     declaration_summary=[{
+#                         "declaration_version": 0,
+#                         "summary": summary_text
+#                     }],
+#                     summary_rating=summary_rating
+#                 )
+#                 print(f"Created new RiskSummary for declaration_id={declaration_id}")
+
+#             return JsonResponse(
+#                 {"message": "RiskEngine suggestion saved/updated successfully"},
+#                 status=200
+#             )
+
+#         # NORMAL AI BOT RESPONSE HANDLING
+        
+#         if raw_response:
+#             bot_response = raw_response.get('response') if isinstance(raw_response, dict) else raw_response
+
+#             try:
+#                 chat_data = ChatData.objects.get(user_id=user_id, id=chat_id)
+#             except ChatData.DoesNotExist:
+#                 print(f'ChatData not found for user_id={user_id} and id={chat_id}')
+#                 return JsonResponse({'error': 'Chat session not found'}, status=404)
+
+#             # Avoid duplicate BOT responses
+#             if any(chat.get('Message') == bot_response and chat.get('Owner') == 'AI BOT'
+#                    for chat in chat_data.chats):
+#                 print("Duplicate BOT response ignored.")
+#                 return JsonResponse({"message": "Duplicate response ignored"}, status=200)
+
+#             # Append new bot message
+#             chat_data.chats.append({
+#                 'Owner': 'AI BOT',
+#                 'Message': bot_response,
+#                 'Timestamp': datetime.datetime.now().isoformat()
+#             })
+#             chat_data.save()
+
+#             print("BOT response saved successfully.")
+#             return JsonResponse({"message": "BOT response saved successfully"}, status=200)
+
+#     except Exception as e:
+#         print(f"Error in query_response: {e}")
+#         return JsonResponse({"error": "Internal server error"}, status=500)
+
+    
 @socket_io_client.on('model-query')
 def query_response(data):
     """
@@ -663,6 +798,13 @@ def query_response(data):
         rag_id = data.get("rag_id")
         declaration_id = data.get("declaration_id")
         raw_response = data.get("response")
+
+        # ✅ MINIMAL PATCH — only triggers for new payload format
+        if not declaration_id and isinstance(data.get("query_text"), dict):
+            declaration_id = data["query_text"].get("declaration_id")
+
+        if raw_response is None and isinstance(data.get("query_text"), dict):
+            raw_response = data["query_text"].get("response")
 
         if declaration_id:
             last_decl_id = declaration_id
@@ -694,7 +836,6 @@ def query_response(data):
                 print("⚠️ Unsupported response format:", type(raw_response))
                 return
 
-            
             try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
                 existing_versions = risk_summary.declaration_summary or []
@@ -763,7 +904,7 @@ def query_response(data):
         print(f"Error in query_response: {e}")
         return JsonResponse({"error": "Internal server error"}, status=500)
 
-    
+
 @csrf_exempt
 def update_and_get_summary(request):
     if request.method == "POST":
