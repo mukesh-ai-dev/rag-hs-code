@@ -7,8 +7,9 @@ socket_io_client = socketio.Client()
 
 # Connect to the external Socket.IO server
 socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
+token = os.getenv("SOCKET_AUTH_TOKEN")
 try:
-    socket_io_client.connect(socket_io_server_url)
+    socket_io_client.connect(socket_io_server_url,auth={'token': token})
     print(f"Connected to Socket.IO server at {socket_io_server_url}")
 except Exception as e:
     print(f"Error connecting to Socket.IO server: {e}")
