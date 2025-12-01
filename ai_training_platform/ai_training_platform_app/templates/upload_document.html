@@ -90,10 +90,10 @@
 	<div class="row d-flex justify-content-center">
 		<div class="d-flex align-items-center justify-content-center">
 			<div class="card welcome-text-card welcome-text-card-wrap" id="welcome_div">
-				<div class="card-body p-5">
+				<div class="card-body px-5 pt-4 pb-0">
 					<div class="assist-text">
-						<img src="{% static 'assets/media/app/furda-logo-icon.svg' %}" alt="" class="img-fluid">
-						<p class="mb-0 mt-4 text-center welcome-text">
+						<h2 class="fs-36"> <strong>Octa.<span class="theme-color">AI</span> </strong></h2>
+						<p class="mb-0 text-center welcome-text">
 							{% if user_id %}
 								Welcome <strong class="theme-color">{{user_name}}</strong> To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  DC</strong>
 							{% else %}
@@ -101,6 +101,33 @@
 							{% endif %}
 						</p>
 						<p class="text-muted font-14 text-center mb-0 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
+					</div>
+				</div>
+				<div class="card m-4 p-4 smart-object-form">
+					<div class="row">
+						<div class="col-md-6">
+							<div class="input-group">
+							<label for="">Employee Position</label>
+							<input type="text" placeholder="Inspector" required minlength="2" maxlength="100">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="input-group">
+							<label for="">Department</label>
+							<input type="text" placeholder="Inspection" required minlength="2" maxlength="100">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="input-group">
+							<label for="">Years of experience</label>
+							<input type="text" placeholder="10" required minlength="2" maxlength="100">
+							</div>
+						</div>
+						<div class="col-md-6">
+							<div class="input-group button-sec">
+							<button type="submit" class="btn btn-gradient"> Evaluate performance </button>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>

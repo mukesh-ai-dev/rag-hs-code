@@ -445,7 +445,7 @@ textarea::-webkit-scrollbar-thumb {
   .stickyContent {
     flex: 1 1 auto;
     overflow: hidden;
-    overflow-y: auto;
+    overflow-y: auto !important;
     background: #fff;
   }
   /* .main-wrappper.default .stickyFooter{
@@ -1574,3 +1574,8 @@ animation: spin 1.5s linear infinite;
 
 /* ======= /Register and login ============= */
 
+/* new css start  */
+
+.fs-36{
+  font-size: 36px;
+}
