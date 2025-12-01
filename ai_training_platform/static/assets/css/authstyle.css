@@ -588,10 +588,9 @@ textarea::-webkit-scrollbar-thumb {
   .stickyContent {
     flex: 1 1 auto;
     overflow: hidden;
-    overflow-y: auto;
+    overflow-y: auto !important;
     background: #fff;
     border-radius: 10px;
-    overflow: hidden;
     box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08);
     justify-content: space-between;
     display: flex;
@@ -2193,8 +2192,10 @@ html.dark .profile-container{
 }
 
  .welcome-text-card{
-  background-color: #f9fafb;
-  width: max-content;
+  background-color: rgba(238, 243, 255, 0.5);
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  width: 900px;
   /* border: 0px; */
   /* box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08); */
 
@@ -2995,3 +2996,34 @@ html.dark .profile-container{
     
   }
  /* End Shiny text */
+
+ .smart-object-form{
+  .input-group{
+    margin-bottom: 16px;
+    label{
+      color: #696969;
+    }
+    input{
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      border: 1px solid #ddd;
+      border-radius: 6px !important;
+      height: 42px;
+      padding: 10px 14px;
+      color: #101010;
+    }
+  }
+ }
+ .button-sec{
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 30px;
+  .btn-gradient{
+    width: auto;
+    height: auto;
+    color: #fff;
+    float: inline-end;
+    height: 42px;
+  }
+ }
