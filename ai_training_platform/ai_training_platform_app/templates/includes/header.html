@@ -152,11 +152,90 @@
                                 <li><a href="{% url 'delete_session' %}" id="sign_out" class="text-decoration-none"><button class="dropdown-item btn font-14" data-bs-toggle="modal" data-bs-target="#exampleModal" id="lock-wallet-btn"><i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout</button></a></li>
                             </ul>
                         </div>
+                        <div class="d-lg-none d-block">
+                            <button class="btn" data-bs-toggle="offcanvas" data-bs-target="#myOffcanvas">
+                               <img src="{% static 'assets/media/app/menu.svg' %}" alt="" class="img-fluid">
+                            </button>
+                        </div>
                     </div>				
                 </div>
         </div>
         </div>
     </nav>
+<div class="offcanvas offcanvas-end" tabindex="-1" id="myOffcanvas">
+     <div class="offcanvas-header">
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="card sidebar-card">
+        <div class="card-body p-2">
+            <div class="sidebar-logo pb-2 w-100 mb-2 d-flex">
+                <img src="{% static 'assets/media/app/logo-icon.svg' %}" alt="" class="img-fluid">
+                <div class="ps-2">
+                    <div class="brand-title fs-4 theme-color fw-semibold">Octa AI</div>
+                    <p class="brand-sub-title mb-0 text-muted font-14 fw-medium">Your AI Assistant</p>
+                </div>
+            </div>
+            {% if request.resolver_match.url_name == 'employee_landing' or request.resolver_match.url_name == 'update_profile'  %}
+            <div class="menu_wrap">						
+						<ul class="nav flex-column siderbar-nav secondary-sidebar-nav">
+							<li class="nav-item">
+								<a class="nav-link {% if sidebar_active_tab == 'dashboard' %}active{% endif %}" aria-current="page" href="{% url 'upload_documents' %}">
+									<div class="d-flex align-items-center gap-1">
+                              <div>
+                                 <img src="{% static 'assets/uploads/dashboard-icon.svg' %}" alt="" class="img-fluid me-2"> 
+                              </div>
+                              <div>
+                                 <p class="font-semibold mb-0 font-16">Octa AI</p>
+                                 <p class="font-12 mb-0">Main Dashboard</p>
+                              </div>
+                           </div>
+									<!-- <div>
+                              <img src="{% static 'assets/uploads/menu-active-arrow.svg' %}" alt="" class="img-fluid arrow-icon">
+                           </div> -->
+								</a>
+							</li>
+							<li class="nav-item">
+								<a class="nav-link {% if sidebar_active_tab == 'fine_tuning' %}active{% endif %}" href="{% url 'employee_landing' %}">
+                           <div class="d-flex align-items-center gap-1">
+                              <div>
+                                 <img src="{% static 'assets/uploads/fine-tune.svg' %}" alt="" class="img-fluid me-2"> 
+                              </div>
+                              <div>
+                                 <p class="font-semibold mb-0 font-16">Fine-tuning</p>
+                                 <p class="font-12 mb-0">Model Training</p>
+                              </div>
+                           </div>
+								</a>
+							</li>							
+						</ul>
+					</div>
+            {% else %}  
+            <div class="sidebar-header mb-4">                
+                <button class="btn btn-outline-primary w-100" id="new-conversation">
+                    <img src="{% static 'assets/media/app/new-conversation-plus-icon.svg' %}" alt="" class="img-fluid me-2">
+                    New Conversation
+                </button>
+               <!-- Search input wrapper -->
+            <div class="search-input-wrapper mt-2">
+                <input type="text" id="search-input" class="form-control border-0" placeholder="Search...">
+                <span>
+                    <img src="{% static 'assets/media/app/sidebar-search-icon.svg' %}" alt="" class="img-fluid me-2">
+                </span>
+            </div>
+
+                <div class="sidebar-chat-history-wrapper mt-2" id="chat-history-container">                      
+                </div>                
+            </div>
+            {% endif %}                  
+            <div class="sidebar-main-content py-2 mt-5">
+                <ul class="nav flex-column siderbar-nav secondary-sidebar-nav mb-3">
+                   
+                 </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
      {% else %}   
      <div class="card border-0 my-2 border-radius10">
         <div class="card-body py-4">
