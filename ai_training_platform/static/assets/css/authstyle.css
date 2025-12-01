@@ -3027,3 +3027,14 @@ html.dark .profile-container{
     height: 42px;
   }
  }
+ @media(max-width:768px){
+  .main-wrappper{
+    width: 100%;
+  }
+  .welcome-text-card-wrap{
+    margin-top: 30px;
+  }
+  #sidebar{
+    display: none;
+  }
+ }
