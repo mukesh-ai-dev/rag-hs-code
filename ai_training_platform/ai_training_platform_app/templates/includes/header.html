@@ -279,4 +279,25 @@ document.querySelectorAll('.dropdown-item.model_type').forEach(item => {
 });
 
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const formContainer = document.getElementById("employeeSmartForm");
+
+    document.querySelectorAll(".model_type").forEach(item => {
+        item.addEventListener("click", function () {
+
+            let selectedModule = this.getAttribute("data-value");
+
+            if (selectedModule === "EmployeeSmartObjectives") {
+                formContainer.style.display = "block";
+            } else {
+                formContainer.style.display = "none";
+            }
+        });
+    });
+
+});
+</script>
+
+
 {% endblock content %}
