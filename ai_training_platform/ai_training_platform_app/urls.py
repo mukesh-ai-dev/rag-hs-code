@@ -41,5 +41,7 @@ urlpatterns = [
     path('reset_popup_flag/', views.reset_popup_flag, name='reset_popup_flag'),
     path('', views.landing, name='landing'),
     path('text-to-speech-stream/', views.text_to_speech_stream, name='text-to-speech-stream'),
+    path("evaluate-smart-objective/", views.evaluate_smart_objective, name="evaluate_smart_objective"),
+
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

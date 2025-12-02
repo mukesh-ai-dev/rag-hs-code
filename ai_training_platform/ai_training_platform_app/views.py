@@ -33,6 +33,9 @@ from django.shortcuts import get_object_or_404
 from .models import ChatData
 from django.db.models import Q
 
+from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import get_evaluation_criteria
+
+
 from gtts import gTTS
 from pathlib import Path
 from bs4 import BeautifulSoup
@@ -1413,3 +1416,34 @@ def reset_popup_flag(request):
 
 def landing(request):      
     return render(request, 'landing.html')
+
+import traceback
+
+def evaluate_smart_objective(request):
+    if request.method == "POST":
+        data = json.loads(request.body)
+
+        position = data.get("position")
+        print("Position:", position)
+        department = data.get("department")
+        print("Department:", department)
+        experience = data.get("experience")
+        print("Experience:", experience)
+
+        try:
+            criteria = get_evaluation_criteria(
+                position=position,
+                department=department,
+                years_of_experience=experience
+            )
+
+            return JsonResponse({"status": "success", "criteria": criteria})
+
+        except Exception as e:
+            print("\n FULL ERROR TRACEBACK")
+            traceback.print_exc()
+            print(" END ERROR TRACEBACK \n")
+
+            return JsonResponse({"status": "error", "message": str(e)}, status=500)
+
+    return JsonResponse({"status": "error", "message": "Invalid request"}, status=400)

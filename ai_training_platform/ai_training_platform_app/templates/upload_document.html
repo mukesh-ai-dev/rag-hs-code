@@ -104,51 +104,63 @@
 					</div>
 				</div>
 				<div class="card m-4 mt-0 p-4 smart-object-form" id="employeeSmartForm" style="display: none;">
+				<form id="smartObjectiveForm">
+
 					<div class="row">
+
+						<!-- Employee Position -->
 						<div class="col-md-6">
 							<div class="input-group">
-							<label for="">Employee Position</label>
-							<select class="form-select" id="floatingSelect" aria-label="Floating label select example">
-								<option selected>Officer</option>
-								<option value="Team Lead">Team Lead</option>
-								<option value="Manager">Manager</option>
-							</select>
+								<label>Employee Position</label>
+								<select class="form-select" id="position">
+									<option value="Officer" selected>Officer</option>
+									<option value="Team Lead">Team Lead</option>
+									<option value="Manager">Manager</option>
+								</select>
 							</div>
 						</div>
+
+						<!-- Department -->
 						<div class="col-md-6">
 							<div class="input-group">
-							<label for="">Department</label>
-							<select class="form-select" id="floatingSelect" aria-label="Floating label select example">
-								<option selected>CDM</option>
-								<option value="Risk Engine">Risk Engine</option>
-								<option value="Tariff">Tariff</option>
-								<option value="Valuation">Valuation</option>
-								<option value="Inspection">Inspection</option>
-								<option value="Post Clearance Audit">Post Clearance Audit</option>
-							</select>
+								<label>Department</label>
+								<select class="form-select" id="department">
+									<option value="CDM" selected>CDM</option>
+									<option value="Risk Engine">Risk Engine</option>
+									<option value="Tariff">Tariff</option>
+									<option value="Valuation">Valuation</option>
+									<option value="Inspection">Inspection</option>
+									<option value="Post Clearance Audit">Post Clearance Audit</option>
+								</select>
 							</div>
 						</div>
+
+						<!-- Years of Experience -->
 						<div class="col-md-6">
 							<div class="input-group">
-							<label for="">Years of experience</label>
-							<select class="form-select" id="floatingSelect" aria-label="Floating label select example">
-								<option selected>0-2</option>
-								<option value="2-5">2-5</option>
-								<option value="5-8">5-8</option>
-								<option value="3">8-12</option> 
-								<option value="3">12-20</option> 
-							</select>
+								<label>Years of experience</label>
+								<select class="form-select" id="experience">
+									<option value="0-2" selected>0-2</option>
+									<option value="2-5">2-5</option>
+									<option value="5-8">5-8</option>
+									<option value="8-12">8-12</option>
+									<option value="12-20">12-20</option>
+								</select>
 							</div>
 						</div>
+
+						<!-- Submit -->
 						<div class="col-md-6">
 							<div class="input-group button-sec">
-							<button type="submit" class="btn btn-gradient"> Evaluate performance </button>
+								<button type="submit" class="btn btn-gradient">Evaluate performance</button>
 							</div>
 						</div>
-						
 
 					</div>
-				</div>
+
+				</form>
+			</div>
+
 			</div>
 		</div>
 	</div>
@@ -973,4 +985,44 @@ function htmlToReadableText(html) {
 }
 
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("smartObjectiveForm");
+
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            let data = {
+                position: document.getElementById("position").value,
+                department: document.getElementById("department").value,
+                experience: document.getElementById("experience").value
+            };
+
+            fetch("/evaluate-smart-objective/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(response => {
+                console.log("Criteria:", response.criteria);
+
+                alert(response.criteria);
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                alert("Failed to evaluate performance.");
+            });
+
+        });
+    }
+
+});
+</script>
+
 {% endblock content %}
