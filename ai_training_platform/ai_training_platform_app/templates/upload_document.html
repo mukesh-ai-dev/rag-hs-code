@@ -95,12 +95,12 @@
 						<h2 class="fs-36"> <strong>Octa.<span class="theme-color">AI</span> </strong></h2>
 						<p class="mb-0 text-center welcome-text">
 							{% if user_id %}
-								Welcome <strong class="theme-color">{{user_name}}</strong> To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  DC</strong>
+								Welcome <span class="theme-color">{{user_name}}</span> To The <span class="theme-color">Brain</span> Of<span class="theme-color font-medium">  DC</span>
 							{% else %}
-							   Welcome To The <strong class="theme-color">Brain</strong> Of<strong class="theme-color">  Dubai Customs</strong>
+							   Welcome To The <span class="theme-color">Brain</span> Of<span class="theme-color">  Dubai Customs</span>
 							{% endif %}
 						</p>
-						<p class="text-muted font-14 text-center mb-0 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
+						<p class="text-muted font-14 text-center mb-4 mt-1">Your Intelligent assistant is ready to chat and help with anything you need.</p>
 					</div>
 				</div>
 				<div class="card m-4 p-4 smart-object-form" id="employeeSmartForm" style="display: none;">
@@ -109,19 +109,35 @@
 						<div class="col-md-6">
 							<div class="input-group">
 							<label for="">Employee Position</label>
-							<input type="text" placeholder="Inspector" required minlength="2" maxlength="100">
+							<select class="form-select" id="floatingSelect" aria-label="Floating label select example">
+								<option selected>Officer</option>
+								<option value="Team Lead">Team Lead</option>
+								<option value="Manager">Manager</option>
+							</select>
 							</div>
 						</div>
 						<div class="col-md-6">
 							<div class="input-group">
 							<label for="">Department</label>
-							<input type="text" placeholder="Inspection" required minlength="2" maxlength="100">
+							<select class="form-select" id="floatingSelect" aria-label="Floating label select example">
+								<option selected>CDM</option>
+								<option value="Risk Engine">Risk Engine</option>
+								<option value="Tariff, Valuation">Tariff, Valuation</option>
+								<option value="Inspection">Inspection</option>
+								<option value="Post Clearance Audit">Post Clearance Audit</option>
+							</select>
 							</div>
 						</div>
 						<div class="col-md-6">
 							<div class="input-group">
 							<label for="">Years of experience</label>
-							<input type="text" placeholder="10" required minlength="2" maxlength="100">
+							<select class="form-select" id="floatingSelect" aria-label="Floating label select example">
+								<option selected>0-2</option>
+								<option value="2-5">2-5</option>
+								<option value="5-8">5-8</option>
+								<option value="3">8-12</option> 
+								<option value="3">12-02</option> 
+							</select>
 							</div>
 						</div>
 						<div class="col-md-6">

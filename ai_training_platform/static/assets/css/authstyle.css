@@ -2139,7 +2139,7 @@ html.dark .profile-container{
     box-shadow: 0px 3px 6px 1px rgba(0, 0, 0, 0.08);
     background-color: #FFFFFF;
     border-radius: 10px;
-    padding: 16px 24px;
+    padding: 10px 24px;
 }
 
 .shadow-card{
@@ -2188,7 +2188,7 @@ html.dark .profile-container{
   background-color: #EEF3FF;
 }
 .welcome-text-card-wrap{
-  margin-top: 5.7rem;
+  margin-top: 30px;
 }
 
  .welcome-text-card{
@@ -2218,7 +2218,7 @@ html.dark .profile-container{
   }
  }
  .welcome-text{
-  font-size: 28px;
+  font-size: 18px;
  }
 
  .employee-dot{  
@@ -3003,7 +3003,7 @@ html.dark .profile-container{
     label{
       color: #696969;
     }
-    input{
+    .form-select{
       display: block;
       width: 100%;
       margin-top: 4px;
@@ -3021,10 +3021,10 @@ html.dark .profile-container{
   margin-top: 30px;
   .btn-gradient{
     width: auto;
-    height: auto;
     color: #fff;
     float: inline-end;
     height: 42px;
+    padding: 10px 40px;
   }
  }
  @media(max-width:768px){

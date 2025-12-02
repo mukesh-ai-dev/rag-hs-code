@@ -57,11 +57,11 @@
     <div class="card sidebar-card">
         <div class="card-body p-2">
             <div class="sidebar-logo pb-2 w-100 mb-2 d-flex">
-                <img src="{% static 'assets/media/app/logo-icon.svg' %}" alt="" class="img-fluid">
-                <div class="ps-2">
+                 <img src="{% static 'assets/media/app/main-logo.svg' %}" alt="" class="img-fluid ps-2">
+                <!-- <div class="ps-2">
                     <div class="brand-title fs-4 theme-color fw-semibold">Octa AI</div>
                     <p class="brand-sub-title mb-0 text-muted font-14 fw-medium">Your AI Assistant</p>
-                </div>
+                </div> -->
             </div>
             {% if request.resolver_match.url_name == 'employee_landing' or request.resolver_match.url_name == 'update_profile'  %}
             <div class="menu_wrap">						
