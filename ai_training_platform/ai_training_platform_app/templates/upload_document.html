@@ -156,6 +156,12 @@
 							</div>
 						</div>
 
+						<div id="evaluationResult" 
+							style="margin-top: 20px; padding: 15px; display:none;
+									background: #ffffff; border-radius: 10px; 
+									box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+						</div>
+
 					</div>
 
 				</form>
@@ -985,7 +991,7 @@ function htmlToReadableText(html) {
 }
 
 </script>
-<script>
+<!-- <script>
 document.addEventListener("DOMContentLoaded", function () {
 
     const form = document.getElementById("smartObjectiveForm");
@@ -1023,6 +1029,61 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 });
+</script> -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const form = document.getElementById("smartObjectiveForm");
+    const resultBox = document.getElementById("evaluationResult");
+
+    if (form) {
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            let data = {
+                position: document.getElementById("position").value,
+                department: document.getElementById("department").value,
+                experience: document.getElementById("experience").value
+            };
+
+            // Loading text
+            resultBox.style.display = "block";
+            resultBox.innerHTML = "<p><strong>Processing...</strong></p>";
+
+            fetch("/evaluate-smart-objective/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(response => {
+                console.log("Criteria:", response.criteria);
+
+                // Render result like ChatGPT
+                resultBox.style.display = "block";
+                resultBox.innerHTML = `
+                    <h4 style="margin-bottom:10px;">Evaluation Criteria</h4>
+                    <p style="white-space: pre-line;">${response.criteria}</p>
+                `;
+            })
+            .catch(error => {
+                console.error("Error:", error);
+
+                resultBox.style.display = "block";
+                resultBox.innerHTML = `
+                    <p style="color:red;"><strong>Failed to evaluate performance.</strong></p>
+                `;
+            });
+
+        });
+    }
+
+});
 </script>
+
 
 {% endblock content %}

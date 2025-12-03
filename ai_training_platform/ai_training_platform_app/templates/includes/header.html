@@ -283,20 +283,38 @@ document.querySelectorAll('.dropdown-item.model_type').forEach(item => {
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const formContainer = document.getElementById("employeeSmartForm");
-
-    document.querySelectorAll(".model_type").forEach(item => {
-        item.addEventListener("click", function () {
-
-            let selectedModule = this.getAttribute("data-value");
-
-            if (selectedModule === "EmployeeSmartObjectives") {
-                formContainer.style.display = "block";
-            } else {
-                formContainer.style.display = "none";
-            }
+    const searchWrap = document.getElementById("search-wrap");
+    if (formContainer && searchWrap) {
+        const selectedModel = localStorage.getItem('selected_model') || localStorage.getItem('selected_model_type');
+        // Always restore to proper flex on show (not default browser display:block/PAGE default)
+        function showSearchWrap() {
+            searchWrap.style.display = "block";
+        }
+        function hideSearchWrap() {
+            searchWrap.style.display = "none";
+        }
+        // Default load
+        if (selectedModel === "EmployeeSmartObjectives") {
+            formContainer.style.display = "block";
+            hideSearchWrap();
+        } else {
+            formContainer.style.display = "none";
+            showSearchWrap();
+        }
+        // For dropdown clicks, ensure correct alignment
+        document.querySelectorAll('.model_type').forEach(item => {
+            item.addEventListener('click', function () {
+                let selectedModule = this.getAttribute('data-value');
+                if (selectedModule === "EmployeeSmartObjectives") {
+                    formContainer.style.display = "block";
+                    hideSearchWrap();
+                } else {
+                    formContainer.style.display = "none";
+                    showSearchWrap();
+                }
+            });
         });
-    });
-
+    }
 });
 </script>
 
