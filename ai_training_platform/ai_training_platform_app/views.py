@@ -35,7 +35,7 @@ from django.db.models import Q
 
 from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import get_evaluation_criteria
 
-
+import logging
 from gtts import gTTS
 from pathlib import Path
 from bs4 import BeautifulSoup
@@ -50,6 +50,8 @@ socket_io_client = socketio.Client()
 socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
 
 token = os.getenv("SOCKET_AUTH_TOKEN")
+
+logger = logging.getLogger(__name__)
 
 try:
     #socket_io_client.connect(socket_io_server_url)
@@ -602,6 +604,7 @@ def query(request, id=''):
     Handles user query submission and stores the query in ChatData.
     Emits a socket event for processing.
     """
+    logger.info('calling query function')
     query_text = request.POST.get('query_text')
     model_type = request.POST.get('model_type')
     csrf_token = request.POST.get('csrfmiddlewaretoken')
@@ -635,7 +638,7 @@ def query(request, id=''):
         })
         return JsonResponse({"message": "event trigerred successfully"}, status=200)
     except Exception as e:
-        print(f"Error handling query: {e}")
+        logger.error(f"Error handling query: {e}")
         return JsonResponse({"error": "Internal server error"}, status=500)
 
 
