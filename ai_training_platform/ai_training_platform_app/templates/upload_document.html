@@ -483,9 +483,10 @@
 	            // if (!hasFetchedRecentMessages) {
 	            //     window.fetchRecentMessages();
 	            // }
+				console.log(data,'socket_data') 
 	            var socket_data = data.response;
 	            console.log("Checking condition: socket_data is valid?", !!socket_data, "and CSRF token matches?", csrf_token === data.csrf_token);
-	
+				
 	            if (socket_data && csrf_token == data.csrf_token) {
 	                let responseText = socket_data.response;
 	                console.log("Condition met. Processing server response. Response Text:", responseText);
