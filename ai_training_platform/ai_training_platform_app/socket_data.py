@@ -84,10 +84,11 @@ def upload_documents(directory_path, rag_id, user_id, storage_dir="/home/ubuntu/
 
 # Initialize SocketIO client
 sio = socketio.Client()
+token = os.getenv("SOCKET_AUTH_TOKEN")
 # Connect to the external Socket.IO server
 socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
 try:
-    sio.connect(socket_io_server_url)
+    sio.connect(socket_io_server_url,auth={'token': token})
 except Exception as e:
     pass
 @sio.on('global_model_training')
