@@ -483,11 +483,9 @@
     </script>
       
     <script type="module">
-   import {
-      WalletManager,
-      DesktopWalletManager,
-    } from "/proxy/walletmanager.js";
 
+    let cndurl = "{{CDN_URL}}"; 
+    const { WalletManager, DesktopWalletManager } = await import(cndurl);
     //import { WalletManager } from "/proxy/walletmanager.js";
 
 
