@@ -24,4 +24,4 @@ def get_extension_id(request):
     user_role = request.session.get('user_role')    
     
     return { 'extension_url': extension_url, 'extension_id': extension_id, 'iam_url' : iam_url, "extension_download_link": extension_download_link,
-        "desktop_wallet_url": desktop_wallet_url, 'socket_io_server': socket_io_server, 'user_role': user_role}
+        "desktop_wallet_url": desktop_wallet_url, 'socket_io_server': socket_io_server, 'user_role': user_role,"CDN_URL": settings.CDN_URL}
