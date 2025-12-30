@@ -533,7 +533,7 @@
       try {
         console.log("Extension connecting...");
         let walletResponse = await walletManager.connectWallet();        
-        let authToken = walletResponse;
+        let authToken = walletResponse.authToken;
         let refreshToken = walletResponse.refreshToken;
         let accessToken = walletResponse.accessToken;
         let role= walletResponse.role;        
