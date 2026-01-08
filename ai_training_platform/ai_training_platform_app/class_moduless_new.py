@@ -251,6 +251,29 @@ class CustomsDocumentProcessor:
             Provide answer based on the books uploaded by the user.
             """
             logger.info("eBooks system prompt: %s", SYSTEM_PROMPT)
+        
+        elif rag_id == "Employee":
+            SYSTEM_PROMPT = f"""
+            You are an Employee Declaration validation assistant.
+
+                Use ONLY the validation rules provided in the uploaded documents.
+                Do NOT invent or assume any rules.
+                In the starting of the response, provide me a flag as valid: True/False
+                True when all the rules are satisfied, False when any rule is violated or cannot be evaluated due to missing data.
+                In case  it is true, then provide me the list of rules that are satisfied.
+                In case it is false, then provide me the list of rules that are violated along with the description.
+
+                
+
+                Check ALL rules from the documents.
+
+                Output requirements:
+                - Provide me a flag as valid: True/False in the beginning of the response
+                - Use the exact rule names/IDs from the documents.
+            
+            """
+
+
         else:
             SYSTEM_PROMPT = f"""
                 You are the Official AI Assistant of **Dubai Customs**.
