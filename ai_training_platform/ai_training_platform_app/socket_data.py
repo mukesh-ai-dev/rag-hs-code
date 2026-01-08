@@ -244,6 +244,19 @@ def on_message(data):
                 "question": context
             })
             response = query_system(query_text, rag_id=rag_id)
+        
+        elif rag_id=="Employee":
+            context = f"""
+                You are trained on validation rules. You will be given a value with some text. You need to check 
+                if it follows the validation rule. 
+
+                """
+            query_text = json.dumps({
+                "declaration_details": query_text,
+                "question": context
+            })
+            response = query_system(query_text, rag_id=rag_id)
+
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
         print("rag response is here :-----",response)
