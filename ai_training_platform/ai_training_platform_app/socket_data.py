@@ -250,14 +250,12 @@ def on_message(data):
                 You are a Dubai Customs Declaration validation assistant.
                 Validate the following declaration against ALL validation rules from the uploaded documents.
                 Check each field and report which rules pass and which fail.
-                Return true or false in the starting of the response if rules are satisfied or violated.
                 Do not provide any additional notes or follow-up questions after the response. Be professional and concise in your response.
                 Provide your response in the following format:
                 Example Response:
-                TRUE:
-                List of Rules Checked and correspnding description.
-                FALSE:
-                List of Rules Checked and correspnding description.
+                If any rule is violated, then provide list of Rules violated and correspnding description. Be precise and concise in your response.
+                If all rules are satisified, then give the response as "No discrepancy found while validating rules".
+                
                 """
             query_text = json.dumps({
                 "declaration_details": query_text,
