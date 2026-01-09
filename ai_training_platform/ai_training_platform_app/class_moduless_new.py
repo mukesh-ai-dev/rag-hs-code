@@ -67,9 +67,15 @@ splitter = SemanticSplitterNodeParser(buffer_size=1, breakpoint_percentile_thres
 
 # Utility functions
 def clean_text(text):
-    cleaned_text = re.sub(r'[\/\\\(\)\{\}\[\]\-\:]', ' ', text)
-    cleaned_text = re.sub(r'\s+', ' ', cleaned_text)
-    return cleaned_text.strip()
+    
+    #if json do not clean the text:
+    if text.startswith('{') and text.endswith('}'):
+        return text
+    else:
+        cleaned_text = re.sub(r'[\/\\\(\)\{\}\[\]\-\:]', ' ', text)
+        cleaned_text = re.sub(r'\s+', ' ', cleaned_text)
+
+        return cleaned_text.strip()
 
 def clean_table_text(value):
     if value is None:
@@ -253,25 +259,31 @@ class CustomsDocumentProcessor:
             logger.info("eBooks system prompt: %s", SYSTEM_PROMPT)
         
         elif rag_id == "Employee":
+            print("Employee rag id is entered")
             SYSTEM_PROMPT = f"""
-            You are an Employee Declaration validation assistant.
-
-                Use ONLY the validation rules provided in the uploaded documents.
-                Do NOT invent or assume any rules.
-                In the starting of the response, provide me a flag as valid: True/False
-                True when all the rules are satisfied, False when any rule is violated or cannot be evaluated due to missing data.
-                In case  it is true, then provide me the list of rules that are satisfied.
-                In case it is false, then provide me the list of rules that are violated along with the description.
-
-                
-
-                Check ALL rules from the documents.
-
-                Output requirements:
-                - Provide me a flag as valid: True/False in the beginning of the response
-                - Use the exact rule names/IDs from the documents.
+            You are a Dubai Customs Declaration validation assistant.
             
+            You will receive a JSON object containing declaration details with fields like:
+            - declaration_no, client_dec_ref_no, trade_type, regime_type, declaration_type
+            - cargo_channel, exporter_code, importer_code, agent_code
+            - invoice_choice, packing_list_choice, bill_of_lading_choice, certificate_country_of_origin_choice
+            - And other declaration-related fields
+            
+            Your task:
+            1. Extract the declaration details from the JSON input.
+            2. Check EACH field against the validation rules from the uploaded documents.
+            3. Use ONLY the validation rules provided in the uploaded documents. Do NOT invent or assume any rules.
+            
+            Response Format:
+            TRUE:
+                List of Rules Checked and correspnding description.
+            FALSE:
+                List of Rules Checked and correspnding description.
+
+            
+
             """
+
 
 
         else:
@@ -333,6 +345,10 @@ class CustomsDocumentProcessor:
 
     def _direct_llm_query(self, query_text: str) -> str:
         try:
+            # Handle case where query_text is a dict
+            if isinstance(query_text, dict):
+                query_text = json.dumps(query_text)
+            
             query_lang = detect(query_text)
             lang_instruction = "Respond strictly in Arabic." if query_lang == "ar" else "Respond strictly in English."
             SYSTEM_PROMPT = ("""
@@ -456,6 +472,10 @@ class CustomsDocumentProcessor:
     def query(self, query_text: str, user_id=None, session_id=None) -> dict:
         try:
             logger.info(f"RAG ID: {self.rag_id}")
+            
+            # Handle case where query_text is a dict - convert to JSON string
+            if isinstance(query_text, dict):
+                query_text = json.dumps(query_text)
             
             if not self.rag_id == "RiskEngine" and not self.rag_id == "eBooks":
                 if check_personal_words(query_text):
