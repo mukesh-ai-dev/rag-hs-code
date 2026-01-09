@@ -601,27 +601,49 @@ def delete_document(request, document_id):
     return JsonResponse({'success': True, 'message': 'Document deleted successfully'})
 
 
-
 @require_POST
-def declaration_rules_check(request, document_id):
-    
-    project_type=request.POST.get('project_type')
-    form_type=request.POST.get('form_type')
-    form_data=request.POST.get('form_data')
+def declaration_rules_check(request):
 
-    if project_type=="Declaration":
-        context = f"""
-                    You are trained on validation rules. You will be given a value with some text. You need to check 
-                    if it follows the validation rule. 
-                    This is the data {form_data}
+    project_type = request.POST.get('project_type')
+    form_type = request.POST.get('form_type')
+    form_data = request.POST.get('form_data')
 
-                    """
-        query_text = json.dumps({
-                    "declaration_details": query_text,
-                    "question": context
-                })
-        response = query_system(query_text, rag_id=rag_id)
-        return JsonResponse({'success': True, 'message': 'Document deleted successfully'})
+    if not project_type or not form_data:
+        return JsonResponse({
+            'success': False,
+            'message': 'Missing required fields'
+        }, status=400)
+
+    if project_type != "Declaration":
+        return JsonResponse({
+            'success': False,
+            'message': 'Invalid project type'
+        }, status=400)
+
+    context = f"""
+    You are trained on validation rules.
+    Validate whether the following declaration data follows the rules.
+
+    Declaration Data:
+    {form_data}
+    """
+
+    query_payload = {
+        "declaration_details": form_data,
+        "question": context
+    }
+
+    query_text = json.dumps(query_payload)
+
+    response = query_system(query_text, rag_id="Employee")
+
+    return JsonResponse({
+        'success': True,
+        'data': response,
+        'message': 'Declaration rules checked successfully'
+    })
+
+
 
 
 
