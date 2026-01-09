@@ -35,6 +35,8 @@ from django.db.models import Q
 
 from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import get_evaluation_criteria
 
+from socket_data import query_system
+
 import logging
 from gtts import gTTS
 from pathlib import Path
@@ -597,6 +599,31 @@ def delete_document(request, document_id):
     document = get_object_or_404(Document, id=document_id, user_id=user_id)
     document.delete()
     return JsonResponse({'success': True, 'message': 'Document deleted successfully'})
+
+
+
+@require_POST
+def declaration_rules_check(request, document_id):
+    
+    project_type=request.POST.get('project_type')
+    form_type=request.POST.get('form_type')
+    form_data=request.POST.get('form_data')
+
+    if project_type=="Declaration":
+        context = f"""
+                    You are trained on validation rules. You will be given a value with some text. You need to check 
+                    if it follows the validation rule. 
+                    This is the data {form_data}
+
+                    """
+        query_text = json.dumps({
+                    "declaration_details": query_text,
+                    "question": context
+                })
+        response = query_system(query_text, rag_id=rag_id)
+        return JsonResponse({'success': True, 'message': 'Document deleted successfully'})
+
+
 
 @require_POST
 def query(request, id=''):
