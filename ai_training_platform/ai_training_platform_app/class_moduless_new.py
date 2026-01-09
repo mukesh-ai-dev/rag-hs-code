@@ -273,14 +273,6 @@ class CustomsDocumentProcessor:
             1. Extract the declaration details from the JSON input.
             2. Check EACH field against the validation rules from the uploaded documents.
             3. Use ONLY the validation rules provided in the uploaded documents. Do NOT invent or assume any rules.
-            
-            Response Format:
-            TRUE:
-                List of Rules Checked and correspnding description.
-            FALSE:
-                List of Rules Checked and correspnding description.
-
-            
 
             """
 
