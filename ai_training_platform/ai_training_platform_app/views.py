@@ -35,7 +35,7 @@ from django.db.models import Q
 
 from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import get_evaluation_criteria
 
-from socket_data import query_system
+#from .socket_data import query_system
 
 import logging
 from gtts import gTTS
@@ -634,8 +634,9 @@ def declaration_rules_check(request):
     }
 
     query_text = json.dumps(query_payload)
+    response="static"
 
-    response = query_system(query_text, rag_id="Employee")
+    #response = query_system(query_text, rag_id="Employee")
 
     return JsonResponse({
         'success': True,
