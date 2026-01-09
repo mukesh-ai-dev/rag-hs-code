@@ -636,7 +636,7 @@ def declaration_rules_check(request):
     query_text = json.dumps(query_payload)
     response="static"
 
-    #response = query_system(query_text, rag_id="Employee")
+    response = query_system(query_text, rag_id="Employee")
 
     return JsonResponse({
         'success': True,
