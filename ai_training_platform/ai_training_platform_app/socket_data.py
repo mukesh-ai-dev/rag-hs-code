@@ -247,9 +247,17 @@ def on_message(data):
         
         elif rag_id=="Employee":
             context = f"""
-                You are trained on validation rules. You will be given a value with some text. You need to check 
-                if it follows the validation rule. 
-
+                You are a Dubai Customs Declaration validation assistant.
+                Validate the following declaration against ALL validation rules from the uploaded documents.
+                Check each field and report which rules pass and which fail.
+                Return true or false in the starting of the response if rules are satisfied or violated.
+                Do not provide any additional notes or follow-up questions after the response. Be professional and concise in your response.
+                Provide your response in the following format:
+                Example Response:
+                TRUE:
+                List of Rules Checked and correspnding description.
+                FALSE:
+                List of Rules Checked and correspnding description.
                 """
             query_text = json.dumps({
                 "declaration_details": query_text,
