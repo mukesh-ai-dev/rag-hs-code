@@ -32,11 +32,9 @@ from django.views.decorators.http import require_http_methods
 from django.shortcuts import get_object_or_404
 from .models import ChatData
 from django.db.models import Q
-
+import glob
 from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import get_evaluation_criteria
-
-#from .socket_data import query_system
-
+from class_moduless_new import CustomsDocumentProcessor
 import logging
 from gtts import gTTS
 from pathlib import Path
@@ -601,6 +599,66 @@ def delete_document(request, document_id):
     return JsonResponse({'success': True, 'message': 'Document deleted successfully'})
 
 
+def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    rags = {}
+    rag_dirs = glob.glob(f"{storage_dir}/*")
+    for rag_dir in rag_dirs:
+        rag_id = os.path.basename(rag_dir)
+        rags[rag_id] = CustomsDocumentProcessor(rag_id=rag_id, storage_dir=storage_dir)
+    return rags
+
+
+
+def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
+    """
+    Function to query the system.
+    Parameters:
+        query_text (str): The query string.
+        user_id (str): The user ID.
+        session_id (str): The session ID.
+        rag_id (str): The model type or RAG ID.
+    Returns:
+        dict: Response containing the query result or an error message.
+    """
+    rag_ids = load_existing_rags()
+    
+    if rag_id == "RiskEngine":
+        if not query_text or not rag_id:
+            print("Invalid data received: Missing 'query_text' or 'rag_id'")
+            return {"error": "Both 'query_text' and 'rag_id' are required"}
+        if rag_id not in rag_ids:
+            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
+        print(f"RiskEngine is making a query: {query_text}")
+        response = rag_ids[rag_id].query(query_text, rag_id)
+        if response:
+            return {
+                "rag_id": rag_id,
+                "query": query_text,
+                "response": response
+            }
+        else:
+            return {"error": "Failed to process query."}
+    else:
+        if not query_text or not rag_id:
+            print("Invalid data received: Missing 'query_text' or 'rag_id'")
+            return {"error": "Both 'query_text' and 'rag_id' are required"}
+        if rag_id not in rag_ids:
+            rag_ids[rag_id] = CustomsDocumentProcessor(rag_id, storage_dir=storage_dir, use_disk_storage=True)
+        print(f"User ID: {user_id} is making a query: {query_text}")
+        response = rag_ids[rag_id].query(query_text, user_id, session_id)
+        if response:
+            return {
+                "rag_id": rag_id,
+                "user_id": user_id,
+                "session_id": session_id,
+                "query": query_text,
+                "response": response
+            }
+        else:
+            return {"error": "Failed to process query.", "user_id": user_id, "session_id": session_id}
+
+
+
 @require_POST
 def declaration_rules_check(request):
 
@@ -643,9 +701,6 @@ def declaration_rules_check(request):
         'data': response,
         'message': 'Declaration rules checked successfully'
     })
-
-
-
 
 
 @require_POST
