@@ -401,7 +401,6 @@
         const { WalletManager, DesktopWalletManager } = await import("/proxy/walletmanager.js");
 
         const extensionId = "{{ extension_id }}";
-        console.log("Extension ID:", extensionId);
         const iamUrl = "{{ iam_url }}";
         const downloadUrl = "{{ extension_download_link }}";
         let modal = new bootstrap.Modal(document.getElementById('downloadPrompt'));
@@ -423,8 +422,6 @@
 
             try {
                 const isExtensionDetected = await walletManager.detectExtension();
-                console.log("Extension detected:", isExtensionDetected);
-
                 if (isExtensionDetected) {
                     await connectUsingExtension();
                 } else {
@@ -441,13 +438,11 @@
 
         async function connectUsingExtension() {
             try {
-                console.log("Extension connecting...");
                 let walletResponse = await walletManager.connectWallet();
                 let authToken = walletResponse.authToken;
                 let refreshToken = walletResponse.refreshToken;
                 let accessToken = walletResponse.accessToken;
                 let role = walletResponse.role;
-                console.log("Extension auth token:", authToken);
                 if (!authToken) {
                     setTimeout(() => location.reload(), 5000);
                     return;
@@ -469,7 +464,6 @@
         async function connectUsingDesktopApp() {
             try {
                 const result = await handleConnectButton();
-
                 if (result.success) {
                     const response = await sendTokenToServer(result.token);
                     if (response.success) {
@@ -499,10 +493,8 @@
                 });
 
                 const activePortResult = await desktopWalletManager.findActivePort();
-
                 if (activePortResult.success) {
                     const connectResult = await desktopWalletManager.connectToApp(activePortResult.port);
-
                     return {
                         success: connectResult.success,
                         message: connectResult.success
@@ -517,7 +509,6 @@
                 } else {
                     const launchConnectResult = await desktopWalletManager.launchAndConnect();
                     const connectResult = launchConnectResult.connectResult || {};
-
                     return {
                         success: launchConnectResult.success,
                         message: launchConnectResult.success
@@ -533,7 +524,6 @@
             } catch (error) {
                 console.error('Connect button error:', error);
                 walletManager.resetConnectionState();
-
                 return {
                     success: false,
                     message: error.message.includes('denied') || error.message.includes('rejected')

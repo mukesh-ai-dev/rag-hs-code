@@ -1,0 +1,178 @@
+{% load static %}
+{% block content %}
+
+<div id="loading-screen" style="display: flex; justify-content: center; align-items: center; height: 100vh; width: 100vw; background-color: #f9fafb; flex-direction: column; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+    <div class="dot-loader"><span></span><span></span><span></span></div>
+    <h1 style="color: #444; font-size: 1.5rem; font-weight: 500; margin-top: 24px">Authenticating...</h1>
+    <p style="color: #888; font-size: 0.9rem">Please wait while we connect your wallet</p>
+</div>
+
+<script src="{% static 'assets/js/sweetalert.js' %}"></script>
+
+<style>
+    body {
+        margin: 0;
+        overflow: hidden;
+        background-color: #f9fafb;
+    }
+
+    .dot-loader {
+        display: flex;
+        gap: 8px;
+    }
+
+    .dot-loader span {
+        width: 12px;
+        height: 12px;
+        background-color: #3498db;
+        border-radius: 50%;
+        animation: bounce 1.2s infinite ease-in-out;
+    }
+
+    .dot-loader span:nth-child(1) {
+        animation-delay: 0s;
+    }
+
+    .dot-loader span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .dot-loader span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes bounce {
+        0%, 80%, 100% {
+            transform: scale(0.6);
+            opacity: 0.3;
+        }
+        40% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+</style>
+
+<script type="module">
+    let cndurl = "{{CDN_URL}}";
+    const { WalletManager, DesktopWalletManager } = await import(cndurl);
+
+    const extensionId = "{{ extension_id }}";
+    const source = "{{ source }}";
+    const userId = "{{ user_id }}";
+    const token = "{{ token }}";
+    const downloadLink = "{{ extension_download_link }}";
+
+    const loadingScreen = document.getElementById("loading-screen");
+
+    window.addEventListener("load", () => {
+        init();
+    });
+
+    async function init() {
+        if (source !== "None" && userId === "None") {
+            if (source === "desktop") {
+                await handleDesktopSource();
+            } else if (source === "extension" && token !== "None") {
+                await handleExtensionSource();
+            } else {
+                redirectTo("/signin");
+            }
+        } else {
+            redirectTo("/employee_landing");
+        }
+    }
+
+    async function handleDesktopSource() {
+        try {
+            const desktopWalletManager = new DesktopWalletManager();
+            const activePortData = await desktopWalletManager.findActivePort();
+            const activePort = activePortData?.port;
+
+            if (!activePort) {
+                return showError("Desktop app not found. Please install it to continue.");
+            }
+            const tokenRes = await desktopWalletManager.getAuthToken(activePort);
+            if (tokenRes?.token) {
+                await fetchUserWithToken(tokenRes.token);
+            } else {
+                throw new Error(tokenRes?.message || "Token not received");
+            }
+        } catch (error) {
+            console.error("Desktop fetch error:", error);
+            showError("Something went wrong while processing your request.");
+        }
+    }
+
+    async function handleExtensionSource() {
+        const walletManager = new WalletManager(extensionId);
+        await new Promise((r) => setTimeout(r, 300));
+
+        const isDetected = await walletManager.detectExtension();
+        if (!isDetected) {
+            return Swal.fire({
+                text: "Extension not found. Please download it to continue.",
+                icon: "warning",
+                confirmButtonText: "OK",
+            }).then(() => {
+                window.location.href = downloadLink;
+            });
+        }
+
+        try {
+            const currentAuthToken = await walletManager.getCurrentAuthToken();
+            if (!currentAuthToken) {
+                return redirectTo("/signin");
+            }
+
+            const response = await fetch("/fetch/user/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token: currentAuthToken }),
+            });
+
+            const data = await response.json();
+            if (response.status === 200) {
+                await walletManager.updateConnectedSite(window.location.origin, "add");
+                redirectTo("/employee_landing");
+            } else {
+                throw new Error(data?.message || "Failed to authenticate.");
+            }
+        } catch (error) {
+            console.error("Extension fetch error:", error);
+            showError("Something went wrong while processing your request.");
+        }
+    }
+
+    async function fetchUserWithToken(token) {
+        const response = await fetch("/fetch/user/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+        });
+
+        const data = await response.json();
+        if (response.status === 200) {
+            redirectTo("/employee_landing");
+        } else {
+            throw new Error(data?.message || "Login failed.");
+        }
+    }
+
+    function showError(message) {
+        Swal.fire({
+            text: message,
+            icon: "warning",
+            confirmButtonText: "OK",
+            customClass: { confirmButton: "confirmbtn sweetdanger" },
+        }).then(() => {
+            redirectTo("/signin");
+        });
+    }
+
+    function redirectTo(path) {
+        window.location.href = path;
+    }
+</script>
+
+{% endblock content %}

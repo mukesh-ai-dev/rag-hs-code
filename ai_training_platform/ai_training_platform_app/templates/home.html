@@ -1,389 +1,252 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-    <title>Ai_training_platform</title>
-    <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
-    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
-    <link rel="stylesheet" href="{% static 'assets/css/theme.css' %}">
-    <style>
-        .fade-out {
-            opacity: 1;
-            transition: opacity 1s ease-out;
-        }
-        .fade-out.hidden {
-            opacity: 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="container-fluid bg-light h-100vh">
-        <div class="row d-flex h-100">
-            <div class="col-lg-5 col-12 bg-white shadow-right px-100 py-46 position-relative">
-                <img src="{% static 'assets/media/app/default-logo.svg' %}" alt="" class="img-fluid">
-                <div class="tab">
-                    <p class="my-0 pt-100 pb-2">Step 1 :</p>
-                    <h2 class="my-0">Open The Extension</h2>
-                    <ul class="pt-4 ps-3 ms-1">
-                        <li class="mb-3">Locate the wallet extension icon in your browser's toolbar (typically in the upper-right corner).</li>
-                        <li class="mb-3">Click on the icon to open the extension.</li>
-                        <li class="mb-3">If the extension is locked, you will be prompted to enter your password. Enter the correct password to unlock your wallet and proceed.</li>
-                    </ul>
-                </div>
-                <div class="tab">
-                    <p class="my-0 pt-100 pb-2">Step 2 :</p>
-                    <h2 class="my-0">Select Your Account</h2>
-                    <ul class="pt-4 ps-3 ms-1">
-                        <li class="mb-3">After unlocking, the extension will display a list of accounts associated with your wallet.</li>
-                        <li class="mb-3">Browse through the list and select the account you want to connect to the application.</li>
-                        <li class="mb-3">Ensure that the selected account is the one you intend to use for this session.</li>
-                    </ul>
-                </div>
-                <div class="tab">
-                    <p class="my-0 pt-100 pb-2">Step 3 :</p>
-                    <h2 class="my-0">Connect and Log In</h2>
-                    <ul class="pt-4 ps-3 ms-1">
-                        <li class="mb-3">Once your account is successfully connected to the website, look for the "Login with Wallet" button on the application page.</li>
-                        <li class="mb-3">Click the "Login with Wallet" button to authenticate and gain access to the application.</li>
-                        <li class="mb-3">If the connection is successful and you are verified, you will be logged into the application.</li>
-                    </ul>
-                </div>
-                <div class="tab">
-                    <p class="my-0 pt-100 pb-2">Step 4 :</p>
-                    <h2 class="my-0">Account Creation (If Needed)</h2>
-                    <ul class="pt-4 ps-3 ms-1">
-                        <li class="mb-3">If you do not have an existing account on Talisman, you will need to create one.</li>
-                        <li class="mb-3">Visit the IAM Dubai Customs platform to register a new account.</li>
-                        <li class="mb-3">Follow the instructions provided on IAM Dubai Customs to set up your new account.</li>
-                        <li class="mb-3">Once the account is created, return to the application, and repeat the above steps to connect and log in using your newly created account.</li>
-                    </ul>
-                </div>
-                <div class="row d-flex align-items-center pt-40">
-                    <div class="col-lg-12 col-12 h-100">
-                        <button id="prevBtn" class="btn btn-link btn-back me-lg-3" onclick="nextPrev(-1)">Back</button>
-                        <button id="nextBtn" class="btn btn-theme btn navbar-card-button px-5 py-2" onclick="nextPrev(1)">Next</button>
+    <head>
+        <meta charset="UTF-8">
+        <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+        <title>Ai_training_platform</title>
+        <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+        <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+        <link rel="stylesheet" href="{% static 'assets/css/theme.css' %}">
+        <style>
+            .fade-out {
+                opacity: 1;
+                transition: opacity 1s ease-out;
+            }
+            .fade-out.hidden {
+                opacity: 0;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container-fluid bg-light h-100vh">
+            <div class="row d-flex h-100">
+                <div class="col-lg-5 col-12 bg-white shadow-right px-100 py-46 position-relative">
+                    <img src="{% static 'assets/media/app/default-logo.svg' %}" alt="" class="img-fluid">
+                    <div class="tab">
+                        <p class="my-0 pt-100 pb-2">Step 1 :</p>
+                        <h2 class="my-0">Open The Extension</h2>
+                        <ul class="pt-4 ps-3 ms-1">
+                            <li class="mb-3">Locate the wallet extension icon in your browser's toolbar (typically in the upper-right corner).</li>
+                            <li class="mb-3">Click on the icon to open the extension.</li>
+                            <li class="mb-3">If the extension is locked, you will be prompted to enter your password. Enter the correct password to unlock your wallet and proceed.</li>
+                        </ul>
+                    </div>
+                    <div class="tab">
+                        <p class="my-0 pt-100 pb-2">Step 2 :</p>
+                        <h2 class="my-0">Select Your Account</h2>
+                        <ul class="pt-4 ps-3 ms-1">
+                            <li class="mb-3">After unlocking, the extension will display a list of accounts associated with your wallet.</li>
+                            <li class="mb-3">Browse through the list and select the account you want to connect to the application.</li>
+                            <li class="mb-3">Ensure that the selected account is the one you intend to use for this session.</li>
+                        </ul>
+                    </div>
+                    <div class="tab">
+                        <p class="my-0 pt-100 pb-2">Step 3 :</p>
+                        <h2 class="my-0">Connect and Log In</h2>
+                        <ul class="pt-4 ps-3 ms-1">
+                            <li class="mb-3">Once your account is successfully connected to the website, look for the "Login with Wallet" button on the application page.</li>
+                            <li class="mb-3">Click the "Login with Wallet" button to authenticate and gain access to the application.</li>
+                            <li class="mb-3">If the connection is successful and you are verified, you will be logged into the application.</li>
+                        </ul>
+                    </div>
+                    <div class="tab">
+                        <p class="my-0 pt-100 pb-2">Step 4 :</p>
+                        <h2 class="my-0">Account Creation (If Needed)</h2>
+                        <ul class="pt-4 ps-3 ms-1">
+                            <li class="mb-3">If you do not have an existing account on Talisman, you will need to create one.</li>
+                            <li class="mb-3">Visit the IAM Dubai Customs platform to register a new account.</li>
+                            <li class="mb-3">Follow the instructions provided on IAM Dubai Customs to set up your new account.</li>
+                            <li class="mb-3">Once the account is created, return to the application, and repeat the above steps to connect and log in using your newly created account.</li>
+                        </ul>
+                    </div>
+                    <div class="row d-flex align-items-center pt-40">
+                        <div class="col-lg-12 col-12 h-100">
+                            <button id="prevBtn" class="btn btn-link btn-back me-lg-3" onclick="nextPrev(-1)">Back</button>
+                            <button id="nextBtn" class="btn btn-theme btn navbar-card-button px-5 py-2" onclick="nextPrev(1)">Next</button>
+                        </div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-lg-12 col-12">
+                            <a href="{{iam_url}}/register/" target="_blank">
+                                <button class="btn btn-link btn-back me-lg-3 pt-100 ms-auto d-block sign-up-btn">Sign up</button>
+                            </a>
+                        </div>
                     </div>
                 </div>
-                <div class="row g-3">
-                    <div class="col-lg-12 col-12">
-                        <a href="{{iam_url}}/register/" target="_blank">
-                            <button class="btn btn-link btn-back me-lg-3 pt-100 ms-auto d-block sign-up-btn">Sign up</button>
-                        </a>
+                <div class="col-lg-7 col-12 p-lg-5 p-4">
+                    <div class="d-flex justify-content-end">
+                        <a href="https://chromewebstore.google.com/detail/internal-dubai-customs-wa/{{extension_id}}" class="btn btn-theme btn btn-light d-block me-3 border" target="_blank">Download Extension</a>
+                        <button id="connect_wallet" class="btn btn-theme btn navbar-card-button d-block">Connect Wallet</button>
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-7 col-12 p-lg-5 p-4">
-                <div class="d-flex justify-content-end">
-                    <a href="https://chromewebstore.google.com/detail/internal-dubai-customs-wa/{{extension_id}}" class="btn btn-theme btn btn-light d-block me-3 border" target="_blank">Download Extension</a>
-                    <button id="connect_wallet" class="btn btn-theme btn navbar-card-button d-block">Connect Wallet</button>
-                </div>
-                <h2 class="pt-100 text-center text-decoration-underline pb-4">AI training onboarding</h2>
-                <div class="d-block text-centre w-100">
-                    <iframe width="560" height="315" src="https://www.youtube.com/embed/bMRx8U-QZpQ?si=yOXlyWvWFuBL56RP?autoplay=0&rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" class="youtube" allowfullscreen></iframe>
+                    <h2 class="pt-100 text-center text-decoration-underline pb-4">AI training onboarding</h2>
+                    <div class="d-block text-centre w-100">
+                        <iframe width="560" height="315" src="https://www.youtube.com/embed/bMRx8U-QZpQ?si=yOXlyWvWFuBL56RP?autoplay=0&rel=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" class="youtube" allowfullscreen></iframe>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script src="https://player.vimeo.com/api/player.js"></script>
-    <script src="{% static 'assets/js/jquery.js' %}"></script>
-    <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+        <script src="https://player.vimeo.com/api/player.js"></script>
+        <script src="{% static 'assets/js/jquery.js' %}"></script>
+        <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
 
-    <script type="module">
-        document.addEventListener("DOMContentLoaded", function () {
-            sessionStorage.removeItem('activeMainMenu');
-            sessionStorage.removeItem('activeSubMenu');
-            sessionStorage.removeItem('activeLink');
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                document.querySelectorAll('.alert').forEach(function (element) {
+                    setTimeout(function () {
+                        element.classList.add('hidden');
+                    }, 3000);
+                });
 
-            document.querySelectorAll(".alert").forEach(function (element) {
-                setTimeout(function () {
-                    element.classList.add("hidden");
-                }, 3000);
+                document.querySelectorAll('.sidebar .nav-link').forEach(function (element) {
+                    element.addEventListener('click', function (e) {
+                        let nextEl = element.nextElementSibling;
+                        let parentEl = element.parentElement;
+
+                        if (nextEl && nextEl.classList.contains('submenu')) {
+                            e.preventDefault();
+                            let mycollapse = new bootstrap.Collapse(nextEl);
+
+                            if (nextEl.classList.contains('show')) {
+                                mycollapse.hide();
+                                element.classList.remove('active');
+                                element.querySelector('.toggle-icon').classList.remove('text-primary');
+                            } else {
+                                let openedSubmenu = parentEl.parentElement.querySelector('.submenu.show');
+                                if (openedSubmenu && openedSubmenu !== nextEl) {
+                                    new bootstrap.Collapse(openedSubmenu);
+                                    openedSubmenu.parentElement.querySelector('.nav-link .toggle-icon').classList.remove('text-primary');
+                                    openedSubmenu.parentElement.querySelector('.nav-link').classList.remove('active');
+                                }
+                                mycollapse.show();
+                                element.classList.add('active');
+                                element.querySelector('.toggle-icon').classList.add('text-primary');
+                            }
+                        }
+                    });
+                });
             });
 
-            document.querySelectorAll(".sidebar .nav-link").forEach(function (element) {
-                element.addEventListener("click", function (e) {
-                    let nextEl = element.nextElementSibling;
-                    let parentEl = element.parentElement;
+            var currentTab = 0;
+            showTab(currentTab);
 
-                    if (nextEl && nextEl.classList.contains("submenu")) {
-                        e.preventDefault();
-                        let mycollapse = new bootstrap.Collapse(nextEl);
+            function showTab(n) {
+                var x = document.getElementsByClassName("tab");
+                x[n].style.display = "block";
+                if (n == 0) {
+                    document.getElementById("prevBtn").style.display = "none";
+                } else {
+                    document.getElementById("prevBtn").style.display = "inline";
+                }
+                if (n == (x.length - 1)) {
+                    document.getElementById("nextBtn").style.display = "none";
+                } else {
+                    document.getElementById("nextBtn").innerHTML = "Next";
+                    document.getElementById("nextBtn").style.display = "inline";
+                }
+            }
 
-                        if (nextEl.classList.contains("show")) {
-                            mycollapse.hide();
-                            element.classList.remove("active");
-                            element.querySelector(".toggle-icon").classList.remove("text-primary");
-                        } else {
-                            let openedSubmenu = parentEl.parentElement.querySelector(".submenu.show");
-                            if (openedSubmenu && openedSubmenu !== nextEl) {
-                                new bootstrap.Collapse(openedSubmenu);
-                                openedSubmenu.parentElement.querySelector(".nav-link .toggle-icon")?.classList.remove("text-primary");
-                                openedSubmenu.parentElement.querySelector(".nav-link")?.classList.remove("active");
+            function nextPrev(n) {
+                var x = document.getElementsByClassName("tab");
+                x[currentTab].style.display = "none";
+                currentTab = currentTab + n;
+                showTab(currentTab);
+            }
+        </script>
+
+        <script type="module">
+            const extension_id = "{{ extension_id }}";
+            import { WalletManager } from "/proxy/walletmanager.js";
+            const walletManager = new WalletManager(extension_id);
+            const connectButton = document.getElementById("connect_wallet");
+            connectButton.disabled = false;
+
+            connectButton.addEventListener("click", async () => {
+                connectButton.disabled = true;
+                connectButton.innerText = "Connecting...";
+                const isDetected = await walletManager.detectExtension();
+                if (isDetected) {
+                    connectButton.innerText = "Connecting...";
+                    const walletResponse = await walletManager.connectWallet();
+                    const authToken = walletResponse?.authToken || walletResponse;
+                    console.log(authToken, "authToken");
+                    if (authToken) {
+                        try {
+                            const connectionResponse = await fetch("/fetch/user/", {
+                                method: "POST",
+                                headers: {
+                                    "Content-Type": "application/json",
+                                },
+                                body: JSON.stringify({ token: authToken }),
+                            });
+
+                            const data = await connectionResponse.json();
+                            if (connectionResponse.status === 200) {
+                                window.location.href = "uploaddocument/";
+                            } else {
+                                connectButton.disabled = false;
+                                Swal.fire({
+                                    text: data.message || "An error occurred.",
+                                    showCancelButton: false,
+                                    position: "center",
+                                    icon: "warning",
+                                    confirmButtonColor: "#3085d6",
+                                    confirmButtonText: "OK",
+                                    customClass: {
+                                        confirmButton: "confirmbtn sweetdanger",
+                                    },
+                                });
                             }
-                            mycollapse.show();
-                            element.classList.add("active");
-                            element.querySelector(".toggle-icon").classList.add("text-primary");
+                        } catch (error) {
+                            connectButton.disabled = false;
+                            console.error("Error during fetch:", error);
+                            Swal.fire({
+                                text: "An error occurred while processing your request.",
+                                showCancelButton: false,
+                                position: "center",
+                                icon: "warning",
+                                confirmButtonColor: "#3085d6",
+                                confirmButtonText: "OK",
+                                customClass: {
+                                    confirmButton: "confirmbtn sweetdanger",
+                                },
+                            });
                         }
                     }
-                });
+                } else {
+                    connectButton.disabled = false;
+                    connectButton.innerText = "Connect";
+                    Swal.fire({
+                        text: "Extension not found, download to proceed.",
+                        icon: "warning",
+                        confirmButtonText: "OK",
+                    }).then(() => {
+                        window.location.href = "{{ extension_url }}";
+                    });
+                }
             });
+        </script>
 
-            {% if request.session.popup_flag %}
-                {% if not request.session.name %}
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Configuration Required',
-                        text: 'Please configure your wallet and ensure you have permissions to access this service',
-                        confirmButtonText: 'Proceed'
-                    }).then(function () {
-                        fetch("{% url 'reset_popup_flag' %}", {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRFToken': '{{ csrf_token }}'
-                            },
-                            body: JSON.stringify({ reset: true })
-                        });
-                    });
-                {% elif not request.session.name %}
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Wallet Configuration Needed',
-                        text: 'Please configure your wallet',
-                        confirmButtonText: 'Proceed'
-                    }).then(function () {
-                        fetch("{% url 'reset_popup_flag' %}", {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRFToken': '{{ csrf_token }}'
-                            },
-                            body: JSON.stringify({ reset: true })
-                        });
-                    });
-                {% elif request.session.role %}
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Permission Denied',
-                        text: "You don't have permissions to access this service, contact our management",
-                        confirmButtonText: 'Proceed'
-                    }).then(function () {
-                        fetch("{% url 'reset_popup_flag' %}", {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRFToken': '{{ csrf_token }}'
-                            },
-                            body: JSON.stringify({ reset: true })
-                        });
-                    });
-                {% endif %}
-            {% endif %}
-        });
-
-        var currentTab = 0;
-        showTab(currentTab);
-
-        function showTab(n) {
-            var x = document.getElementsByClassName("tab");
-            x[n].style.display = "block";
-            document.getElementById("prevBtn").style.display = n === 0 ? "none" : "inline";
-            document.getElementById("nextBtn").style.display = n === x.length - 1 ? "none" : "inline";
-            if (n !== x.length - 1) document.getElementById("nextBtn").innerHTML = "Next";
-        }
-
-        window.nextPrev = function(n) {
-            var x = document.getElementsByClassName("tab");
-            x[currentTab].style.display = "none";
-            currentTab += n;
-            showTab(currentTab);
-        }
-
-        document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "visible") {
-                location.reload();
-            }
-        });
-
-        const { WalletManager, DesktopWalletManager } = await import("/proxy/walletmanager.js");
-        const extensionId = "{{ extension_id }}";
-        const iamUrl = "{{ iam_url }}";
-        const downloadUrl = "{{ extension_download_link }}";
-        const walletManager = new WalletManager(extensionId);
-        const desktopWalletManager = new DesktopWalletManager();
-        const connectButton = document.getElementById("connect_wallet");
-
-        connectButton.disabled = false;
-
-        connectButton.addEventListener("click", async () => {
-            connectButton.disabled = true;
-            connectButton.innerText = "Connecting...";
-
-            try {
-                const isExtensionDetected = await walletManager.detectExtension();
-                if (isExtensionDetected) {
-                    await connectUsingExtension();
-                } else {
-                    await connectUsingDesktopApp();
+        <script>
+            let current_window = window.location.href;
+            window.addEventListener("beforeunload", () => {
+                const action = "tab_refreshed";
+                const data = { tabId: window.tabId };
+                if (current_window.includes("index") || current_window.includes("connect")) {
+                    window.postMessage(
+                        {
+                            type: "TO_EXTENSION",
+                            action,
+                            payload: data,
+                        },
+                        "*"
+                    );
                 }
-            } catch (error) {
-                console.error("Connection error:", error);
-                showError("Something went wrong during wallet connection.");
-            } finally {
-                connectButton.disabled = false;
-                connectButton.innerText = "Connect Wallet";
-            }
-        });
-
-        async function connectUsingExtension() {
-            try {
-                let walletResponse = await walletManager.connectWallet();
-                let authToken = walletResponse.authToken;
-                let refreshToken = walletResponse.refreshToken;
-                let accessToken = walletResponse.accessToken;
-                let role = walletResponse.role;
-
-                if (!authToken) {
-                    setTimeout(() => location.reload(), 5000);
-                    return;
-                }
-
-                const response = await sendTokenToServer(authToken);
-                if (response.success) {
-                    window.location.href = "uploaddocument/";
-                } else {
-                    showError(response.message || "Authentication failed.");
-                }
-            } catch (err) {
-                console.error("Extension connection failed:", err);
-                showError("Failed to connect with browser extension.");
-            }
-        }
-
-        async function connectUsingDesktopApp() {
-            try {
-                const result = await handleConnectButton();
-                if (result.success) {
-                    const response = await sendTokenToServer(result.token);
-                    if (response.success) {
-                        window.location.href = "uploaddocument/";
-                    } else {
-                        showError(response.message || "Authentication failed.");
-                    }
-                } else {
-                    if (result.error == 'App not found') {
-                        showDownloadPrompt();
-                    } else {
-                        showError(result.message);
-                    }
-                }
-            } catch (err) {
-                console.error("Desktop app connection failed:", err);
-                showError("Unable to connect with the Finloge desktop app.");
-            }
-        }
-
-        async function handleConnectButton() {
-            try {
-                desktopWalletManager.resetConfiguration({
-                    ports: [{{ desktop_wallet_ports }}],
-                    protocol: "{{ desktop_wallet_protocol }}"
-                });
-
-                const activePortResult = await desktopWalletManager.findActivePort();
-
-                if (activePortResult.success) {
-                    const connectResult = await desktopWalletManager.connectToApp(activePortResult.port);
-                    return {
-                        success: connectResult.success,
-                        message: connectResult.success
-                            ? 'Connected successfully'
-                            : connectResult.userRejected
-                                ? 'Connection request denied by user'
-                                : `Connection failed: ${connectResult.error}`,
-                        token: connectResult.token || null,
-                        error: connectResult.error || null,
-                        userRejected: connectResult.userRejected || false
-                    };
-                } else {
-                    const launchConnectResult = await desktopWalletManager.launchAndConnect();
-                    const connectResult = launchConnectResult.connectResult || {};
-                    return {
-                        success: launchConnectResult.success,
-                        message: launchConnectResult.success
-                            ? 'Connected successfully'
-                            : connectResult.userRejected
-                                ? 'Connection request denied by user'
-                                : `Failed: ${launchConnectResult.error}`,
-                        token: launchConnectResult.token || null,
-                        error: launchConnectResult.error || null,
-                        userRejected: connectResult.userRejected || false
-                    };
-                }
-            } catch (error) {
-                console.error('Connect button error:', error);
-                walletManager.resetConnectionState();
-                return {
-                    success: false,
-                    message: error.message.includes('denied') || error.message.includes('rejected')
-                        ? 'Connection request denied by user'
-                        : `Error: ${error.message}`,
-                    token: null,
-                    error: error.message,
-                    userRejected: error.message.includes('denied') || error.message.includes('rejected')
-                };
-            }
-        }
-
-        async function sendTokenToServer(token) {
-            try {
-                const res = await fetch("/fetch/user/", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ token }),
-                });
-                const data = await res.json();
-                return { success: res.status === 200, ...data };
-            } catch (err) {
-                console.error("Error sending token to server:", err);
-                return { success: false, message: "Server communication failed." };
-            }
-        }
-
-        function showError(message) {
-            Swal.fire({
-                text: message,
-                icon: "warning",
-                confirmButtonText: "OK",
-                customClass: {
-                    confirmButton: "confirmbtn sweetdanger",
-                },
-            }).then(() => location.reload());
-        }
-
-        function showDownloadPrompt() {
-            const modal = new bootstrap.Modal(document.getElementById('staticBackdrop'));
-            modal.show();
-        }
-
-        let current_window = window.location.href;
-        window.addEventListener("beforeunload", () => {
-            const action = "tab_refreshed";
-            const data = { tabId: window.tabId };
-            if (current_window.includes("index") || current_window.includes("connect")) {
-                window.postMessage({
-                    type: "TO_EXTENSION",
-                    action,
-                    payload: data,
-                }, "*");
-            }
-        });
-    </script>
-</body>
+            });
+        </script>
+    </body>
 </html>
