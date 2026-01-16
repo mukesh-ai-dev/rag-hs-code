@@ -1,342 +1,242 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
-        <title>Octa AI</title>
-        <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
-        <!-- General CSS Files -->
-        <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
-        <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
-        <!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" /> -->
-         <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap" rel="stylesheet">
-        
-        <!-- Template CSS -->
-        <script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
-        <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=2.0.4">
-        <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=2.0.4">
-
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, shrink-to-fit=no" name="viewport">
+    <title>Octa AI</title>
+    <link rel="icon" href="{% static 'assets/uploads/favicon.ico' %}" />
+    <link rel="stylesheet" href="{% static 'assets/css/bootstrap.min.css' %}">
+    <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&display=swap" rel="stylesheet">
+    <script src="{% static 'assets/js/jquery-3.6.0.min.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'assets/css/style.css' %}?v=2.0.4">
+    <link rel="stylesheet" href="{% static 'assets/css/authstyle.css' %}?v=2.0.4">
 </head>
 <body>
     <div class="d-flex main-wrapper">
-
         {% include 'includes/sidebar.html' %}
         <div id="main-wrappper" class="main-wrappper default">
             {% include 'includes/header.html' %}
-
             {% block content %}
             {% endblock content %}
-
-
         </div>
-
     </div>
 
-    <!-- Search Modal -->
     <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                
                 <div class="modal-body p-0">
                     <button type="button" class="btn-close searchclose" data-bs-dismiss="modal" aria-label="Close"></button>
                     <input type="text" id="searchInput" class="form-control border-bottom border-0" placeholder="Search Chat...">
-                     <div class="modal-search-items d-flex align-items-center p-2 mx-2 mt-2">
+                    <div class="modal-search-items d-flex align-items-center p-2 mx-2 mt-2">
                         <button class="border-0 bg-transparent ps-0">
                             <img src="{% static 'assets/media/images/new-chat-icon.svg' %}" alt="" class="img-fluid" id="new_chat_icon">
                         </button>
                         <a style="text-decoration: none;" href="{% url 'create_new_chat' %}">New Chat</a>
-                     </div>
+                    </div>
                     <div class="suggestion-box border-0 pt-0" id="suggestionBox">
-                       <div class="ps-2 empty-modal-promt">No search found</div> 
+                        <div class="ps-2 empty-modal-promt">No search found</div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    <!-- Search Modal -->
 
+    <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
+    <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
+    <script src="{% static 'assets/js/socket.io.min.js' %}"></script>
+    <script src="{% static 'assets/js/sweetalert2@11.js' %}"></script>
 
-<!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
-<script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
-<script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
-<script src="{% static 'assets/js/socket.io.min.js' %}"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (window.innerWidth < 991) {
+                document.getElementById("sidebar")?.style.setProperty("width", "0");
+                document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
+                document.getElementById("sidebar")?.classList.add("p-0");
 
-<script src="{% static 'assets/js/sweetalert2@11.js' %}"></script>
+                window.toggleNav = function () {
+                    const sidebar = document.getElementById("sidebar");
+                    const btn = document.getElementById("openNav");
+                    const isOpen = sidebar.style.width === "100%";
 
+                    if (!isOpen) {
+                        sidebar.style.width = "100%";
+                        sidebar.style.position = "absolute";
+                        sidebar.style.zIndex = "4";
+                        sidebar.style.height = "100vh";
+                        sidebar.style.marginTop = "80px";
+                        sidebar.classList.remove("p-0");
+                        btn.classList.add("active");
+                    } else {
+                        sidebar.style.marginTop = "0";
+                        sidebar.style.width = "0";
+                        sidebar.style.height = "0";
+                        sidebar.style.overflow = "hidden";
+                        btn.classList.remove("active");
+                    }
+                };
+            } else {
+                document.getElementById("openNav")?.classList.add("d-none");
 
-<!-- <script>
-    if ($(window).width() > 991) {
-        // document.getElementById("sidebar").style.width = "0";
-        // document.getElementById("main-wrappper").style.width = "100%";
-        function openNav() {
-            document.getElementById("sidebar").style.width = "250px";
-            document.getElementById("sidebar").classList.remove("p-0");
-            document.getElementById("openNav").classList.add("d-none");
-        // document.getElementById("main").style.marginLeft = "260px";
-        // document.getElementById("searchbar").style.paddingLeft = "380px";
-        // document.getElementById("searchbar").style.paddingRight = "110px";
-        // // document.getElementById("navitem_footer").classList.add("position-fixed");
-        // document.getElementById("navbtn-group").classList.remove("d-lg-block");
-        // document.getElementById("navbtn-group").classList.add("d-lg-none");
-        
-        }
+                window.openNav = function () {
+                    document.getElementById("sidebar")?.style.setProperty("width", "297px");
+                    document.getElementById("sidebar")?.classList.remove("p-0");
+                    document.getElementById("openNav")?.classList.add("d-none");
+                };
 
-        function closeNav() {
-            document.getElementById("sidebar").style.width = "0";
-            document.getElementById("main-wrappper").style.width = "100%";
-            document.getElementById("main-wrappper").style.marginLeft= "0";
-            document.getElementById("sidebar").classList.add("p-0");
-            document.getElementById("openNav").classList.remove("d-none");
-            // document.getElementById("main").style.marginLeft= "0";
-            // document.getElementById("searchbar").style.paddingLeft = "260px";
-            // document.getElementById("searchbar").style.paddingRight = "245px";
-            // // document.getElementById("navitem_footer").classList.remove("position-fixed");
-            // document.getElementById("navbtn-group").classList.remove("d-lg-none");
-            // document.getElementById("navbtn-group").classList.add("d-lg-block");
-            
-        }
-    }
-    else {
-        document.getElementById("openNav").classList.add("d-none");
-        function openNav() {
-            document.getElementById("sidebar").style.width = "250px";
-            document.getElementById("sidebar").classList.remove("p-0");
-            document.getElementById("openNav").classList.add("d-none");
-        }
+                window.closeNav = function () {
+                    document.getElementById("sidebar")?.style.setProperty("width", "0");
+                    document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
+                    document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
+                    document.getElementById("sidebar")?.classList.add("p-0");
+                    document.getElementById("openNav")?.classList.remove("d-none");
+                };
+            }
+        });
+    </script>
 
-        function closeNav() {
-            document.getElementById("sidebar").style.width = "0";
-            document.getElementById("main-wrappper").style.width = "100%";
-            document.getElementById("main-wrappper").style.marginLeft= "0";
-            document.getElementById("sidebar").classList.add("p-0");
-            document.getElementById("openNav").classList.remove("d-none");
-        } 
-       
-       
-    }
-        
-</script> -->
+    <script>
+        let suggestions = [];
+        $(document).ready(function() {
+            function fetchRecentMessages() {
+                $.ajax({
+                    url: "{% url 'fetch_recent_messages' %}",
+                    type: "GET",
+                    success: function(response) {
+                        suggestions = [];
+                        let currentPage = 0;
+                        const { recent_messages, yesterday_messages, last_week_messages } = response;
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-    if (window.innerWidth < 991) {
-        document.getElementById("sidebar")?.style.setProperty("width", "0");
-        document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
-        document.getElementById("sidebar")?.classList.add("p-0");
-
-         window.toggleNav = function () {
-        const sidebar = document.getElementById("sidebar");
-        const btn = document.getElementById("openNav");
-
-        // check if sidebar is already open
-        const isOpen = sidebar.style.width === "100%";
-
-        if (!isOpen) {
-        // OPEN sidebar
-        sidebar.style.width = "100%";
-        sidebar.style.position = "absolute";
-        sidebar.style.zIndex = "4";
-        sidebar.style.height = "100vh";
-        sidebar.style.marginTop = "80px";
-        sidebar.classList.remove("p-0");
-        btn.classList.add("active"); // optional class for styling
-        } else {
-        // CLOSE sidebar
-        sidebar.style.marginTop = "0";
-        sidebar.style.width = "0";
-        sidebar.style.height = "0";
-        sidebar.style.overflow = "hidden";
-        btn.classList.remove("active");
-        }
-    };
-
-        // window.openNav = function () {
-        //     document.getElementById("sidebar")?.style.setProperty("width", "100%");
-        //     document.getElementById("sidebar")?.style.setProperty("position", "absolute");
-        //     document.getElementById("sidebar")?.style.setProperty("z-index", "3");
-        //     document.getElementById("sidebar")?.style.setProperty("height", "100vh");
-        //     document.getElementById("sidebar")?.style.setProperty("margin-top", "80px");
-        //     document.getElementById("sidebar")?.classList.remove("p-0");
-
-        // };
-
-        // window.closeNav = function () {
-        //     document.getElementById("sidebar")?.style.setProperty("width", "0");
-        //     document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
-        //     document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
-        //     document.getElementById("sidebar")?.classList.add("p-0");
-
-        // };
-
-    } else {
-        document.getElementById("openNav")?.classList.add("d-none");
-
-        window.openNav = function () {
-            document.getElementById("sidebar")?.style.setProperty("width", "297px");
-            document.getElementById("sidebar")?.classList.remove("p-0");
-            document.getElementById("openNav")?.classList.add("d-none");
-        };
-
-        window.closeNav = function () {
-            document.getElementById("sidebar")?.style.setProperty("width", "0");
-            document.getElementById("main-wrappper")?.style.setProperty("width", "100%");
-            document.getElementById("main-wrappper")?.style.setProperty("marginLeft", "0");
-            document.getElementById("sidebar")?.classList.add("p-0");
-            document.getElementById("openNav")?.classList.remove("d-none");
-        };
-    }
-});
-
-</script>
-
-<!-- search bar -->
-<script>
-    let suggestions = []
-    $(document).ready(function() {
-        function fetchRecentMessages() {
-            $.ajax({
-                url: "{% url 'fetch_recent_messages' %}",
-                type: "GET",
-                success: function(response) {
-
-                    suggestions = [];
-                    let currentPage = 0;
-                    const { recent_messages, yesterday_messages, last_week_messages } = response;
-
-                    function generateMessageHtml(messages, heading) {
-
-                        if (messages.length > 0) {
-                            let suggestionBoxHeading = $('#suggestionBoxHeading');
-                            const headingHtml = `<p class="modal-search-heading">${heading}</p>`;
-                            suggestions.push(headingHtml);
+                        function generateMessageHtml(messages, heading) {
+                            if (messages.length > 0) {
+                                let suggestionBoxHeading = $('#suggestionBoxHeading');
+                                const headingHtml = `<p class="modal-search-heading">${heading}</p>`;
+                                suggestions.push(headingHtml);
+                            }
+                            messages.forEach(function(chat) {
+                                const firstMessage = chat.chats.find(chat => chat.Owner === 'User');
+                                if (firstMessage) {
+                                    const messageHtml = `
+                                        <a href="/${chat.id}">
+                                            <p id="chat-${chat.id}">${firstMessage.Message}</p>
+                                        </a>
+                                    `;
+                                    suggestions.push(messageHtml);
+                                }
+                            });
                         }
-                        messages.forEach(function(chat) {
-                            const firstMessage = chat.chats.find(chat => chat.Owner === 'User');
-                            if (firstMessage) {
-                                const messageHtml = `
-                                    <a href="/${chat.id}">
-                                        <p id="chat-${chat.id}">${firstMessage.Message}</p>
-                                    </a>
+
+                        generateMessageHtml(recent_messages, 'Recent Messages');
+                        generateMessageHtml(yesterday_messages, 'Yesterday Messages');
+                        generateMessageHtml(last_week_messages, 'Last Week Messages');
+
+                        let suggestionBox = $('#suggestionBox');
+                        suggestionBox.empty();
+                        let itemsPerPage = 10;
+
+                        function loadSuggestions() {
+                            const start = currentPage * itemsPerPage;
+                            const end = start + itemsPerPage;
+                            const nextItems = suggestions.slice(start, end);
+
+                            if (nextItems.length === 0) return;
+
+                            const html = nextItems.map(item => {
+                                const hasLink = item.includes('<a');
+                                return `
+                                    <div class='modal-search-items d-flex align-items-center ${!hasLink ? "heading-links-list" : ""}'>
+                                        ${hasLink ? "<i class='fa fa-comments-o pe-2' aria-hidden='true'></i>" : ""}
+                                        ${item}
+                                    </div>
                                 `;
-                                suggestions.push(messageHtml);
+                            }).join('');
+
+                            suggestionBox.append(html);
+                            currentPage++;
+                        }
+                        loadSuggestions();
+
+                        suggestionBox.on('scroll', function () {
+                            const el = suggestionBox[0];
+                            const scrollBottom = el.scrollTop + el.clientHeight;
+                            if (scrollBottom >= el.scrollHeight - 5) {
+                                loadSuggestions();
                             }
                         });
                     }
-
-                    generateMessageHtml(recent_messages, 'Recent Messages');
-                    generateMessageHtml(yesterday_messages, 'Yesterday Messages');
-                    generateMessageHtml(last_week_messages, 'Last Week Messages');
-
-                    let suggestionBox = $('#suggestionBox');
-                    suggestionBox.empty();
-                    let itemsPerPage = 10;
-
-                    function loadSuggestions() {
-                        const start = currentPage * itemsPerPage;
-                        const end = start + itemsPerPage;
-                        const nextItems = suggestions.slice(start, end);
-
-                        if (nextItems.length === 0) return;
-
-                        const html = nextItems.map(item => {
-                            const hasLink = item.includes('<a');
-                            return `
-                                <div class='modal-search-items d-flex align-items-center ${!hasLink ? "heading-links-list" : ""}'>
-                                    ${hasLink ? "<i class='fa fa-comments-o pe-2' aria-hidden='true'></i>" : ""}
-                                    ${item}
-                                </div>
-                            `;
-                        }
-                        ).join('');
-
-                        suggestionBox.append(html);
-                        currentPage++;
-                    }
-                    loadSuggestions();
-
-                    suggestionBox.on('scroll', function () {
-                    const el = suggestionBox[0];
-                    const scrollBottom = el.scrollTop + el.clientHeight;
-                    
-                    // Add a small buffer (e.g. 5px) in case of rounding issues
-                    if (scrollBottom >= el.scrollHeight - 5) {
-                        loadSuggestions();
-                    }
                 });
+            }
+            fetchRecentMessages();
+        });
+
+        $(document).ready(function() {
+            $('#searchModal').on('shown.bs.modal', function () {
+                $('#searchInput').focus();
+            });
+
+            $('#searchInput').on('input', function() {
+                let query = $(this).val().toLowerCase();
+                let filteredSuggestions = suggestions.filter(item => item.toLowerCase().includes(query));
+                let suggestionBox = $('#suggestionBox');
+
+                if (query && filteredSuggestions.length) {
+                    suggestionBox.html(filteredSuggestions.map(item => `<div class='modal-search-items d-flex align-items-center'><i class='fa fa-comments-o pe-2' aria-hidden='true'></i>${item}</div>`).join('')).show();
+                } else {
+                    suggestionBox.hide();
                 }
             });
-        }
-        fetchRecentMessages();
-    });
-    // const suggestions = ["Apple", "Banana", "Cherry", "Date", "Elderberry", "Fig", "Grapes", "Honeydew", "Guava"];
-    
-    $(document).ready(function() {
-        $('#searchModal').on('shown.bs.modal', function () {
-            $('#searchInput').focus();
-        });
-        
-        $('#searchInput').on('input', function() {
-            let query = $(this).val().toLowerCase();
-            let filteredSuggestions = suggestions.filter(item => item.toLowerCase().includes(query));
-            let suggestionBox = $('#suggestionBox');
-            
-            if (query && filteredSuggestions.length) {
-                suggestionBox.html(filteredSuggestions.map(item => `<div class='modal-search-items d-flex align-items-center'><i class='fa fa-comments-o pe-2' aria-hidden='true'></i>${item}</div>`).join('')).show();
-            } else {
-                suggestionBox.hide();
-            }
-        });
-        
-        $('#suggestionBox').on('click', 'a', function() {
-            const messageText = $(this).text();
-            $('#searchInput').val(messageText.trim());
-            $('#suggestionBox').hide();
-        });
-    });
-</script>
 
-<script type="module">
-    import {
-        WalletManager
-    } from "/proxy/walletmanager.js";
-    document.addEventListener("DOMContentLoaded", () => {
-        setTimeout(async () => {
+            $('#suggestionBox').on('click', 'a', function() {
+                const messageText = $(this).text();
+                $('#searchInput').val(messageText.trim());
+                $('#suggestionBox').hide();
+            });
+        });
+    </script>
+
+    <script type="module">
+        const { WalletManager, DesktopWalletManager } = await import("/proxy/walletmanager.js");
+        document.addEventListener("DOMContentLoaded", () => {
+            setTimeout(async () => {
                 const extensionId = "{{ extension_id }}";
                 const walletManager = new WalletManager(extensionId);
+                const desktopWalletManager = new DesktopWalletManager();
+
+                desktopWalletManager.resetConfiguration({
+                    ports: [{{ desktop_wallet_ports }}],
+                    protocol: "{{ desktop_wallet_protocol }}"
+                });
+
                 const walletDetected = await walletManager.detectExtension();
 
                 console.log('walletDetected: ', walletDetected);
                 if(walletDetected) {
                     walletManager
-                    .sendMessageToExtension("check_auth", {})
-                    .then((response) => {
-                        if (!response.success) {
-                            const isSession = '{{session_id}}'
-                            if (isSession !== 'no_session') {
-                                window.location.href = "/delete_session";
+                        .sendMessageToExtension("check_auth", {})
+                        .then((response) => {
+                            if (!response.success) {
+                                const isSession = '{{session_id}}';
+                                if (isSession !== 'no_session') {
+                                    window.location.href = "/delete_session";
+                                }
+                            } else {
+                                console.log('inside else');
+                                const isSession = '{{session_id}}';
                             }
-                        } else {
-                            console.log('inside else')
-                            const isSession = '{{session_id}}'
-                        }
-                    })
-                    .catch((error) => {
-                        console.log('error', error)
-                    });
+                        })
+                        .catch((error) => {
+                            console.log('error', error);
+                        });
                 } else {
-                    const isSession = '{{session_id}}'
+                    const isSession = '{{session_id}}';
                     if (isSession !== 'no_session') {
                         window.location.href = "/delete_session";
                     }
                     console.log('walletDetected no');
                 }
-                
             }, 900);
-    });
-</script>
-
-
-
+        });
+    </script>
 </body>
 </html>
