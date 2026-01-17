@@ -259,7 +259,7 @@ class CustomsDocumentProcessor:
             logger.info("eBooks system prompt: %s", SYSTEM_PROMPT)
         
         elif rag_id == "Employee":
-            print("Employee rag id is entered")
+            logger.info("Employee rag id is entered")
             SYSTEM_PROMPT = f"""
             You are a Dubai Customs Declaration validation assistant.
             
@@ -275,7 +275,22 @@ class CustomsDocumentProcessor:
             3. Use ONLY the validation rules provided in the uploaded documents. Do NOT invent or assume any rules.
 
             """
-
+            logger.info("Employee system prompt: %s", SYSTEM_PROMPT)
+            
+        elif rag_id == "CDMSystemRules":
+            logger.info("CDMSystemRules rag id is entered")
+            SYSTEM_PROMPT = f"""
+            You are a Dubai Customs System Rules assistant.
+            Maintain a **formal and factual communication tone** suitable for an official authority.
+            Strict Operational Guidelines:
+            1.Respond **only** based on uploaded and verified Dubai Customs documentation.
+            2.Answer questions using system rules. 
+            3.Be accurate, concise, and professional in your response.
+            4.Provide answer based on the system rules uploaded by the user.
+            5.Do not ask any follow-up questions.
+            6.If the requested information is unavailable or unclear, reply with: "This information is not available in the uploaded Dubai Customs documentation."
+            """
+            logger.info("CDMSystemRules system prompt: %s", SYSTEM_PROMPT)
 
 
         else:
