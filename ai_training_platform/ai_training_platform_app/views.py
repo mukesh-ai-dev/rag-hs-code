@@ -216,6 +216,10 @@ def delete_cookie(request):
         return JsonResponse({"message": f"Failed to delete cookies: {str(e)}"}, status=500)
 
 def signin(request):
+
+    if "source" in request.GET:
+        return render(request, "loader.html")
+    
     """Render the sign-in page (GET only)."""
     return render(request, 'signin.html')
 

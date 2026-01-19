@@ -3,7 +3,7 @@
 {% block content %}
 
     <style>
-        .main_wrapper{
+        .main_wrapper {
             background-image: url("{% static 'assets/media/bg/bg-10.png' %}");
             background-repeat: no-repeat;
             background-position: center;
@@ -14,103 +14,84 @@
             margin-top: .25rem !important;
             font-size: .875em !important;
             color: #dc3545 !important;
-        }        
+        }
     </style>
 
     <div class="container-xxl px-2">
-    <div class="auth_main d-flex justify-content-center align-items-center">
-        <div class="login-container w-100 {% if sign_up == True %} right-panel-active {% endif %}" id="login-container">
-            <div class="form_container sign-up-container col-12 col-md-6">
-                <form id="signup-form" class="row g-3 form_field needs-validation" method="post" action="{% url 'signup' %}"
-                novalidate>
-                {% csrf_token %}
-                <div class="auth_header">
-                    <h2 class="mt-4 mb-2 mb-xxl-4 fs-3">Sign Up</h2>
-                    <p class="already_signin">
-                        Already have an account?
-                        <span id="signIn" class="p-0 signIn"><strong>Login</strong></span>
-                    </p>
-                </div>
-                
-                <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
-                <div class="col-md-6">
-                    <label for="firstName" class="form-label">First Name</label>
-                    <input type="text" pattern="[A-Za-z\s]+" class="form-control"
-                    id="firstName" name="firstName" placeholder="Ex:- John" value="" required>
-                    <label id="firstNameError" class="error error-message" for="firstName" style="display: none;"></label>
-                </div>
-                <div class="col-md-6">
-                    <label for="lastName" class="form-label">Last Name</label>
-                    <input type="text" pattern="[A-Za-z\s]+" class="form-control "
-                    id="lastName" name="lastName" placeholder="Ex:- Wright" value="" required>
-                    <label id="lastNameError" class="error error-message" for="lastName" style="display: none;"></label>
-                </div>
-                <div class="col-12">
-                    <label for="email" class="form-label">Email</label>
-                    <input type="email" class="form-control" id="email" name="email"
-                    placeholder="example@email.com" required>
-                    <!-- <div class="invalid-feedback"> {% if error %}{{ error }}{% else %}Please enter a valid email.{% endif %} </div> -->
-                    <!-- <div class="valid-feedback">Looks good!</div> -->
-                    <label id="emailError" class="error error-message" for="email" style="display: none;"></label>
-                </div>
-                <div class="col-12">
-                    <label for="password" class="form-label">Password</label>
-                    <div class="position-relative password_wrapper">
-                    <input type="password" class="form-control" id="password"
-                        name="password" placeholder="xxxxxxxxxx" required>
-                    <div class="input-group-append toggle-password position-absolute top-0 end-0">
-                        <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
-                    </div>
-                    </div>
-                    <label id="passwordError" class="error error-message" for="password" style="display: none;"></label>
-                </div>
-                <div class="col-12">
-                    <label for="confirmPassword" class="form-label">Confirm Password</label>
-                    <div class="position-relative password_wrapper">
-                    <input type="password" class="form-control" 
-                        id="confirmPassword" name="confirm_password" placeholder="xxxxxxxxxx" required>
-                    <div class="input-group-append toggle-password position-absolute top-0 end-0">
-                        <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
-                    </div>
-                    </div>
-                    <label id="confirmPasswordError" class="error error-message" for="confirmPassword" style="display: none;"></label>
-                </div>
-
-                <div class="col-lg-12 col-12">
-                    <label for="contactNo" class="label-name mb-2">Contact no</label>
-                    <div class="input-group gap-2">
-                    <!-- <span class="input-group-text flag-dropdown w-20 p-0 border-end-0" id="basic-addon1">
-                        <input type="tel" id="country-code" name="country-code"
-                        class="form-control label-field bg-transparent no-border" placeholder="+xxx">
-                    </span> -->
-                    <!-- <input type="tel" id="country-code" name="countryCode"
-                        class="form-control label-field bg-transparent no-border" placeholder="+xxx"> -->
-                    <div class="countrycode-wrap">
-                        <div class="dropdown" id="countryDropdown">
-                            <div class="dropdown-toggle" id="selectedCountry">Select a country</div>
-                            <div class="dropdown-menu">
-                              <input type="text" class="search-input" placeholder="Search countries..." oninput="filterOptions(event)">
-                              <div id="optionsContainer"></div>
-                            </div>
+        <div class="auth_main d-flex justify-content-center align-items-center">
+            <div class="login-container w-100 {% if sign_up == True %} right-panel-active {% endif %}" id="login-container">
+                <div class="form_container sign-up-container col-12 col-md-6">
+                    <form id="signup-form" class="row g-3 form_field needs-validation" method="post" action="{% url 'signup' %}" novalidate>
+                        {% csrf_token %}
+                        <div class="auth_header">
+                            <h2 class="mt-4 mb-2 mb-xxl-4 fs-3">Sign Up</h2>
+                            <p class="already_signin">
+                                Already have an account?
+                                <span id="signIn" class="p-0 signIn"><strong>Login</strong></span>
+                            </p>
                         </div>
-                    </div>
-                    <input type="hidden" id="countryCodeHidden" name="countryCode" value="+971">
-                    <input type="tel" id="contactNo" name="contactNo" class="form-control contact-input" placeholder="xxxxxxxxxx"
-                        required>
-                    </div>
-                    <label id="contactNoError" class="error error-message" for="contactNo" style="display: none;"></label>
+
+                        <input type="hidden" id="g-recaptcha-response" name="g-recaptcha-response">
+                        <div class="col-md-6">
+                            <label for="firstName" class="form-label">First Name</label>
+                            <input type="text" pattern="[A-Za-z\s]+" class="form-control" id="firstName" name="firstName" placeholder="Ex:- John" value="" required>
+                            <label id="firstNameError" class="error error-message" for="firstName" style="display: none;"></label>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="lastName" class="form-label">Last Name</label>
+                            <input type="text" pattern="[A-Za-z\s]+" class="form-control" id="lastName" name="lastName" placeholder="Ex:- Wright" value="" required>
+                            <label id="lastNameError" class="error error-message" for="lastName" style="display: none;"></label>
+                        </div>
+                        <div class="col-12">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="example@email.com" required>
+                            <label id="emailError" class="error error-message" for="email" style="display: none;"></label>
+                        </div>
+                        <div class="col-12">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="position-relative password_wrapper">
+                                <input type="password" class="form-control" id="password" name="password" placeholder="xxxxxxxxxx" required>
+                                <div class="input-group-append toggle-password position-absolute top-0 end-0">
+                                    <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
+                                </div>
+                            </div>
+                            <label id="passwordError" class="error error-message" for="password" style="display: none;"></label>
+                        </div>
+                        <div class="col-12">
+                            <label for="confirmPassword" class="form-label">Confirm Password</label>
+                            <div class="position-relative password_wrapper">
+                                <input type="password" class="form-control" id="confirmPassword" name="confirm_password" placeholder="xxxxxxxxxx" required>
+                                <div class="input-group-append toggle-password position-absolute top-0 end-0">
+                                    <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
+                                </div>
+                            </div>
+                            <label id="confirmPasswordError" class="error error-message" for="confirmPassword" style="display: none;"></label>
+                        </div>
+                        <div class="col-lg-12 col-12">
+                            <label for="contactNo" class="label-name mb-2">Contact no</label>
+                            <div class="input-group gap-2">
+                                <div class="countrycode-wrap">
+                                    <div class="dropdown" id="countryDropdown">
+                                        <div class="dropdown-toggle" id="selectedCountry">Select a country</div>
+                                        <div class="dropdown-menu">
+                                            <input type="text" class="search-input" placeholder="Search countries..." oninput="filterOptions(event)">
+                                            <div id="optionsContainer"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input type="hidden" id="countryCodeHidden" name="countryCode" value="+971">
+                                <input type="tel" id="contactNo" name="contactNo" class="form-control contact-input" placeholder="xxxxxxxxxx" required>
+                            </div>
+                            <label id="contactNoError" class="error error-message" for="contactNo" style="display: none;"></label>
+                        </div>
+
+                        <div id="signupMessage" class="text-center mt-2 profile_process" style="display:none;">Your profile is under process. Please wait for the mail.</div>
+                        <div class="d-flex justify-content-center">
+                            <button id="signupButton" class="btn-primary border-0 signupButton text-white fs-6 my-2" type="submit">Sign Up</button>
+                        </div>
+                    </form>
                 </div>
-               
-                <div id="signupMessage" class="text-center mt-2 profile_process" style="display:none;">Your profile is under
-                    process. Please wait for the mail.</div>
-                <div class="d-flex justify-content-center">
-                    <button id="signupButton" class="btn-primary border-0 signupButton text-white fs-6 my-2" type="submit">Sign Up</button>
-                </div>
-                </form>
-            </div>
-            <div class="form_container sign-in-container col-12 col-md-6 mt-4">
-                <!-- <form id="loginForm" method="put" class="row g-3 form_field"> -->
-                    
+                <div class="form_container sign-in-container col-12 col-md-6 mt-4">
                     <div class="auth_header text-center">
                         <h2 class="mt-4 mb-3 primary-text">Sign In</h2>
                         <p class="align-middle already_signin primary-text">
@@ -118,161 +99,111 @@
                             <span id="signUp" class="p-0 primary-text signUp"><strong>Create account</strong></span>
                         </p>
                     </div>
-                    <!-- <div class="col-12">
-                        <label for="email" class="form-label">Email</label>
-                        <input type="email" class="form-control " id="email" name="email"
-                        placeholder="example@email.com" required>
-                        <div class="invalid-feedback"> errors.email </div>
-                        <div class="valid-feedback">Looks good!</div>
-                    </div>
-
-                    <div class="col-12">
-                        <label for="password" class="form-label">Password</label>
-                        <div class="position-relative password_wrapper">
-                        <input type="password" class="form-control" id="password"
-                            name="password" placeholder="xxxxxxxxxx" required>
-                        <div class="input-group-append toggle-password position-absolute top-0 end-0">
-                            <span class="input-group-text mdi mdi-eye-outline py-1 bg-transparent border-0"></span>
-                        </div>
-                        </div>
-                    </div> -->
                     <div class="gap-2 d-flex justify-content-center">
-                        <button class="btn-primary border-0 talisman-btn" id="connect_wallet" >SignIn With Wallet</button>
-                       </div>
-
-                       <!-- <div class="gap-2 d-flex justify-content-center mt-4">
-                        <button class="btn-primary border-0 talisman-btn" style="padding: 1rem 3.5rem;" id="download_extension" >Download Extension</button>
-                       </div> -->
-   
-                       <input type="hidden" name="next" value="" />
-                         <p id="error-message" class="text-danger d-none"></p>    
-                       <div class="forgot_password d-flex justify-content-center mt-3">
-                           <a href="" class="p-0 primary-text text-decoration-none">Forgot Password?</a>
+                        <button class="btn-primary border-0 talisman-btn" id="connect_wallet">SignIn With Wallet</button>
                     </div>
-                    <!-- <div class="d-flex justify-content-center">
-                    <button id="signupButton" class="btn-primary border-0 signupButton text-white fs-6 my-3" type="submit">Login</button>
-                    </div> -->
-                <!-- </form> -->
-            </div>
-            <div class="overlay-container">
-                <div class="overlay-login">
-                    <div class="overlay-panel overlay-left">
-                        <h2 class="mb-2">Welcome to the world of intelligent innovation</h2>
-                        <!-- <p class="mb-0">Invest in your future-start your journey as a<br />
-                        warehouse owner</p> -->
-                        <div class="form-img-wrapper p-5">
-                            <img src="{% static 'assets/media/images/ai.svg' %}" alt="" class="img-fluid" style="height: 232px; width: auto;">
-                        </div>
-                        <div class="text-center d-flex flex-column justify-content-center align-items-center">
-                            <p class="already_signin">
-                                Already have an account?
-                                <span  class="p-0 text-white signIn"><strong>Login</strong></span>
-                            </p>
-                            <button class="toggle-form mt-2 signIn" id="signIn"><img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid"></button>
-                            <a href="{% url 'upload_documents' %}" class="toggle-form mt-2 text-dark  text-decoration-none d-flex align-items mt-3" style="cursor: pointer; border-radius: 25px; padding: 5px 18px; width: auto; display: flex; align-items: center;"><i class="fa fa-home pe-1" aria-hidden="true"></i>Home</a>
-                        </div>
-                        <div class="ai-curve z-n1">
-                            <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
-                        </div>
+                    <input type="hidden" name="next" value="" />
+                    <p id="error-message" class="text-danger d-none"></p>
+                    <div class="forgot_password d-flex justify-content-center mt-3">
+                        <a href="" class="p-0 primary-text text-decoration-none">Forgot Password?</a>
                     </div>
-                    <div class="overlay-panel overlay-right">
-                        <h2 class="mb-2">Welcome to the world of intelligent innovation</h2>
-                        <!-- <p class="mb-0">Invest in your future-start your journey as a <br /> 
-                        warehouse owner</p> -->
-                        <div class="form-img-wrapper p-5">
-                            <img src="{% static 'assets/media/images/ai.svg' %}" alt="img" class="img-fluid" style="height: 232px; width: auto;">
+                </div>
+                <div class="overlay-container">
+                    <div class="overlay-login">
+                        <div class="overlay-panel overlay-left">
+                            <h2 class="mb-2">Welcome to the world of intelligent innovation</h2>
+                            <div class="form-img-wrapper p-5">
+                                <img src="{% static 'assets/media/images/ai.svg' %}" alt="" class="img-fluid" style="height: 232px; width: auto;">
+                            </div>
+                            <div class="text-center d-flex flex-column justify-content-center align-items-center">
+                                <p class="already_signin">
+                                    Already have an account?
+                                    <span class="p-0 text-white signIn"><strong>Login</strong></span>
+                                </p>
+                                <button class="toggle-form mt-2 signIn" id="signIn">
+                                    <img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid">
+                                </button>
+                                <a href="{% url 'upload_documents' %}" class="toggle-form mt-2 text-dark text-decoration-none d-flex align-items mt-3" style="cursor: pointer; border-radius: 25px; padding: 5px 18px; width: auto; display: flex; align-items: center;">
+                                    <i class="fa fa-home pe-1" aria-hidden="true"></i>Home
+                                </a>
+                            </div>
+                            <div class="ai-curve z-n1">
+                                <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
+                            </div>
                         </div>
-                        <div class="text-center d-flex flex-column justify-content-center align-items-center">
-                            <p class="already_signin">
-                                Don't have an account?
-                                <span  class="p-0 text-white signUp"><strong>Create now</strong></span>
-                            </p>
-                            <button class="toggle-form mt-2 signUp" id="signUp" style="transform: rotate(180deg);">
-                                <img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid">
-                            </button>
-                            <a href="{% url 'upload_documents' %}" class="toggle-form mt-2 text-dark  text-decoration-none d-flex align-items mt-3" style="cursor: pointer; border-radius: 25px; padding: 5px 18px; width: auto; display: flex; align-items: center;"><i class="fa fa-home pe-1" aria-hidden="true"></i>Home</a>
-                        </div> 
-                        <div class="ai-curve z-n1">
-                            <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
+                        <div class="overlay-panel overlay-right">
+                            <h2 class="mb-2">Welcome to the world of intelligent innovation</h2>
+                            <div class="form-img-wrapper p-5">
+                                <img src="{% static 'assets/media/images/ai.svg' %}" alt="img" class="img-fluid" style="height: 232px; width: auto;">
+                            </div>
+                            <div class="text-center d-flex flex-column justify-content-center align-items-center">
+                                <p class="already_signin">
+                                    Don't have an account?
+                                    <span class="p-0 text-white signUp"><strong>Create now</strong></span>
+                                </p>
+                                <button class="toggle-form mt-2 signUp" id="signUp" style="transform: rotate(180deg);">
+                                    <img src="{% static 'assets/media/images/arrow-icon.svg' %}" alt="img" class="img-fluid">
+                                </button>
+                                <a href="{% url 'upload_documents' %}" class="toggle-form mt-2 text-dark text-decoration-none d-flex align-items mt-3" style="cursor: pointer; border-radius: 25px; padding: 5px 18px; width: auto; display: flex; align-items: center;">
+                                    <i class="fa fa-home pe-1" aria-hidden="true"></i>Home
+                                </a>
+                            </div>
+                            <div class="ai-curve z-n1">
+                                <img src="{% static 'assets/media/images/ai-curve.png' %}" alt="img" class="img-fluid">
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-    
-    </div>
-    <!--Desktop wallet download model start-->
-        <!-- Bootstrap Modal -->
-<div class="modal fade" id="downloadPrompt" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg">
-    <div class="modal-content p-4 rounded-3">
-      
-      <!-- Close Button -->
-      <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
-      
-      <!-- Logo -->
-      <div class="text-center mb-4">
-        <img src="{% static 'assets/uploads/dubai-custom-logo-sml.svg' %}" alt="Dubai Customs" class="h-12">
-      </div>
 
-      <!-- Illustration -->
-      <div class="text-center mb-4">
-        <img src="{% static 'assets/uploads/no-dubai-custom-app-found.svg' %}" alt="No App Found" class="h-52">
-      </div>
-
-      <!-- Message -->
-      <p class="text-center color-theme fs-5 fw-medium mb-4">
-        No Dubai Customs app found. Please download it to proceed.
-      </p>
-
-      <!-- Buttons Section -->
-      <div class="d-flex align-items-center justify-content-center gap-4">
-        
-        <!-- Extension -->
-        <div class="text-center">
-          <p class="small text-muted mb-2">Download Browser Extension</p>
-          <button onclick="window.open('{{ extension_download_link }}','_blank')" 
-            class="btn btn-dark px-4 py-2">
-            <img src="{% static 'assets/uploads/download-icon.svg' %}" class="h-4 me-2" alt="">
-            Extension
-          </button>
+    <div class="modal fade" id="downloadPrompt" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content p-4 rounded-3">
+                <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="text-center mb-4">
+                    <img src="{% static 'assets/uploads/dubai-custom-logo-sml.svg' %}" alt="Dubai Customs" class="h-12">
+                </div>
+                <div class="text-center mb-4">
+                    <img src="{% static 'assets/uploads/no-dubai-custom-app-found.svg' %}" alt="No App Found" class="h-52">
+                </div>
+                <p class="text-center color-theme fs-5 fw-medium mb-4">
+                    No Dubai Customs app found. Please download it to proceed.
+                </p>
+                <div class="d-flex align-items-center justify-content-center gap-4">
+                    <div class="text-center">
+                        <p class="small text-muted mb-2">Download Browser Extension</p>
+                        <button onclick="window.open('{{ extension_download_link }}','_blank')" class="btn btn-dark px-4 py-2">
+                            <img src="{% static 'assets/uploads/download-icon.svg' %}" class="h-4 me-2" alt="">
+                            Extension
+                        </button>
+                    </div>
+                    <div class="fw-semibold text-muted">OR</div>
+                    <div class="text-center">
+                        <p class="small text-muted mb-2">Download Desktop App</p>
+                        <button onclick="window.open('{{ desktop_wallet_url }}','_blank')" class="btn btn-dark px-4 py-2">
+                            <img src="{% static 'assets/uploads/download-icon.svg' %}" class="h-4 me-2" alt="">
+                            Desktop App
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <!-- OR Separator -->
-        <div class="fw-semibold text-muted">OR</div>
-
-        <!-- Desktop App -->
-        <div class="text-center">
-          <p class="small text-muted mb-2">Download Desktop App</p>
-          <button onclick="window.open('{{ desktop_wallet_url }}','_blank')" 
-            class="btn btn-dark px-4 py-2">
-            <img src="{% static 'assets/uploads/download-icon.svg' %}" class="h-4 me-2" alt="">
-            Desktop App
-          </button>
-        </div>
-      </div>
     </div>
-  </div>
-</div>
-
-    <!--Desktop wallet download model End-->
 
     <script>
         optionsContainer.addEventListener("click", (e) => {
             const selectedCode = getSelectedCountryCode();
-
             document.getElementById("countryCodeHidden").value = selectedCode;
         });
+
         function getSelectedCountryCode() {
             const selected = document.getElementById("selectedCountry");
             const text = selected.textContent.trim();
-
-            // Extract country code using RegExp (e.g., +971, +91, etc.)
             const match = text.match(/\+\d+/);
-
             if (match) {
-                return match[0]; // e.g., "+971"
+                return match[0];
             } else {
                 return null;
             }
@@ -281,21 +212,12 @@
         const countryCode = getSelectedCountryCode();
     </script>
 
-    <!-- <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const downloadButton = document.getElementById("download_extension");
-            downloadButton.addEventListener("click", function () {
-                window.open("{{extension_url}}/{{ extension_id }}", "_blank");
-            });
-        });
-    </script> -->
-
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const signupForm = document.getElementById('signup-form');
             const signupButton = document.getElementById('signupButton');
             const emailErrorLabel = document.getElementById('emailError');
-        
+
             const fields = {
                 firstName: {
                     element: document.getElementById('firstName'),
@@ -353,14 +275,12 @@
             Object.keys(fields).forEach(key => {
                 fields[key].element.addEventListener('keyup', () => {
                     validateField(key);
-                    // Revalidate confirm password on both password and confirm fields
                     if (key === 'password' || key === 'confirmPassword') {
                         validateField('confirmPassword');
                     }
                 });
             });
-        
-            // On form submit
+
             signupForm.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 let isFormValid = true;
@@ -418,13 +338,11 @@
     </script>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- <script src="{% static 'assets/js/jquery.js' %}"></script> -->
     <script src="{% static 'assets/js/bootstrap.bundle.min.js' %}"></script>
     <script type="text/javascript" src="{% static 'assets/js/custom.js' %}"></script>
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            // Trigger the popup logic
             {% if request.session.popup_flag %}
                 {% if not request.session.name and 'octa ai' not in request.session.services %}
                     Swal.fire({
@@ -433,12 +351,11 @@
                         text: 'Please configure your wallet and ensure you have permissions to access this service',
                         confirmButtonText: 'Proceed'
                     }).then(function() {
-                        // Send an AJAX request to reset popup_flag
                         fetch("{% url 'reset_popup_flag' %}", {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                'X-CSRFToken': '{{ csrf_token }}'  // Include CSRF token for safety
+                                'X-CSRFToken': '{{ csrf_token }}'
                             },
                             body: JSON.stringify({ reset: true })
                         });
@@ -450,12 +367,11 @@
                         text: 'Please configure your wallet',
                         confirmButtonText: 'Proceed'
                     }).then(function() {
-                        // Send an AJAX request to reset popup_flag
                         fetch("{% url 'reset_popup_flag' %}", {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                'X-CSRFToken': '{{ csrf_token }}'  // Include CSRF token for safety
+                                'X-CSRFToken': '{{ csrf_token }}'
                             },
                             body: JSON.stringify({ reset: true })
                         });
@@ -467,12 +383,11 @@
                         text: 'You don\'t have permissions to access this service, contact our management',
                         confirmButtonText: 'Proceed'
                     }).then(function() {
-                        // Send an AJAX request to reset popup_flag
                         fetch("{% url 'reset_popup_flag' %}", {
                             method: 'POST',
                             headers: {
                                 'Content-Type': 'application/json',
-                                'X-CSRFToken': '{{ csrf_token }}'  // Include CSRF token for safety
+                                'X-CSRFToken': '{{ csrf_token }}'
                             },
                             body: JSON.stringify({ reset: true })
                         });
@@ -481,360 +396,306 @@
             {% endif %}
         });
     </script>
-      
+
     <script type="module">
+        const { WalletManager, DesktopWalletManager } = await import("/proxy/walletmanager.js");
 
-    let cndurl = "{{CDN_URL}}"; 
-    const { WalletManager, DesktopWalletManager } = await import(cndurl);
-    //import { WalletManager } from "/proxy/walletmanager.js";
+        const extensionId = "{{ extension_id }}";
+        const iamUrl = "{{ iam_url }}";
+        const downloadUrl = "{{ extension_download_link }}";
+        let modal = new bootstrap.Modal(document.getElementById('downloadPrompt'));
 
+        const walletManager = new WalletManager(extensionId);
+        const desktopWalletManager = new DesktopWalletManager();
 
-    const extensionId = "{{ extension_id }}";
-    console.log("Extension ID:", extensionId);
-    const iamUrl = "{{ iam_url }}";
-    const downloadUrl = "{{ extension_download_link }}";
-    let modal = new bootstrap.Modal(document.getElementById('downloadPrompt'));
+        desktopWalletManager.resetConfiguration({
+            ports: [{{ desktop_wallet_ports }}],
+            protocol: "{{ desktop_wallet_protocol }}"
+        });
 
-
-    const walletManager = new WalletManager(extensionId);
-    const desktopWalletManager = new DesktopWalletManager();
-    const connectButton = document.getElementById("connect_wallet");
-
-
-    connectButton.disabled = false;
-
-
-    connectButton.addEventListener("click", async () => {
-      connectButton.disabled = true;
-      connectButton.innerText = "Connecting...";
-
-
-      try {
-        const isExtensionDetected = await walletManager.detectExtension();
-        console.log("Extension detected:", isExtensionDetected);
-
-
-        if (isExtensionDetected) {
-          await connectUsingExtension();
-        } else {
-          await connectUsingDesktopApp();
-        }
-      } catch (error) {
-        console.error("Connection error:", error);
-        showError("Something went wrong during wallet connection.");
-      } finally {
+        const connectButton = document.getElementById("connect_wallet");
         connectButton.disabled = false;
-        connectButton.innerText = "Connect Wallet";
-      }
-    });
 
+        connectButton.addEventListener("click", async () => {
+            connectButton.disabled = true;
+            connectButton.innerText = "Connecting...";
 
-    async function connectUsingExtension() {
-      try {
-        console.log("Extension connecting...");
-        let walletResponse = await walletManager.connectWallet();        
-        let authToken = walletResponse.authToken;
-        let refreshToken = walletResponse.refreshToken;
-        let accessToken = walletResponse.accessToken;
-        let role= walletResponse.role;        
-        console.log("Extension auth token:", authToken);
-        if (!authToken) {
-          setTimeout(() => location.reload(), 5000);
-          return;
+            try {
+                const isExtensionDetected = await walletManager.detectExtension();
+                if (isExtensionDetected) {
+                    await connectUsingExtension();
+                } else {
+                    await connectUsingDesktopApp();
+                }
+            } catch (error) {
+                console.error("Connection error:", error);
+                showError("Something went wrong during wallet connection.");
+            } finally {
+                connectButton.disabled = false;
+                connectButton.innerText = "Connect Wallet";
+            }
+        });
+
+        async function connectUsingExtension() {
+            try {
+                let walletResponse = await walletManager.connectWallet();
+                let authToken = walletResponse.authToken;
+                let refreshToken = walletResponse.refreshToken;
+                let accessToken = walletResponse.accessToken;
+                let role = walletResponse.role;
+                if (!authToken) {
+                    setTimeout(() => location.reload(), 5000);
+                    return;
+                }
+
+                const response = await sendTokenToServer(authToken);
+                if (response.success) {
+                    sessionStorage.setItem('hasFetchedRecentMessages', false);
+                    window.location.href = '/employee_landing';
+                } else {
+                    showError(response.message || "Authentication failed.");
+                }
+            } catch (err) {
+                console.error("Extension connection failed:", err);
+                showError("Failed to connect with browser extension.");
+            }
         }
 
-
-        const response = await sendTokenToServer(authToken);
-        if (response.success) {
-          sessionStorage.setItem('hasFetchedRecentMessages', false);
-          window.location.href = '/employee_landing';
-        } else {
-          showError(response.message || "Authentication failed.");
+        async function connectUsingDesktopApp() {
+            try {
+                const result = await handleConnectButton();
+                if (result.success) {
+                    const response = await sendTokenToServer(result.token);
+                    if (response.success) {
+                        sessionStorage.setItem('hasFetchedRecentMessages', false);
+                        window.location.href = '/employee_landing';
+                    } else {
+                        showError(response.message || "Authentication failed.");
+                    }
+                } else {
+                    if (result.error == 'App not found') {
+                        modal.show();
+                    } else {
+                        showError(result.message);
+                    }
+                }
+            } catch (err) {
+                console.error("Desktop app connection failed:", err);
+                showError("Unable to connect with the Finloge desktop app.");
+            }
         }
-      } catch (err) {
-        console.error("Extension connection failed:", err);
-        showError("Failed to connect with browser extension.");
-      }
-    }
 
+        async function handleConnectButton() {
+            try {
+                desktopWalletManager.resetConfiguration({
+                    ports: [{{ desktop_wallet_ports }}],
+                    protocol: "{{ desktop_wallet_protocol }}"
+                });
 
-    async function connectUsingDesktopApp() {
-      try {
-        const result = await handleConnectButton();
-
-
-        if (result.success) {
-          const response = await sendTokenToServer(result.token);
-          if (response.success) {
-            sessionStorage.setItem('hasFetchedRecentMessages', false);
-            window.location.href = '/employee_landing';
-          } else {
-            showError(response.message || "Authentication failed.");
-          }
-        }
-        else {
-          if (result.error == 'App not found') {
-            modal.show();
-          }
-          else showError(result.message);
-        }
-      } catch (err) {
-        console.error("Desktop app connection failed:", err);
-        showError("Unable to connect with the Finloge desktop app.");
-      }
-    }
-
-
-    async function handleConnectButton() {
-        try {
-
-
-            // First, try to find if app is already running
-            const activePortResult = await desktopWalletManager.findActivePort();
-
-
-            if (activePortResult.success) {
-                // App is running, connect directly
-                const connectResult = await desktopWalletManager.connectToApp(activePortResult.port);
-
-
+                const activePortResult = await desktopWalletManager.findActivePort();
+                if (activePortResult.success) {
+                    const connectResult = await desktopWalletManager.connectToApp(activePortResult.port);
+                    return {
+                        success: connectResult.success,
+                        message: connectResult.success
+                            ? 'Connected successfully'
+                            : connectResult.userRejected
+                                ? 'Connection request denied by user'
+                                : `Connection failed: ${connectResult.error}`,
+                        token: connectResult.token || null,
+                        error: connectResult.error || null,
+                        userRejected: connectResult.userRejected || false
+                    };
+                } else {
+                    const launchConnectResult = await desktopWalletManager.launchAndConnect();
+                    const connectResult = launchConnectResult.connectResult || {};
+                    return {
+                        success: launchConnectResult.success,
+                        message: launchConnectResult.success
+                            ? 'Connected successfully'
+                            : connectResult.userRejected
+                                ? 'Connection request denied by user'
+                                : `Failed: ${launchConnectResult.error}`,
+                        token: launchConnectResult.token || null,
+                        error: launchConnectResult.error || null,
+                        userRejected: connectResult.userRejected || false
+                    };
+                }
+            } catch (error) {
+                console.error('Connect button error:', error);
+                walletManager.resetConnectionState();
                 return {
-                    success: connectResult.success,
-                    message: connectResult.success
-                        ? 'Connected successfully'
-                        : connectResult.userRejected
-                            ? 'Connection request denied by user'
-                            : `Connection failed: ${connectResult.error}`,
-                    token: connectResult.token || null,
-                    error: connectResult.error || null,
-                    userRejected: connectResult.userRejected || false
-                };
-            } else {
-                // App is not running, launch and connect
-                const launchConnectResult = await desktopWalletManager.launchAndConnect();
-                const connectResult = launchConnectResult.connectResult || {};
-
-
-                return {
-                    success: launchConnectResult.success,
-                    message: launchConnectResult.success
-                        ? 'Connected successfully'
-                        : connectResult.userRejected
-                            ? 'Connection request denied by user'
-                            : `Failed: ${launchConnectResult.error}`,
-                    token: launchConnectResult.token || null,
-                    error: launchConnectResult.error || null,
-                    userRejected: connectResult.userRejected || false
+                    success: false,
+                    message: error.message.includes('denied') || error.message.includes('rejected')
+                        ? 'Connection request denied by user'
+                        : `Error: ${error.message}`,
+                    token: null,
+                    error: error.message,
+                    userRejected: error.message.includes('denied') || error.message.includes('rejected')
                 };
             }
-        } catch (error) {
-            console.error('Connect button error:', error);
-
-
-            // Reset connection state to ensure clean state for next attempt
-            walletManager.resetConnectionState();
-
-
-            return {
-                success: false,
-                message: error.message.includes('denied') || error.message.includes('rejected')
-                    ? 'Connection request denied by user'
-                    : `Error: ${error.message}`,
-                token: null,
-                error: error.message,
-                userRejected: error.message.includes('denied') || error.message.includes('rejected')
-            };
         }
-    }
-    async function sendTokenToServer(token) {
-      try {
-        const res = await fetch("/fetch/user/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ token }),
-        });
-        const data = await res.json();
-        return { success: res.status === 200, ...data };
-      } catch (err) {
-        console.error("Error sending token to server:", err);
-        return { success: false, message: "Server communication failed." };
-      }
-    }
 
+        async function sendTokenToServer(token) {
+            try {
+                const res = await fetch("/fetch/user/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ token }),
+                });
+                const data = await res.json();
+                return { success: res.status === 200, ...data };
+            } catch (err) {
+                console.error("Error sending token to server:", err);
+                return { success: false, message: "Server communication failed." };
+            }
+        }
 
-    function showError(message) {
-      Swal.fire({
-        text: message,
-        icon: "warning",
-        confirmButtonText: "OK",
-        customClass: {
-          confirmButton: "confirmbtn sweetdanger",
-        },
-      }).then(() => location.reload());
-    }
+        function showError(message) {
+            Swal.fire({
+                text: message,
+                icon: "warning",
+                confirmButtonText: "OK",
+                customClass: {
+                    confirmButton: "confirmbtn sweetdanger",
+                },
+            }).then(() => location.reload());
+        }
 
-    // Notify extension on refresh or disconnect
-    let current_window = window.location.href;
-    window.addEventListener("beforeunload", () => {
-      const action = "tab_refreshed";
-      const data = { tabId: window.tabId };
-      if (
-        current_window.includes("index") ||
-        current_window.includes("connect")
-      ) {
-        window.postMessage(
-          {
-            type: "TO_EXTENSION",
-            action,
-            payload: data,
-          },
-          "*"
-        );
-      }
-    });
-  </script>
-
-    <!-- <script>
         let current_window = window.location.href;
         window.addEventListener("beforeunload", () => {
             const action = "tab_refreshed";
             const data = { tabId: window.tabId };
-            // chrome.runtime.sendMessage({ action: "tab_refreshed", tabId: window.tabId });
-            if (current_window.includes("index") || current_window.includes("connect")) {
+            if (
+                current_window.includes("index") ||
+                current_window.includes("connect")
+            ) {
                 window.postMessage(
                     {
-                    type: "TO_EXTENSION",
-                    action,
-                    payload: data,
+                        type: "TO_EXTENSION",
+                        action,
+                        payload: data,
                     },
                     "*"
                 );
             }
         });
-    </script> -->
-
-<!-- toggle-form-banner Js -->
- 
-<script>
-    const signUpButtons = document.querySelectorAll('.signUp');
-    const signInButtons = document.querySelectorAll('.signIn');
-    const container = document.querySelector('.login-container');
-    
-    // Add event listeners to all "Sign Up" buttons
-    signUpButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            container.classList.add('right-panel-active');
-    
-            if (window.innerWidth <= 576) {
-                container.classList.add('sign-up-active');
-            }
-        });
-    });
-    
-    // Add event listeners to all "Sign In" buttons
-    signInButtons.forEach(button => {
-        button.addEventListener('click', () => {
-            container.classList.remove('right-panel-active');
-    
-            if (window.innerWidth <= 576) {
-                container.classList.remove('sign-up-active');
-            }
-        });
-    });
     </script>
 
     <script>
-        // Toggle password visibility
-        document.querySelectorAll('.toggle-password').forEach(function (toggle) {
-        toggle.addEventListener('click', function () {
-            const passwordInput = this.closest('.password_wrapper').querySelector('input');
-            const type = passwordInput.type === 'password' ? 'text' : 'password';
-            passwordInput.type = type;
-            this.querySelector('.mdi').classList.toggle('mdi-eye-outline');
-            this.querySelector('.mdi').classList.toggle('mdi-eye-off-outline');
+        const signUpButtons = document.querySelectorAll('.signUp');
+        const signInButtons = document.querySelectorAll('.signIn');
+        const container = document.querySelector('.login-container');
+
+        signUpButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                container.classList.add('right-panel-active');
+                if (window.innerWidth <= 576) {
+                    container.classList.add('sign-up-active');
+                }
+            });
         });
+
+        signInButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                container.classList.remove('right-panel-active');
+                if (window.innerWidth <= 576) {
+                    container.classList.remove('sign-up-active');
+                }
+            });
         });
     </script>
 
-<script>
-    const getFlagEmoji = (countryCode) => {
-    return countryCode
-        .toUpperCase()
-        .split('')
-        .map(char => String.fromCodePoint(127397 + char.charCodeAt()))
-        .join('');
-    };
-
-    const dropdown = document.getElementById('countryDropdown');
-    const selected = document.getElementById('selectedCountry');
-    const optionsContainer = document.getElementById('optionsContainer');
-    let countries = [];
-
-    function renderOptions(filter = "") {
-    optionsContainer.innerHTML = "";
-    countries
-        .filter(c =>
-            c.name.toLowerCase().includes(filter.toLowerCase()) ||
-            c.phone.toLowerCase().includes(filter.toLowerCase())
-        )
-        .forEach(c => {
-            const option = document.createElement('div');
-            option.className = 'option';
-            option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.name} ${c.phone}`;
-            option.onclick = () => {
-            selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.phone}`;
-            dropdown.classList.remove('open');
-            };
-            optionsContainer.appendChild(option);
+    <script>
+        document.querySelectorAll('.toggle-password').forEach(function (toggle) {
+            toggle.addEventListener('click', function () {
+                const passwordInput = this.closest('.password_wrapper').querySelector('input');
+                const type = passwordInput.type === 'password' ? 'text' : 'password';
+                passwordInput.type = type;
+                this.querySelector('.mdi').classList.toggle('mdi-eye-outline');
+                this.querySelector('.mdi').classList.toggle('mdi-eye-off-outline');
+            });
         });
-    }
+    </script>
 
-    function filterOptions(e) {
-        renderOptions(e.target.value);
-    }
+    <script>
+        const getFlagEmoji = (countryCode) => {
+            return countryCode
+                .toUpperCase()
+                .split('')
+                .map(char => String.fromCodePoint(127397 + char.charCodeAt()))
+                .join('');
+        };
 
-    selected.addEventListener('click', () => {
-        dropdown.classList.toggle('open');
-    });
+        const dropdown = document.getElementById('countryDropdown');
+        const selected = document.getElementById('selectedCountry');
+        const optionsContainer = document.getElementById('optionsContainer');
+        let countries = [];
 
-    document.addEventListener('click', (e) => {
-        if (!dropdown.contains(e.target)) {
-            dropdown.classList.remove('open');
+        function renderOptions(filter = "") {
+            optionsContainer.innerHTML = "";
+            countries
+                .filter(c =>
+                    c.name.toLowerCase().includes(filter.toLowerCase()) ||
+                    c.phone.toLowerCase().includes(filter.toLowerCase())
+                )
+                .forEach(c => {
+                    const option = document.createElement('div');
+                    option.className = 'option';
+                    option.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.name} ${c.phone}`;
+                    option.onclick = () => {
+                        selected.innerHTML = `<img src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png"> ${c.phone}`;
+                        dropdown.classList.remove('open');
+                    };
+                    optionsContainer.appendChild(option);
+                });
         }
-    });
 
-    fetch('/static/assets/media/documents/countries.json')
-    .then(response => {
-        if (!response.ok) {
-            throw new Error('Network error: ' + response.statusText);
-        }
-        return response.json();
-    })
-    .then(data => {
-        countries = data.map(country => ({
-            ...country,
-            flag: getFlagEmoji(country.code)
-        }));
-
-        // Set default country (e.g., AE - United Arab Emirates)
-        const defaultCountry = countries.find(c => c.code.toLowerCase() === "ae");
-        if (defaultCountry) {
-            selected.innerHTML = `<img src="https://flagcdn.com/w40/${defaultCountry.code.toLowerCase()}.png"> ${defaultCountry.phone}`;
+        function filterOptions(e) {
+            renderOptions(e.target.value);
         }
 
-        renderOptions();
-    })
-    .catch(error => {
-        console.error('Failed to load country data:', error);
-    });
-    sessionStorage.setItem("otpVerfied", false)
-    sessionStorage.setItem("phoneOtpVerfied", false)
-    sessionStorage.setItem("recoveryCode", '');
-    sessionStorage.setItem("loginQrCode", '');
-    sessionStorage.setItem("qrApproved", false);
-    sessionStorage.setItem("walletConnected", false);
-    sessionStorage.setItem('appDownloaded', false);
-</script>
-  
+        selected.addEventListener('click', () => {
+            dropdown.classList.toggle('open');
+        });
 
-  {% endblock content %}
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
+
+        fetch('/static/assets/media/documents/countries.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network error: ' + response.statusText);
+                }
+                return response.json();
+            })
+            .then(data => {
+                countries = data.map(country => ({
+                    ...country,
+                    flag: getFlagEmoji(country.code)
+                }));
+
+                const defaultCountry = countries.find(c => c.code.toLowerCase() === "ae");
+                if (defaultCountry) {
+                    selected.innerHTML = `<img src="https://flagcdn.com/w40/${defaultCountry.code.toLowerCase()}.png"> ${defaultCountry.phone}`;
+                }
+
+                renderOptions();
+            })
+            .catch(error => {
+                console.error('Failed to load country data:', error);
+            });
+
+        sessionStorage.setItem("otpVerfied", false);
+        sessionStorage.setItem("phoneOtpVerfied", false);
+        sessionStorage.setItem("recoveryCode", '');
+        sessionStorage.setItem("loginQrCode", '');
+        sessionStorage.setItem("qrApproved", false);
+        sessionStorage.setItem("walletConnected", false);
+        sessionStorage.setItem('appDownloaded', false);
+    </script>
+
+{% endblock content %}

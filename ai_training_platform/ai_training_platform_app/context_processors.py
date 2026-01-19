@@ -2,10 +2,8 @@ import os
 from django.conf import settings
 import socketio
 
-# Initialize the Socket.IO client
 socket_io_client = socketio.Client()
 
-# Connect to the external Socket.IO server
 socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
 token = os.getenv("SOCKET_AUTH_TOKEN")
 try:
@@ -23,5 +21,18 @@ def get_extension_id(request):
     socket_io_server = settings.SOCKET_IO_SERVER
     user_role = request.session.get('user_role')    
     
-    return { 'extension_url': extension_url, 'extension_id': extension_id, 'iam_url' : iam_url, "extension_download_link": extension_download_link,
-        "desktop_wallet_url": desktop_wallet_url, 'socket_io_server': socket_io_server, 'user_role': user_role,"CDN_URL": settings.CDN_URL}
+    return { 
+        'extension_url': extension_url, 
+        'extension_id': extension_id, 
+        'iam_url' : iam_url, 
+        "extension_download_link": extension_download_link,
+        "desktop_wallet_url": desktop_wallet_url, 
+        'socket_io_server': socket_io_server, 
+        'user_role': user_role,
+        "CDN_URL": settings.CDN_URL,
+        "token": request.session.get("token", ""),
+        "name": request.session.get("name", ""),
+        "desktop_wallet_url": settings.DESKTOP_WALLET_URL,
+        "user_id": request.session.get("id"),
+        "source": request.GET.get("source"),
+    }
