@@ -10,6 +10,7 @@ urlpatterns = [
     path('<uuid:id>/', views.get_session_chat, name='get_session_chat'),
     path("proxy/walletmanager.js", views.proxy_walletmanager, name="proxy_walletmanager"),
     path('fetch/user/', views.fetch_user_info, name="fetch_user_info"),
+    path('check-token/', views.check_token, name="check_token"),
     path("delete_session/", views.delete_session, name="delete_session"),
     path("delete_cookie/", views.delete_cookie, name="delete_cookie"),
     path("signin/", views.signin, name="signin"),

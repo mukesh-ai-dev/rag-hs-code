@@ -167,6 +167,24 @@ def fetch_user_info(request):
 
     return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=405)
 
+def check_token(request):
+    """
+    Validates the session token by calling the IAM auth endpoint and returns
+    a 200 or 401 response based on authentication success.
+    """
+    token = request.session.get("token")
+    email = request.session.get("email")
+    header = {"Authorization": f"Bearer {token}"}
+    response = requests.get(
+        f"{settings.IAM_URL}/api/ext-check-auth?email={email}",
+        headers=header,
+        timeout=(5, 30),  # (connect timeout, read timeout)
+    )
+    if response.status_code == 200:
+        return Response({"status": 200}, status=status.HTTP_200_OK)
+    else:
+        return Response({"status": 401}, status=status.HTTP_401_UNAUTHORIZED)
+
 def proxy_walletmanager(request):
    url = os.getenv('CDN_URL')
    response = requests.get(url)
