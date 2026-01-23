@@ -1502,7 +1502,9 @@ def bulk_save_risky_words(request):
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    response_data = []
+    created_words = []
+    existing_words = []
+    failed_synonyms = []
 
     try:
         with transaction.atomic():
@@ -1514,33 +1516,54 @@ def bulk_save_risky_words(request):
                 if not name or not str(name).strip():
                     continue
 
+                normalized_name = str(name).strip().lower()
                 risky_word, created = RiskyWord.objects.update_or_create(
-                    name=str(name).strip().lower(),
+                    name=normalized_name,
                     defaults={"is_active": item.get("is_active", True)},
                 )
 
+                word_data = RiskyWordSerializer(risky_word).data
+                word_data["status"] = "created" if created else "already_exists"
+
+                if created:
+                    created_words.append(word_data)
+                else:
+                    existing_words.append(word_data)
+
+                # Handle synonyms
                 synonyms = item.get("synonyms", [])
                 if isinstance(synonyms, list):
                     for syn in synonyms:
                         if isinstance(syn, dict):
                             syn_name = syn.get("name")
                             if syn_name and str(syn_name).strip():
-                                RiskyWordSynonym.objects.update_or_create(
+                                normalized_syn = str(syn_name).strip().lower()
+                                syn_obj, syn_created = RiskyWordSynonym.objects.update_or_create(
                                     risky_word=risky_word,
-                                    name=str(syn_name).strip().lower(),
+                                    name=normalized_syn,
                                     defaults={"is_active": syn.get("is_active", True)},
                                 )
 
-                response_data.append(RiskyWordSerializer(risky_word).data)
+                                if not syn_created:
+                                    failed_synonyms.append({
+                                        "risky_word": normalized_name,
+                                        "synonym": normalized_syn,
+                                        "message": "Synonym already exists for this word"
+                                    })
 
-        return Response(
-            {
-                "message": "Risky words processed successfully",
-                "count": len(response_data),
-                "data": response_data,
-            },
-            status=status.HTTP_200_OK,
-        )
+        response = {
+            "message": "Risky words processed",
+            "created_count": len(created_words),
+            "existing_count": len(existing_words),
+            "failed_synonyms_count": len(failed_synonyms),
+            "created_words": created_words,
+            "existing_words": existing_words,
+        }
+
+        if failed_synonyms:
+            response["failed_synonyms"] = failed_synonyms
+
+        return Response(response, status=status.HTTP_200_OK)
 
     except Exception as e:
         return Response(
