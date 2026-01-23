@@ -45,5 +45,13 @@ urlpatterns = [
     path('text-to-speech-stream/', views.text_to_speech_stream, name='text-to-speech-stream'),
     path("evaluate-smart-objective/", views.evaluate_smart_objective, name="evaluate_smart_objective"),
 
+    # ========== Risky Word Management APIs ==========
+    path("api/risky-words/", views.list_risky_words, name="list_risky_words"),
+    path("api/risky-words/bulk-save/", views.bulk_save_risky_words, name="bulk_save_risky_words"),
+    path("api/risky-words/search/", views.search_risky_words, name="search_risky_words"),
+    path("api/risky-words/<int:pk>/", views.retrieve_update_risky_word, name="retrieve_update_risky_word"),
+    path("api/risky-words/<int:pk>/toggle/", views.toggle_risky_word_status, name="toggle_risky_word_status"),
+    path("api/risky-words/<int:pk>/delete/", views.delete_risky_word, name="delete_risky_word"),
+
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
