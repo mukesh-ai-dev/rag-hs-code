@@ -1,64 +1,54 @@
-
-import os
-from django.db.models import F
-from rest_framework.views import APIView
-from rest_framework.response import Response
-from rest_framework.permissions import AllowAny
-from rest_framework import status
-from .models import Document, ChatData, RiskSummary
-from django.http import JsonResponse
-from .forms import DocumentUploadForm
-from django.shortcuts import render,redirect
-import requests
-from django.conf import settings
-from django.http import HttpResponse
-import json
-import shutil
-from django.views.decorators.csrf import csrf_exempt
-import socketio
-from django.http import JsonResponse
 import datetime
-import uuid
 import hashlib
-import pytz
-from datetime import timedelta
-from django.utils import timezone
-from .utils import csrf_to_uuid, time_since
-from django.core.paginator import Paginator
-from django.http import HttpResponseNotAllowed
-from django.views.decorators.http import require_GET, require_POST
-from django.contrib import messages
-from django.views.decorators.http import require_http_methods
-from django.shortcuts import get_object_or_404
-from .models import ChatData
-from django.db.models import Q
-
-from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import get_evaluation_criteria
-
-#from .socket_data import query_system
-
+import json
 import logging
-from gtts import gTTS
-from pathlib import Path
-from bs4 import BeautifulSoup
+import os
+import shutil
+import traceback
+import uuid
+from datetime import timedelta
 from io import BytesIO
-#from socket_data import hi
-# from .graphql_data import on_message_query
+from pathlib import Path
 
-# Initialize the Socket.IO client
-socket_io_client = socketio.Client()
+import pytz
+import requests
+import socketio
+from bs4 import BeautifulSoup
+from django.conf import settings
+from django.contrib import messages
+from django.core.paginator import Paginator
+from django.db import transaction
+from django.db.models import F, Q
+from django.http import HttpResponse, HttpResponseNotAllowed, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.timezone import now
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_GET, require_POST, require_http_methods
+from gtts import gTTS
+from rest_framework import status
+from rest_framework.decorators import api_view
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.views import APIView
 
-# Connect to the external Socket.IO server
-socket_io_server_url = os.getenv('SOCKET_IO_SERVER', 'default_value')
+from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm import (
+    get_evaluation_criteria,
+)
 
-token = os.getenv("SOCKET_AUTH_TOKEN")
+from .forms import DocumentUploadForm
+from .models import ChatData, Document, RiskSummary, RiskyWord, RiskyWordSynonym
+from .serializers import RiskyWordSerializer, RiskyWordSynonymSerializer
+from .utils import csrf_to_uuid, time_since
 
 logger = logging.getLogger(__name__)
 
+socket_io_client = socketio.Client()
+socket_io_server_url = os.getenv("SOCKET_IO_SERVER", "default_value")
+token = os.getenv("SOCKET_AUTH_TOKEN")
+
 try:
-    #socket_io_client.connect(socket_io_server_url)
-    socket_io_client.connect(socket_io_server_url,auth={'token': token})
-except Exception as e:
+    socket_io_client.connect(socket_io_server_url, auth={"token": token})
+except Exception:
     pass
 
 
@@ -1492,7 +1482,207 @@ def reset_popup_flag(request):
 def landing(request):      
     return render(request, 'landing.html')
 
-import traceback
+
+# ========== Risky Word Management APIs ==========
+
+@api_view(["POST"])
+def bulk_save_risky_words(request):
+    """Bulk create/update risky words with synonyms support."""
+    words = request.data.get("words")
+
+    if not isinstance(words, list):
+        return Response(
+            {"error": "words must be a list"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if not words:
+        return Response(
+            {"error": "words list cannot be empty"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    response_data = []
+
+    try:
+        with transaction.atomic():
+            for item in words:
+                if not isinstance(item, dict):
+                    continue
+
+                name = item.get("name")
+                if not name or not str(name).strip():
+                    continue
+
+                risky_word, created = RiskyWord.objects.update_or_create(
+                    name=str(name).strip().lower(),
+                    defaults={"is_active": item.get("is_active", True)},
+                )
+
+                synonyms = item.get("synonyms", [])
+                if isinstance(synonyms, list):
+                    for syn in synonyms:
+                        if isinstance(syn, dict):
+                            syn_name = syn.get("name")
+                            if syn_name and str(syn_name).strip():
+                                RiskyWordSynonym.objects.update_or_create(
+                                    risky_word=risky_word,
+                                    name=str(syn_name).strip().lower(),
+                                    defaults={"is_active": syn.get("is_active", True)},
+                                )
+
+                response_data.append(RiskyWordSerializer(risky_word).data)
+
+        return Response(
+            {
+                "message": "Risky words processed successfully",
+                "count": len(response_data),
+                "data": response_data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    except Exception as e:
+        return Response(
+            {"error": f"Failed to process words: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+
+
+@api_view(["GET"])
+def list_risky_words(request):
+    """List all risky words with optional filtering."""
+    try:
+        queryset = RiskyWord.objects.prefetch_related("synonyms")
+
+        is_active = request.query_params.get("is_active")
+        if is_active is not None:
+            is_active_bool = is_active.lower() == "true"
+            queryset = queryset.filter(is_active=is_active_bool)
+
+        serializer = RiskyWordSerializer(queryset, many=True)
+        return Response(
+            {
+                "count": queryset.count(),
+                "results": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    except Exception as e:
+        return Response(
+            {"error": f"Failed to retrieve risky words: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
+
+
+@api_view(["GET", "PUT"])
+def retrieve_update_risky_word(request, pk):
+    """Retrieve or update a single risky word."""
+    try:
+        risky_word = RiskyWord.objects.prefetch_related("synonyms").get(pk=pk)
+    except RiskyWord.DoesNotExist:
+        return Response(
+            {"error": "Risky word not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    if request.method == "GET":
+        serializer = RiskyWordSerializer(risky_word)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+    elif request.method == "PUT":
+        serializer = RiskyWordSerializer(
+            risky_word, data=request.data, partial=True
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+
+
+@api_view(["POST"])
+def toggle_risky_word_status(request, pk):
+    """Toggle activate/deactivate a risky word."""
+    try:
+        risky_word = RiskyWord.objects.get(pk=pk)
+    except RiskyWord.DoesNotExist:
+        return Response(
+            {"error": "Risky word not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    risky_word.is_active = not risky_word.is_active
+    risky_word.save(update_fields=["is_active", "updated"])
+
+    serializer = RiskyWordSerializer(risky_word)
+    return Response(
+        {
+            "message": f"Status updated to {'active' if risky_word.is_active else 'inactive'}",
+            "data": serializer.data,
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+@api_view(["DELETE"])
+def delete_risky_word(request, pk):
+    """Hard delete a risky word and its synonyms."""
+    try:
+        risky_word = RiskyWord.objects.get(pk=pk)
+    except RiskyWord.DoesNotExist:
+        return Response(
+            {"error": "Risky word not found"},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    word_name = risky_word.name
+    risky_word.delete()
+
+    return Response(
+        {"message": f"Risky word '{word_name}' deleted successfully"},
+        status=status.HTTP_204_NO_CONTENT,
+    )
+
+
+@api_view(["GET"])
+def search_risky_words(request):
+    """Search risky words by name (case-insensitive substring match)."""
+    search_query = request.query_params.get("q", "").strip()
+
+    if not search_query:
+        return Response(
+            {"error": "Search query 'q' is required"},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        queryset = RiskyWord.objects.prefetch_related("synonyms").filter(
+            name__icontains=search_query
+        )
+
+        is_active = request.query_params.get("is_active")
+        if is_active is not None:
+            is_active_bool = is_active.lower() == "true"
+            queryset = queryset.filter(is_active=is_active_bool)
+
+        serializer = RiskyWordSerializer(queryset, many=True)
+        return Response(
+            {
+                "count": queryset.count(),
+                "results": serializer.data,
+            },
+            status=status.HTTP_200_OK,
+        )
+
+    except Exception as e:
+        return Response(
+            {"error": f"Search failed: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
 
 def evaluate_smart_objective(request):
     if request.method == "POST":
