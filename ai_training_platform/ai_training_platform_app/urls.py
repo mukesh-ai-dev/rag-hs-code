@@ -52,6 +52,11 @@ urlpatterns = [
     path("api/risky-words/<int:pk>/", views.retrieve_update_risky_word, name="retrieve_update_risky_word"),
     path("api/risky-words/<int:pk>/toggle/", views.toggle_risky_word_status, name="toggle_risky_word_status"),
     path("api/risky-words/<int:pk>/delete/", views.delete_risky_word, name="delete_risky_word"),
+    
+    # ========== Synonym Management APIs ==========
+    path("api/risky-words/<int:risky_word_id>/synonyms/", views.manage_synonyms, name="manage_synonyms"),
+    path("api/risky-words/<int:risky_word_id>/synonyms/<int:synonym_id>/", views.manage_single_synonym, name="manage_single_synonym"),
+    path("api/risky-words/<int:risky_word_id>/synonyms/search/", views.search_synonyms, name="search_synonyms"),
 
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
