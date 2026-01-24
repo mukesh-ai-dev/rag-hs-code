@@ -36,8 +36,8 @@ from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm impor
 )
 
 from .forms import DocumentUploadForm
-from .models import ChatData, Document, RiskSummary, RiskyWord, RiskyWordSynonym
-from .serializers import RiskyWordSerializer, RiskyWordSynonymSerializer
+from .models import ChatData, Document, RiskSummary, RiskyWord
+from .serializers import RiskyWordSerializer
 from .utils import csrf_to_uuid, time_since
 
 logger = logging.getLogger(__name__)
@@ -1487,7 +1487,7 @@ def landing(request):
 
 @api_view(["POST"])
 def bulk_save_risky_words(request):
-    """Bulk create/update risky words with synonyms support."""
+    """Bulk create/update risky words."""
     words = request.data.get("words")
 
     if not isinstance(words, list):
@@ -1504,7 +1504,6 @@ def bulk_save_risky_words(request):
 
     created_words = []
     existing_words = []
-    failed_synonyms = []
 
     try:
         with transaction.atomic():
@@ -1530,38 +1529,13 @@ def bulk_save_risky_words(request):
                 else:
                     existing_words.append(word_data)
 
-                # Handle synonyms
-                synonyms = item.get("synonyms", [])
-                if isinstance(synonyms, list):
-                    for syn in synonyms:
-                        if isinstance(syn, dict):
-                            syn_name = syn.get("name")
-                            if syn_name and str(syn_name).strip():
-                                normalized_syn = str(syn_name).strip().lower()
-                                syn_obj, syn_created = RiskyWordSynonym.objects.update_or_create(
-                                    risky_word=risky_word,
-                                    name=normalized_syn,
-                                    defaults={"is_active": syn.get("is_active", True)},
-                                )
-
-                                if not syn_created:
-                                    failed_synonyms.append({
-                                        "risky_word": normalized_name,
-                                        "synonym": normalized_syn,
-                                        "message": "Synonym already exists for this word"
-                                    })
-
         response = {
-            "message": "Risky words processed",
+            "message": "Risky words processed successfully",
             "created_count": len(created_words),
             "existing_count": len(existing_words),
-            "failed_synonyms_count": len(failed_synonyms),
             "created_words": created_words,
             "existing_words": existing_words,
         }
-
-        if failed_synonyms:
-            response["failed_synonyms"] = failed_synonyms
 
         return Response(response, status=status.HTTP_200_OK)
 
@@ -1572,12 +1546,11 @@ def bulk_save_risky_words(request):
         )
 
 
-
 @api_view(["GET"])
 def list_risky_words(request):
     """List all risky words with optional filtering."""
     try:
-        queryset = RiskyWord.objects.prefetch_related("synonyms")
+        queryset = RiskyWord.objects.all()
 
         is_active = request.query_params.get("is_active")
         if is_active is not None:
@@ -1605,7 +1578,7 @@ def list_risky_words(request):
 def retrieve_update_risky_word(request, pk):
     """Retrieve or update a single risky word."""
     try:
-        risky_word = RiskyWord.objects.prefetch_related("synonyms").get(pk=pk)
+        risky_word = RiskyWord.objects.get(pk=pk)
     except RiskyWord.DoesNotExist:
         return Response(
             {"error": "Risky word not found"},
@@ -1688,7 +1661,7 @@ def search_risky_words(request):
         )
 
     try:
-        queryset = RiskyWord.objects.prefetch_related("synonyms").filter(
+        queryset = RiskyWord.objects.filter(
             name__icontains=search_query
         )
 
@@ -1713,227 +1686,28 @@ def search_risky_words(request):
         )
 
 
-# ========== Synonym Management APIs ==========
+def evaluate_smart_objective(request):
+    """Evaluate smart objectives based on position, department, and experience."""
+    if request.method == "POST":
+        data = json.loads(request.body)
 
-@api_view(["GET", "POST"])
-def manage_synonyms(request, risky_word_id):
-    """Get all synonyms for a word or create new synonyms."""
-    try:
-        risky_word = RiskyWord.objects.prefetch_related("synonyms").get(pk=risky_word_id)
-    except RiskyWord.DoesNotExist:
-        return Response(
-            {"error": "Risky word not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-
-    if request.method == "GET":
-        is_active = request.query_params.get("is_active")
-        synonyms = risky_word.synonyms.all()
-        
-        if is_active is not None:
-            is_active_bool = is_active.lower() == "true"
-            synonyms = synonyms.filter(is_active=is_active_bool)
-
-        serializer = RiskyWordSynonymSerializer(synonyms, many=True)
-        return Response(
-            {
-                "risky_word_id": risky_word.id,
-                "risky_word": risky_word.name,
-                "count": synonyms.count(),
-                "synonyms": serializer.data,
-            },
-            status=status.HTTP_200_OK,
-        )
-
-    elif request.method == "POST":
-        synonyms_data = request.data.get("synonyms", [])
-        
-        if not isinstance(synonyms_data, list):
-            return Response(
-                {"error": "synonyms must be a list"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        if not synonyms_data:
-            return Response(
-                {"error": "synonyms list cannot be empty"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        current_count = risky_word.synonyms.filter(is_active=True).count()
-        total_count = current_count + len([s for s in synonyms_data if s.get("is_active", True)])
-        
-        if total_count > 200:
-            return Response(
-                {"error": f"Maximum 200 synonyms allowed per word. Current: {current_count}"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        created_synonyms = []
-        existing_synonyms = []
-        failed_synonyms = []
+        position = data.get("position")
+        department = data.get("department")
+        experience = data.get("experience")
 
         try:
-            with transaction.atomic():
-                for syn_data in synonyms_data:
-                    syn_name = syn_data.get("name")
-                    if not syn_name or not str(syn_name).strip():
-                        continue
-
-                    normalized_name = str(syn_name).strip().lower()
-                    
-                    if len(normalized_name) > 255:
-                        failed_synonyms.append({
-                            "name": syn_name,
-                            "message": "Synonym name exceeds maximum length (255 characters)"
-                        })
-                        continue
-
-                    syn_obj, created = RiskyWordSynonym.objects.update_or_create(
-                        risky_word=risky_word,
-                        name=normalized_name,
-                        defaults={"is_active": syn_data.get("is_active", True)},
-                    )
-
-                    syn_serialized = RiskyWordSynonymSerializer(syn_obj).data
-                    if created:
-                        created_synonyms.append(syn_serialized)
-                    else:
-                        existing_synonyms.append(syn_serialized)
-
-            response = {
-                "message": "Synonyms processed",
-                "risky_word_id": risky_word.id,
-                "created_count": len(created_synonyms),
-                "existing_count": len(existing_synonyms),
-                "created": created_synonyms,
-                "existing": existing_synonyms,
-            }
-
-            if failed_synonyms:
-                response["failed_count"] = len(failed_synonyms)
-                response["failed"] = failed_synonyms
-
-            return Response(response, status=status.HTTP_200_OK)
-
-        except Exception as e:
-            return Response(
-                {"error": f"Failed to process synonyms: {str(e)}"},
-                status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            criteria = get_evaluation_criteria(
+                position=position,
+                department=department,
+                years_of_experience=experience
             )
 
+            return JsonResponse({"status": "success", "criteria": criteria})
 
-@api_view(["GET", "PUT", "DELETE"])
-def manage_single_synonym(request, risky_word_id, synonym_id):
-    """Retrieve, update, or delete a single synonym."""
-    try:
-        risky_word = RiskyWord.objects.get(pk=risky_word_id)
-        synonym = RiskyWordSynonym.objects.get(pk=synonym_id, risky_word=risky_word)
-    except RiskyWord.DoesNotExist:
-        return Response(
-            {"error": "Risky word not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-    except RiskyWordSynonym.DoesNotExist:
-        return Response(
-            {"error": "Synonym not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
+        except Exception as e:
+            return JsonResponse({"status": "error", "message": str(e)}, status=500)
 
-    if request.method == "GET":
-        serializer = RiskyWordSynonymSerializer(synonym)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    elif request.method == "PUT":
-        syn_name = request.data.get("name")
-        is_active = request.data.get("is_active")
-
-        if syn_name:
-            normalized_name = str(syn_name).strip().lower()
-            
-            if len(normalized_name) > 255:
-                return Response(
-                    {"error": "Synonym name exceeds maximum length (255 characters)"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-            # Check for duplicate under same word
-            existing = RiskyWordSynonym.objects.filter(
-                risky_word=risky_word,
-                name=normalized_name,
-                is_active=True
-            ).exclude(id=synonym.id).exists()
-
-            if existing:
-                return Response(
-                    {"error": f"Synonym already exists for this word (Err004)"},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-            synonym.name = normalized_name
-
-        if is_active is not None:
-            synonym.is_active = is_active
-
-        synonym.save()
-        serializer = RiskyWordSynonymSerializer(synonym)
-        return Response(serializer.data, status=status.HTTP_200_OK)
-
-    elif request.method == "DELETE":
-        syn_name = synonym.name
-        synonym.is_active = False
-        synonym.save(update_fields=["is_active", "updated"])
-
-        return Response(
-            {
-                "message": f"Synonym '{syn_name}' deactivated successfully (Err006)",
-                "data": RiskyWordSynonymSerializer(synonym).data,
-            },
-            status=status.HTTP_200_OK,
-        )
-
-
-@api_view(["GET"])
-def search_synonyms(request, risky_word_id):
-    """Search synonyms for a word by name."""
-    search_query = request.query_params.get("q", "").strip()
-
-    if not search_query:
-        return Response(
-            {"error": "Search query 'q' is required"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
-
-    try:
-        risky_word = RiskyWord.objects.get(pk=risky_word_id)
-    except RiskyWord.DoesNotExist:
-        return Response(
-            {"error": "Risky word not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
-
-    try:
-        synonyms = risky_word.synonyms.filter(
-            name__icontains=search_query,
-            is_active=True
-        )
-
-        serializer = RiskyWordSynonymSerializer(synonyms, many=True)
-        return Response(
-            {
-                "risky_word_id": risky_word.id,
-                "search_query": search_query,
-                "count": synonyms.count(),
-                "results": serializer.data,
-            },
-            status=status.HTTP_200_OK,
-        )
-
-    except Exception as e:
-        return Response(
-            {"error": f"Search failed: {str(e)}"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+    return JsonResponse({"status": "error", "message": "Invalid request"}, status=400)
 
 
 def evaluate_smart_objective(request):
