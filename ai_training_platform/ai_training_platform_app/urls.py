@@ -53,5 +53,8 @@ urlpatterns = [
     path("api/risky-words/<int:pk>/toggle/", views.toggle_risky_word_status, name="toggle_risky_word_status"),
     path("api/risky-words/<int:pk>/delete/", views.delete_risky_word, name="delete_risky_word"),
 
+    # ========== Semantic Risk Analysis API ==========
+    path("api/semantic-risk-analysis/", views.semantic_risk_analysis, name="semantic_risk_analysis"),
+
     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

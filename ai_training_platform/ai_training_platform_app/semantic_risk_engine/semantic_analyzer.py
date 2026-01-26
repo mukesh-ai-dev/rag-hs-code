@@ -3,9 +3,7 @@ import os
 import re
 import requests
 from difflib import get_close_matches
-
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KB_PATH = os.path.join(BASE_DIR, "sample_db", "risky_keywords.json")
+from ..models import RiskyWord
 
 LLM_ENDPOINT = "http://62.169.159.61:11434/api/generate"
 LLM_MODEL = "llama3.1:8b"
@@ -13,14 +11,9 @@ LLM_MODEL = "llama3.1:8b"
 
 class SemanticAnalyzer:
     def __init__(self):
-        with open(KB_PATH, "r") as f:
-            self.keywords_data = json.load(f)
-
-        self.keywords = [
-            item["keyword"].lower()
-            for item in self.keywords_data
-            if item.get("active") is True
-        ]
+        # Load risky words from database
+        risky_words = RiskyWord.objects.filter(is_active=True).values_list('name', flat=True)
+        self.keywords = [word.lower() for word in risky_words]
 
     def _tokenize(self, text):
         return re.findall(r"[a-zA-Z]+", text.lower())

@@ -39,6 +39,8 @@ from .forms import DocumentUploadForm
 from .models import ChatData, Document, RiskSummary, RiskyWord
 from .serializers import RiskyWordSerializer
 from .utils import csrf_to_uuid, time_since
+from .semantic_risk_engine.semantic_analyzer import SemanticAnalyzer
+
 
 logger = logging.getLogger(__name__)
 
@@ -1060,6 +1062,7 @@ def update_and_get_summary(request):
 
     print("⚠️ Invalid request method (not POST)")
     return JsonResponse({"error": "Only POST method allowed"}, status=405)
+
     
     
 @socket_io_client.on('global_model_training')
@@ -1733,3 +1736,38 @@ def evaluate_smart_objective(request):
             return JsonResponse({"status": "error", "message": str(e)}, status=500)
 
     return JsonResponse({"status": "error", "message": "Invalid request"}, status=400)
+
+
+@api_view(["POST"])
+def semantic_risk_analysis(request):
+    """
+    Analyze declaration text for semantic risks using the Risk Engine.
+    
+    Returns risk status and explanation based on risky words from database.
+    """
+    try:        
+        declaration_text = request.data.get("text")
+        
+        if not declaration_text or not str(declaration_text).strip():
+            return Response(
+                {"error": "Declaration text is required"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        
+        analyzer = SemanticAnalyzer()
+        result = analyzer.analyze_declaration(str(declaration_text).strip())
+        
+        return Response(
+            {
+                "message": "Risk analysis completed",
+                "data": result,
+            },
+            status=status.HTTP_200_OK,
+        )
+    
+    except Exception as e:
+        return Response(
+            {"error": f"Risk analysis failed: {str(e)}"},
+            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        )
+
