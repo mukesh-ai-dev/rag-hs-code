@@ -37,7 +37,6 @@ from ai_training_platform_app.llm_assessment_criterias.smart_objective_llm impor
 
 from .forms import DocumentUploadForm
 from .models import ChatData, Document, RiskSummary, RiskyWord
-from .serializers import RiskyWordSerializer
 from .utils import csrf_to_uuid, time_since
 from .semantic_risk_engine.semantic_analyzer import SemanticAnalyzer
 
@@ -1488,205 +1487,182 @@ def landing(request):
 
 # ========== Risky Word Management APIs ==========
 
-@api_view(["POST"])
 def bulk_save_risky_words(request):
-    """Bulk create/update risky words."""
-    words = request.data.get("words")
-
-    if not isinstance(words, list):
-        return Response(
-            {"error": "words must be a list"},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    if not words:
-        return Response(
-            {"error": "words list cannot be empty"},
-            status=status.HTTP_400_BAD_REQUEST
-        )
-
-    created_words = []
-    existing_words = []
+    if request.method != "POST":
+        return JsonResponse({"error": "Invalid request"}, status=400)
 
     try:
+        body = json.loads(request.body)
+        words = body.get("words", [])
+
+        if not isinstance(words, list) or not words:
+            return JsonResponse({"error": "words must be a non-empty list"}, status=400)
+
+        created = []
+        existing = []
+
         with transaction.atomic():
             for item in words:
-                if not isinstance(item, dict):
+                name = str(item.get("name", "")).strip().lower()
+                if not name:
                     continue
 
-                name = item.get("name")
-                if not name or not str(name).strip():
-                    continue
-
-                normalized_name = str(name).strip().lower()
-                risky_word, created = RiskyWord.objects.update_or_create(
-                    name=normalized_name,
-                    defaults={"is_active": item.get("is_active", True)},
+                obj, is_created = RiskyWord.objects.get_or_create(
+                    name=name,
+                    defaults={"is_active": item.get("is_active", True)}
                 )
 
-                word_data = RiskyWordSerializer(risky_word).data
-                word_data["status"] = "created" if created else "already_exists"
+                row = {
+                    "id": obj.id,
+                    "name": obj.name,
+                    "is_active": obj.is_active,
+                }
 
-                if created:
-                    created_words.append(word_data)
+                if is_created:
+                    created.append(row)
                 else:
-                    existing_words.append(word_data)
+                    existing.append(row)
 
-        response = {
-            "message": "Risky words processed successfully",
-            "created_count": len(created_words),
-            "existing_count": len(existing_words),
-            "created_words": created_words,
-            "existing_words": existing_words,
-        }
-
-        return Response(response, status=status.HTTP_200_OK)
+        return JsonResponse({
+            "created_count": len(created),
+            "existing_count": len(existing),
+            "created_words": created,
+            "existing_words": existing,
+        })
 
     except Exception as e:
-        return Response(
-            {"error": f"Failed to process words: {str(e)}"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+        return JsonResponse({"error": str(e)}, status=500)
 
 
-@api_view(["GET"])
 def list_risky_words(request):
-    """List all risky words with optional filtering."""
-    try:
-        queryset = RiskyWord.objects.all()
+    qs = RiskyWord.objects.all().order_by("-created")
 
-        is_active = request.query_params.get("is_active")
-        if is_active is not None:
-            is_active_bool = is_active.lower() == "true"
-            queryset = queryset.filter(is_active=is_active_bool)
+    name = (request.GET.get("name") or "").strip()
+    is_active = request.GET.get("is_active")
 
-        serializer = RiskyWordSerializer(queryset, many=True)
-        return Response(
-            {
-                "count": queryset.count(),
-                "results": serializer.data,
-            },
-            status=status.HTTP_200_OK,
-        )
+    if name:
+        qs = qs.filter(name__icontains=name)
 
-    except Exception as e:
-        return Response(
-            {"error": f"Failed to retrieve risky words: {str(e)}"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+    if is_active in ["true", "false"]:
+        qs = qs.filter(is_active=is_active == "true")
+
+    per_page = int(request.GET.get("record_per_page", 10))
+    page_number = int(request.GET.get("page", 1))
+
+    paginator = Paginator(qs, per_page)
+    page_obj = paginator.get_page(page_number)
+
+    data = [
+        {
+            "id": w.id,
+            "name": w.name,
+            "is_active": w.is_active,
+            "created": w.created,
+            "updated": w.updated,
+        }
+        for w in page_obj.object_list
+    ]
+
+    return JsonResponse({
+        "records": data,
+        "total_count": paginator.count,
+        "total_pages": paginator.num_pages,
+        "current_page": page_obj.number,
+    })
 
 
 
-@api_view(["GET", "PUT"])
 def retrieve_update_risky_word(request, pk):
-    """Retrieve or update a single risky word."""
     try:
-        risky_word = RiskyWord.objects.get(pk=pk)
+        obj = RiskyWord.objects.get(pk=pk)
     except RiskyWord.DoesNotExist:
-        return Response(
-            {"error": "Risky word not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
+        return JsonResponse({"error": "Risky word not found"}, status=404)
 
     if request.method == "GET":
-        serializer = RiskyWordSerializer(risky_word)
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return JsonResponse({
+            "id": obj.id,
+            "name": obj.name,
+            "is_active": obj.is_active,
+            "created": obj.created,
+            "updated": obj.updated,
+        })
 
-    elif request.method == "PUT":
-        serializer = RiskyWordSerializer(
-            risky_word, data=request.data, partial=True
-        )
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    if request.method == "PUT":
+        try:
+            body = json.loads(request.body)
+            obj.name = body.get("name", obj.name).strip().lower()
+            obj.is_active = body.get("is_active", obj.is_active)
+            obj.save()
+
+            return JsonResponse({
+                "id": obj.id,
+                "name": obj.name,
+                "is_active": obj.is_active,
+            })
+
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=400)
+
+    return JsonResponse({"error": "Invalid request"}, status=400)
 
 
 
-@api_view(["POST"])
 def toggle_risky_word_status(request, pk):
-    """Toggle activate/deactivate a risky word."""
     try:
-        risky_word = RiskyWord.objects.get(pk=pk)
+        obj = RiskyWord.objects.get(pk=pk)
     except RiskyWord.DoesNotExist:
-        return Response(
-            {"error": "Risky word not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
+        return JsonResponse({"error": "Risky word not found"}, status=404)
 
-    risky_word.is_active = not risky_word.is_active
-    risky_word.save(update_fields=["is_active", "updated"])
+    obj.is_active = not obj.is_active
+    obj.save(update_fields=["is_active", "updated"])
 
-    serializer = RiskyWordSerializer(risky_word)
-    return Response(
-        {
-            "message": f"Status updated to {'active' if risky_word.is_active else 'inactive'}",
-            "data": serializer.data,
-        },
-        status=status.HTTP_200_OK,
-    )
+    return JsonResponse({
+        "id": obj.id,
+        "is_active": obj.is_active,
+    })
 
 
-@api_view(["DELETE"])
 def delete_risky_word(request, pk):
-    """Soft delete a risky word (mark as inactive). Requires confirmation."""
     try:
-        risky_word = RiskyWord.objects.get(pk=pk)
+        obj = RiskyWord.objects.get(pk=pk)
     except RiskyWord.DoesNotExist:
-        return Response(
-            {"error": "Risky word not found"},
-            status=status.HTTP_404_NOT_FOUND,
-        )
+        return JsonResponse({"error": "Risky word not found"}, status=404)
 
-    word_name = risky_word.name
-    risky_word.is_active = False
-    risky_word.save(update_fields=["is_active", "updated"])
+    obj.is_active = False
+    obj.save(update_fields=["is_active", "updated"])
 
-    return Response(
-        {
-            "message": f"Risky word '{word_name}' deactivated successfully (Err005)",
-            "data": RiskyWordSerializer(risky_word).data,
-        },
-        status=status.HTTP_200_OK,
-    )
+    return JsonResponse({
+        "message": "Risky word deactivated",
+        "id": obj.id,
+    })
 
 
 
-@api_view(["GET"])
 def search_risky_words(request):
-    """Search risky words by name (case-insensitive substring match)."""
-    search_query = request.query_params.get("q", "").strip()
+    q = (request.GET.get("q") or "").strip()
 
-    if not search_query:
-        return Response(
-            {"error": "Search query 'q' is required"},
-            status=status.HTTP_400_BAD_REQUEST,
-        )
+    if not q:
+        return JsonResponse({"records": []})
 
-    try:
-        queryset = RiskyWord.objects.filter(
-            name__icontains=search_query
-        )
+    qs = RiskyWord.objects.filter(name__icontains=q)
 
-        is_active = request.query_params.get("is_active")
-        if is_active is not None:
-            is_active_bool = is_active.lower() == "true"
-            queryset = queryset.filter(is_active=is_active_bool)
+    is_active = request.GET.get("is_active")
+    if is_active in ["true", "false"]:
+        qs = qs.filter(is_active=is_active == "true")
 
-        serializer = RiskyWordSerializer(queryset, many=True)
-        return Response(
-            {
-                "count": queryset.count(),
-                "results": serializer.data,
-            },
-            status=status.HTTP_200_OK,
-        )
+    data = [
+        {
+            "id": w.id,
+            "name": w.name,
+            "is_active": w.is_active,
+        }
+        for w in qs
+    ]
 
-    except Exception as e:
-        return Response(
-            {"error": f"Search failed: {str(e)}"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+    return JsonResponse({
+        "count": qs.count(),
+        "records": data,
+    })
 
 
 def evaluate_smart_objective(request):
@@ -1738,36 +1714,25 @@ def evaluate_smart_objective(request):
     return JsonResponse({"status": "error", "message": "Invalid request"}, status=400)
 
 
-@api_view(["POST"])
 def semantic_risk_analysis(request):
-    """
-    Analyze declaration text for semantic risks using the Risk Engine.
+    if request.method != "POST":
+        return JsonResponse({"error": "Invalid request method"}, status=400)
     
-    Returns risk status and explanation based on risky words from database.
-    """
-    try:        
-        declaration_text = request.data.get("text")
+    try:
+        body = json.loads(request.body)
+        declaration_text = body.get("text")
         
         if not declaration_text or not str(declaration_text).strip():
-            return Response(
-                {"error": "Declaration text is required"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+            return JsonResponse({"error": "Declaration text is required"}, status=400)
         
         analyzer = SemanticAnalyzer()
         result = analyzer.analyze_declaration(str(declaration_text).strip())
         
-        return Response(
-            {
-                "message": "Risk analysis completed",
-                "data": result,
-            },
-            status=status.HTTP_200_OK,
-        )
+        return JsonResponse({
+            "message": "Risk analysis completed",
+            "data": result,
+        })
     
     except Exception as e:
-        return Response(
-            {"error": f"Risk analysis failed: {str(e)}"},
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR,
-        )
+        return JsonResponse({"error": f"Risk analysis failed: {str(e)}"}, status=500)
 
