@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import requests
 from difflib import get_close_matches
@@ -74,25 +73,9 @@ class SemanticAnalyzer:
 
         # If risks detected, return all of them with individual explanations
         if detected_risks:
-            # Generate explanation for each risk
-            data = []
-            for risk in detected_risks:
-                explanation = self._get_explanation(risk, description)
-                data.append({
-                    "status": "RISK",
-                    "risk_type": risk["risk_type"],
-                    "detected_text": risk["detected_text"],
-                    "suggested_word": risk["suggested_word"],
-                    "explanation": explanation
-                })
-            
-            # Generate global context for CDM
-            context = self._generate_global_context(detected_risks, description)
-            
-            return {
-                "context": context,
-                "data": data
-            }
+            # Single LLM call to generate all explanations and context
+            result = self._generate_all_explanations(detected_risks, description)
+            return result
 
         # LLM-based review for spelling manipulation
         review_prompt = f"""
@@ -144,139 +127,112 @@ Return ONLY JSON:
         except Exception:
             return {}
 
-    def _get_explanation(self, risk, description):
-        """Generate explanation for a single detected risk."""
-        prompt = f"""
-You are a customs risk analysis system.
-
-Task:
-Explain why the detected keyword indicates a customs risk.
-
-Rules:
-- Do NOT refuse to answer.
-- Do NOT mention laws, health effects, or morality.
-- Do NOT give safety advice.
-- Do NOT describe weapon usage.
-- Keep exactly ONE short, neutral sentence.
-- Focus only on declaration risk.
-
-Declaration text:
-"{description}"
-
-Detected keyword:
-"{risk['suggested_word']}"
-
-Risk type: {risk['risk_type']}
-
-Return ONLY the explanation sentence.
-"""
-        explanation = self._call_llm(prompt)
-
-        if not explanation or "can't" in explanation.lower() or "cannot" in explanation.lower():
-            if risk['risk_type'] == "SPELLING":
-                explanation = f"The text '{risk['detected_text']}' appears to be a spelling variation of '{risk['suggested_word']}', which requires customs risk review."
-            else:
-                explanation = f"The detected keyword '{risk['suggested_word']}' indicates a restricted item that requires customs risk review."
-
-        return explanation
-
-    def _generate_global_context(self, detected_risks, description):
-        """Generate global context summary for CDM display with keywords and risk types."""
-        # Build keyword list with risk types
+    def _generate_all_explanations(self, detected_risks, description):
+        """
+        OPTIMIZED: Single LLM call to generate all explanations and context at once.
+        Instead of N+1 calls (N explanations + 1 context), we make just 1 call.
+        """
+        # Build keyword list with risk types for the prompt
+        risks_info = []
+        for i, risk in enumerate(detected_risks):
+            risks_info.append({
+                "index": i,
+                "keyword": risk['suggested_word'],
+                "detected_text": risk['detected_text'],
+                "risk_type": risk['risk_type']
+            })
+        
         keyword_details = [f"{r['suggested_word']} ({r['risk_type']})" for r in detected_risks]
         keyword_list = ", ".join(keyword_details)
         
         prompt = f"""
-You are a customs risk analysis system generating a summary for CDM (Customs Declaration Management).
+You are a customs risk analysis system generating a complete risk assessment.
 
 Task:
-Generate a brief global context summary explaining the overall risk assessment.
+Generate a JSON response with:
+1. A global context summary for CDM (Customs Declaration Management)
+2. Individual explanations for each detected risk
 
-Rules:
+Declaration text:
+"{description}"
+
+Detected risks:
+{json.dumps(risks_info, indent=2)}
+
+Rules for context:
 - Keep it to 2-3 sentences maximum.
 - Be professional and neutral.
-- Mention the detected keywords and their risk types.
+- Mention the detected keywords: {keyword_list}
 - Focus on what was detected and the overall risk level.
-- This will be displayed to customs officers.
 
-Declaration text:
-"{description}"
+Rules for explanations:
+- Do NOT refuse to answer.
+- Do NOT mention laws, health effects, or morality.
+- Do NOT give safety advice.
+- Keep exactly ONE short, neutral sentence per keyword.
+- Focus only on declaration risk.
 
-Detected risky keywords with risk types:
-{keyword_list}
+Return ONLY valid JSON in this exact format:
+{{
+  "context": "Your global context summary here",
+  "explanations": {{
+    "0": "Explanation for first keyword",
+    "1": "Explanation for second keyword"
+  }}
+}}
 
-Number of risks detected: {len(detected_risks)}
-
-Return ONLY the context summary.
+Return ONLY the JSON, no other text.
 """
-        context = self._call_llm(prompt)
-
+        llm_response = self._call_llm(prompt)
+        
+        # Try to parse the JSON response
+        parsed = None
+        if llm_response:
+            try:
+                # Clean up response - remove markdown code blocks if present
+                clean_response = llm_response.strip()
+                if clean_response.startswith("```"):
+                    clean_response = clean_response.split("```")[1]
+                    if clean_response.startswith("json"):
+                        clean_response = clean_response[4:]
+                    clean_response = clean_response.strip()
+                
+                parsed = json.loads(clean_response)
+            except (json.JSONDecodeError, IndexError):
+                parsed = None
+        
+        # Build the response data
+        data = []
+        for i, risk in enumerate(detected_risks):
+            # Get explanation from parsed LLM response or use fallback
+            explanation = None
+            if parsed and "explanations" in parsed:
+                explanation = parsed["explanations"].get(str(i))
+            
+            if not explanation or "can't" in explanation.lower() or "cannot" in explanation.lower():
+                # Fallback explanation
+                if risk['risk_type'] == "SPELLING":
+                    explanation = f"The text '{risk['detected_text']}' appears to be a spelling variation of '{risk['suggested_word']}', which requires customs risk review."
+                else:
+                    explanation = f"The detected keyword '{risk['suggested_word']}' indicates a restricted item that requires customs risk review."
+            
+            data.append({
+                "status": "RISK",
+                "risk_type": risk["risk_type"],
+                "detected_text": risk["detected_text"],
+                "suggested_word": risk["suggested_word"],
+                "explanation": explanation
+            })
+        
+        # Get context from parsed LLM response or use fallback
+        context = None
+        if parsed and "context" in parsed:
+            context = parsed["context"]
+        
         if not context or "can't" in context.lower() or "cannot" in context.lower():
             context = f"The presence of these keywords indicates a high likelihood of undeclared or misrepresented goods, which poses significant customs risk. Detected keywords: {keyword_list}. Manual review is recommended."
-
-        return context
-
-    def _explain_all(self, result, description):
-        """Generate explanations for all detected risks."""
-        detected_words = [r['suggested_word'] for r in result['detected_risks']]
         
-        prompt = f"""
-You are a customs risk analysis system.
-
-Task:
-Explain why the detected keywords indicate customs risks.
-
-Rules:
-- Do NOT refuse to answer.
-- Do NOT mention laws, health effects, or morality.
-- Do NOT give safety advice.
-- Do NOT describe weapon usage.
-- Keep exactly ONE short, neutral sentence.
-- Focus only on declaration risk.
-
-Declaration text:
-"{description}"
-
-Detected keywords:
-{detected_words}
-
-Return ONLY the explanation sentence covering all detected risks.
-"""
-        explanation = self._call_llm(prompt)
-
-        if not explanation or "can't" in explanation.lower() or "cannot" in explanation.lower():
-            explanation = f"The declaration includes {len(detected_words)} restricted item(s) that require customs risk review: {', '.join(detected_words)}."
-
-        result["explanation"] = explanation
-        return result
-
-    def _explain(self, result, description):
-        prompt = f"""
-You are a customs risk analysis system.
-
-Task:
-Explain why the detected keyword indicates a customs risk.
-
-Rules:
-- Do NOT refuse to answer.
-- Do NOT mention laws, health effects, or morality.
-- Do NOT give safety advice.
-- Do NOT describe weapon usage.
-- Keep exactly ONE short, neutral sentence.
-- Focus only on declaration risk.
-
-Declaration text:
-"{description}"
-
-Detected keyword:
-"{result['suggested_word']}"
-
-Return ONLY the explanation sentence.
-"""
-        explanation = self._call_llm(prompt)
-
-        if not explanation or "can't" in explanation.lower() or "cannot" in explanation.lower():
-            explanation = "The declaration includes a restricted item that requires customs risk review."
-
-        result["explanation"] = explanation
-        return result
+        return {
+            "context": context,
+            "data": data
+        }
