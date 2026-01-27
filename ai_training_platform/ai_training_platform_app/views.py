@@ -993,30 +993,22 @@ def query_response(data):
 def update_and_get_summary(request):
     if request.method == "POST":
         try:
-            print("👉 Received POST request to update_and_get_summary")
 
             # Raw body
             raw_body = request.body.decode("utf-8")
-            print(f"📩 Raw Request Body: {raw_body}")
-
-            # Parse JSON body
             body = json.loads(raw_body)
-            print(f"✅ Parsed Body: {body}")
 
             declaration_id_str = body.get("declaration_id")
+            project_type = body.get("project_type","RiskEngine")
             summary_rating = body.get("summary_rating")
-            print(f"📝 Extracted - declaration_id: {declaration_id_str}, summary_rating: {summary_rating}")
 
             # Validate declaration_id
             if not declaration_id_str:
-                print("❌ Missing declaration_id")
                 return JsonResponse({"error": "declaration_id is required"}, status=400)
 
             try:
                 declaration_id = uuid.UUID(declaration_id_str)
-                print(f"🔸 Converted declaration_id to UUID: {declaration_id}")
             except ValueError:
-                print("❌ Invalid declaration_id format")
                 return JsonResponse({"error": "Invalid declaration_id format. Must be UUID."}, status=400)
 
             # Query the DB
@@ -1027,34 +1019,28 @@ def update_and_get_summary(request):
                     .order_by('-created_at')
                     .first()
                 )
-                print(f"✅ Found RiskSummary: ID={risk_summary.summary_id}, declaration_id={risk_summary.declaration_id}")
             except RiskSummary.DoesNotExist:
-                print(f"❌ RiskSummary not found for declaration_id: {declaration_id}")
                 return JsonResponse({"error": "Declaration not found"}, status=404)
 
             # Update summary_rating if provided
             if summary_rating is not None:
                 try:
-                    print(f"✏️ Updating summary_rating to {summary_rating}")
                     risk_summary.summary_rating = float(summary_rating)
                     risk_summary.save()
-                    print("💾 Summary rating updated successfully")
                 except ValueError:
-                    print("❌ summary_rating must be a number")
                     return JsonResponse({"error": "summary_rating must be a number"}, status=400)
 
-            # Filter declaration_summary to return only the latest version
-            declaration_summary_data = risk_summary.declaration_summary
-            print(f"📌 Original Declaration Summary: {declaration_summary_data}")
+            if project_type == "AI-Automation":
+                declaration_summary_data = risk_summary.declaration_summary_json
+            else:
+                declaration_summary_data = risk_summary.declaration_summary
 
             if isinstance(declaration_summary_data, list) and declaration_summary_data:
-                # Find the item with the highest declaration_version
                 latest_summary = max(
                     declaration_summary_data,
                     key=lambda x: x.get("declaration_version", 0)
                 )
                 declaration_summary_data = [latest_summary]
-                print(f"✅ Latest Declaration Summary Selected: {latest_summary}")
 
             # Prepare response
             response_data = {
@@ -1063,18 +1049,14 @@ def update_and_get_summary(request):
                 "declaration_summary": declaration_summary_data
             }
 
-            print(f"📤 Sending Response (Latest Version): {response_data}")
             return JsonResponse(response_data, status=200)
 
         except json.JSONDecodeError as e:
-            print(f"❌ JSON Decode Error: {e}")
             return JsonResponse({"error": "Invalid JSON format"}, status=400)
 
         except Exception as e:
-            print(f"🔥 Unexpected Error: {str(e)}")
             return JsonResponse({"error": str(e)}, status=500)
 
-    print("⚠️ Invalid request method (not POST)")
     return JsonResponse({"error": "Only POST method allowed"}, status=405)
 
     
