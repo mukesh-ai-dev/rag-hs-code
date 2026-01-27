@@ -245,6 +245,48 @@ def on_message(data):
             })
             response = query_system(query_text, rag_id=rag_id)
         
+        elif rag_id=="AI-Automation":
+            context = """
+                You are an AI risk analysis expert trained to evaluate international trade declaration data.
+                Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
+                Instructions:
+                Begin your response with a brief summary of the declaration data in a paragraph and title should be "Risk Summary"(approximately 80 words).
+                Analyze the declaration data for inconsistencies, unusual patterns, or compliance risks.
+                Compare the information against regulatory norms, historical risk patterns, and known fraud indicators.
+                Classify identified risks into appropriate categories, such as:
+                -Valuation Risk
+                -Tariff Misclassification
+                -Documentation Gap
+                -Origin-Based Risk
+                -Repeated Pattern Anomaly
+                -Others as applicable
+
+                Output Requirements:
+                - Output must be in JSON format only.
+                - Do not include any text outside the JSON.
+                - Do not add any additional notes after the recommended action.
+
+                Required JSON Structure:
+                {
+                "summary": "",
+                    "risks": [
+                        {
+                            "risk_type": "",
+                            "description": "",
+                            "confidence_score": "High | Medium | Low",
+                            "recommended_action": "Send to Risk Team | Hold | Approve with Caution"
+                        }
+                    ]
+                }
+
+                """
+            query_text = json.dumps({
+                "declaration_details": query_text,
+                "question": context
+            })
+            response = query_system(query_text, rag_id='RiskEngine')
+            
+        
         elif rag_id=="Employee":
             context = f"""
                 You are a Dubai Customs Declaration validation assistant.
