@@ -904,10 +904,18 @@ def query_response(data):
             else:
                 print("⚠️ Unsupported response format:", type(raw_response))
                 return
-
+            
             try:
                 risk_summary = RiskSummary.objects.get(declaration_id=declaration_id)
-                existing_versions = risk_summary.declaration_summary or []
+
+                summary_field = (
+                    "declaration_summary_json"
+                    if rag_id == "AI-Automation"
+                    else "declaration_summary"
+                )
+
+                existing_versions = getattr(risk_summary, summary_field) or []
+
                 latest_version = max(
                     [item.get("declaration_version", 0) for item in existing_versions],
                     default=-1
@@ -919,23 +927,30 @@ def query_response(data):
                     "summary": summary_text
                 })
 
-                risk_summary.declaration_summary = existing_versions
+                setattr(risk_summary, summary_field, existing_versions)
                 risk_summary.summary_rating = summary_rating
                 risk_summary.save()
 
                 print(f"Updated RiskSummary for {declaration_id} (version={new_version})")
 
             except RiskSummary.DoesNotExist:
-                RiskSummary.objects.create(
-                    declaration_id=declaration_id,
-                    declaration_summary=[{
+
+                create_data = {
+                    "declaration_id": declaration_id,
+                    "summary_rating": summary_rating,
+                    (
+                        "declaration_summary_json"
+                        if rag_id == "AI-Automation"
+                        else "declaration_summary"
+                    ): [{
                         "declaration_version": 0,
                         "summary": summary_text
-                    }],
-                    summary_rating=summary_rating
-                )
-                print(f"Created new RiskSummary for declaration_id={declaration_id}")
+                    }]
+                }
 
+                RiskSummary.objects.create(**create_data)
+
+                      
             return JsonResponse(
                 {"message": "RiskEngine suggestion saved/updated successfully"},
                 status=200

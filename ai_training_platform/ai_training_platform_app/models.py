@@ -54,6 +54,7 @@ class RiskSummary(models.Model):
     summary_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     declaration_id = models.UUIDField(unique=True, editable=False)
     declaration_summary = models.JSONField(default=list, blank=True)
+    declaration_summary_json = models.JSONField(default=list, blank=True)
     summary_rating = models.FloatField(default=0.0)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
