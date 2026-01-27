@@ -6,6 +6,8 @@ import socketio
 from dotenv import load_dotenv
 import json
 load_dotenv()
+import logging
+logger = logging.getLogger(__name__)
 
 from flask import Flask, request, jsonify
 def load_existing_rags(storage_dir="/home/ubuntu/vaishali-work-dir/hybrid_rag/data_new"):
@@ -191,11 +193,16 @@ def query_system(query_text, user_id=None, session_id=None, rag_id=None, storage
         else:
             return {"error": "Failed to process query.", "user_id": user_id, "session_id": session_id}
 
+def get_json_only(llm_response):
+    match = re.search(r'\{[\s\S]*\}', llm_response)
+    if not match:
+        raise ValueError("No JSON found in response")
+    return json.loads(match.group())
 
 @sio.on('model-query')
 def on_message(data):
     print("Raw received data:", data)  # Debugging step to see what data looks like
-
+    print(' \n' * 10)
     try:
         # Ensure data is a dictionary by parsing if necessary
         if isinstance(data, str):
@@ -247,45 +254,75 @@ def on_message(data):
         
         elif rag_id=="AI-Automation":
             context = """
-                You are an AI risk analysis expert trained to evaluate international trade declaration data.
-                Your task is to identify potential risk anomalies or red flags based on the provided declaration details.
-                Instructions:
-                Begin your response with a brief summary of the declaration data in a paragraph and title should be "Risk Summary"(approximately 80 words).
-                Analyze the declaration data for inconsistencies, unusual patterns, or compliance risks.
-                Compare the information against regulatory norms, historical risk patterns, and known fraud indicators.
-                Classify identified risks into appropriate categories, such as:
-                -Valuation Risk
-                -Tariff Misclassification
-                -Documentation Gap
-                -Origin-Based Risk
-                -Repeated Pattern Anomaly
-                -Others as applicable
+                    SYSTEM OVERRIDE — CRITICAL INSTRUCTIONS
 
-                Output Requirements:
-                - Output must be in JSON format only.
-                - Do not include any text outside the JSON.
-                - Do not add any additional notes after the recommended action.
+                    You MUST respond with ONLY valid JSON.
+                    You are NOT allowed to include:
+                    - Explanations
+                    - Introductions
+                    - Headings
+                    - Markdown
+                    - Backticks
+                    - Notes
+                    - Assumptions
+                    - Any text before or after JSON
 
-                Required JSON Structure:
-                {
-                "summary": "",
+                    If you include ANY text outside JSON, the response is INVALID.
+
+                    The response MUST:
+                    - Start with '{'
+                    - End with '}'
+                    - Contain ONLY the JSON object defined below
+
+                    TASK:
+                    You are an AI risk analysis expert trained to evaluate international trade declaration data.
+                    Analyze the provided declaration details to identify potential risk anomalies or red flags.
+
+                    CONTENT REQUIREMENTS:
+                    - The "summary" field must contain a single paragraph (~80 words) summarizing the declaration (this represents the Risk Summary).
+                    - Identify risks based on inconsistencies, unusual patterns, compliance issues, regulatory norms, historical risk patterns, and known fraud indicators.
+                    - Classify risks into appropriate categories, including:
+                    Valuation Risk,
+                    Tariff Misclassification,
+                    Documentation Gap,
+                    Origin-Based Risk,
+                    Repeated Pattern Anomaly,
+                    Others (if applicable).
+
+                    OUTPUT SCHEMA (MANDATORY):
+                    {
+                    "summary": "",
                     "risks": [
                         {
-                            "risk_type": "",
-                            "description": "",
-                            "confidence_score": "High | Medium | Low",
-                            "recommended_action": "Send to Risk Team | Hold | Approve with Caution"
+                        "risk_type": "",
+                        "description": "",
+                        "confidence_score": "High | Medium | Low",
+                        "recommended_action": "Send to Risk Team | Hold | Approve with Caution"
                         }
                     ]
-                }
+                    }
 
-                """
+                    FAILURE CONDITION:
+                    If you cannot comply exactly, return:
+                    {}
+                    """
             query_text = json.dumps({
                 "declaration_details": query_text,
                 "question": context
             })
+            logger.info(query_text)
+
+            print("Query text is:", query_text)
+
             response = query_system(query_text, rag_id='RiskEngine')
-            
+            response = get_json_only(response)
+            print(' \n' * 10)
+
+
+            print("----------------------------------")
+            print("----------------------------------")
+            print("AI automation response: \n",response)
+            print("----------------------------------")
         
         elif rag_id=="Employee":
             context = f"""
