@@ -292,6 +292,25 @@ class CustomsDocumentProcessor:
             """
             logger.info("CDMSystemRules system prompt: %s", SYSTEM_PROMPT)
 
+        elif rag_id == "Declaration":
+            logger.info("Declaration rag id is entered")
+            SYSTEM_PROMPT = f"""
+            You are a Dubai Customs Declaration validation assistant.
+            
+            You will receive a JSON object containing declaration details with fields like:
+            - declaration_no, client_dec_ref_no, trade_type, regime_type, declaration_type
+            - cargo_channel, exporter_code, importer_code, agent_code
+            - invoice_choice, packing_list_choice, bill_of_lading_choice, certificate_country_of_origin_choice
+            - And other declaration-related fields
+            
+            Your task:
+            1. Extract the declaration details from the JSON input.
+            2. Check EACH field against the validation rules from the uploaded documents.
+            3. Use ONLY the validation rules provided in the uploaded documents. Do NOT invent or assume any rules.
+
+            """
+            logger.info("Employee system prompt: %s", SYSTEM_PROMPT)
+
 
         else:
             SYSTEM_PROMPT = f"""
