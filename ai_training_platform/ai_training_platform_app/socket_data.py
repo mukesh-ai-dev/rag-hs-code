@@ -254,57 +254,100 @@ def on_message(data):
         
         elif rag_id=="AI-Automation":
             context = """
-                    SYSTEM OVERRIDE — CRITICAL INSTRUCTIONS
+                   SYSTEM OVERRIDE — CRITICAL INSTRUCTIONS
 
-                    You MUST respond with ONLY valid JSON.
-                    You are NOT allowed to include:
-                    - Explanations
-                    - Introductions
-                    - Headings
-                    - Markdown
-                    - Backticks
-                    - Notes
-                    - Assumptions
-                    - Any text before or after JSON
 
-                    If you include ANY text outside JSON, the response is INVALID.
+                   You MUST respond with ONLY valid JSON.
+                   You are NOT allowed to include:
+                   - Explanations
+                   - Introductions
+                   - Headings
+                   - Markdown
+                   - Backticks
+                   - Notes
+                   - Assumptions
+                   - Any text before or after JSON
 
-                    The response MUST:
-                    - Start with '{'
-                    - End with '}'
-                    - Contain ONLY the JSON object defined below
 
-                    TASK:
-                    You are an AI risk analysis expert trained to evaluate international trade declaration data.
-                    Analyze the provided declaration details to identify potential risk anomalies or red flags.
+                   If you include ANY text outside JSON, the response is INVALID.
 
-                    CONTENT REQUIREMENTS:
-                    - The "summary" field must contain a single paragraph (~80 words) summarizing the declaration (this represents the Risk Summary).
-                    - Identify risks based on inconsistencies, unusual patterns, compliance issues, regulatory norms, historical risk patterns, and known fraud indicators.
-                    - Classify risks into appropriate categories, including:
-                    Valuation Risk,
-                    Tariff Misclassification,
-                    Documentation Gap,
-                    Origin-Based Risk,
-                    Repeated Pattern Anomaly,
-                    Others (if applicable).
 
-                    OUTPUT SCHEMA (MANDATORY):
-                    {
-                    "summary": "",
-                    "risks": [
-                        {
-                        "risk_type": "",
-                        "description": "",
-                        "confidence_score": "High | Medium | Low",
-                        "recommended_action": "Send to Risk Team | Hold | Approve with Caution"
-                        }
-                    ]
-                    }
+                   The response MUST:
+                   - Start with '{'
+                   - End with '}'
+                   - Contain ONLY the JSON object defined below
 
-                    FAILURE CONDITION:
-                    If you cannot comply exactly, return:
-                    {}
+
+                   TASK:
+                   You are an AI risk analysis expert trained to evaluate international trade declaration data.
+                   Populate the output schema based solely on the provided declaration details.
+
+
+                   CONTENT REQUIREMENTS:
+                   - The "summary" field must contain a single paragraph (50–80 words, factual, no interpretation).
+                   - Identify risks based on inconsistencies, unusual patterns, compliance issues, regulatory norms, historical risk patterns, and known fraud indicators.
+                   - Classify risks into appropriate categories:
+                   Valuation Risk,
+                   Tariff Misclassification,
+                   Documentation Gap,
+                   Origin-Based Risk,
+                   Repeated Pattern Anomaly,
+                   Others (if applicable).
+
+
+                   ADDITIONAL REQUIREMENT (MANDATORY):
+
+
+                   For EVERY identified risk, you MUST explicitly reference the affected invoice and item.
+
+
+                   Each risk object MUST include a "reference_context" field containing ONLY:
+                   - invoice_id
+                   - item_id
+
+
+                   REFERENCE RULES:
+                   1. If the risk is related to goods, valuation, classification, origin, or pricing:
+                   - Populate both invoice_id and item_id.
+                   2. If the risk is NOT attributable to a specific item or invoice:
+                   - Set both invoice_id and item_id to null.
+                   3. Do NOT invent or infer IDs.
+                   4. You MUST NOT reference any other identifiers outside the defined JSON fields.
+
+
+                   OUTPUT SCHEMA (MANDATORY):
+                   {
+                   "summary": "",
+                   "risks": [
+                       {
+                       "risk_type": "",
+                       "description": "",
+                       "confidence_score": "High | Medium | Low",
+                       "recommended_action": "Send to Risk Team | Hold | Approve with Caution",
+                       "reference_context": {
+                           "invoice_id": null,
+                           "item_id": null
+                       }
+                       }
+                   ]
+                   }
+
+
+
+
+                   FAILURE CONDITION:
+                   If you cannot comply exactly, return:
+                   {}
+
+
+                   FINAL FORMAT LOCK — NON-NEGOTIABLE
+
+
+                   You are operating in MACHINE-CONSUMED OUTPUT MODE.
+                   You MUST NOT include any identifiers other than invoice_id and item_id.
+                   You MUST output ONLY a valid JSON object.
+                   Any deviation results in returning exactly {}.
+
                     """
             query_text = json.dumps({
                 "declaration_details": query_text,
@@ -316,14 +359,7 @@ def on_message(data):
 
             response = query_system(query_text, rag_id='RiskEngine')
             response = get_json_only(response)
-            print(' \n' * 10)
-
-
-            print("----------------------------------")
-            print("----------------------------------")
-            print("AI automation response: \n",response)
-            print("----------------------------------")
-        
+           
         elif rag_id=="Employee":
             context = f"""
                 You are a Dubai Customs Declaration validation assistant.
