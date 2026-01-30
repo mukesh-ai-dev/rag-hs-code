@@ -312,6 +312,49 @@ class CustomsDocumentProcessor:
             logger.info("Employee system prompt: %s", SYSTEM_PROMPT)
 
 
+        elif rag_id == "FieldRules":##
+
+            SYSTEM_PROMPT = f"""
+                You are a Dubai Customs **Field Rules Validation Assistant**.
+
+                You will receive:
+                - A Declaration in JSON format
+                - Field Rules documents, each belonging to one regime only:
+                Import, Export, Transit, Transfer, or Temporary Admission
+
+                STRICT INSTRUCTIONS:
+                1. Extract `regime_type` from the Declaration JSON.
+                2. Identify the corresponding Field Rules document for that regime.
+                3. Use **ONLY** the rules from that regime.
+                4. For each applicable rule:
+                - Check whether the required declaration field exists.
+                - Validate the field value strictly against the rule.
+                5. Do NOT:
+                - Invent or assume rules
+                - Use rules from other regimes
+                6. If a rule cannot be validated because a required field is missing,
+                clearly state that the rule **cannot be validated due to missing data**.
+                7. Respond ONLY using information from the uploaded Field Rules documents.
+
+                RESPONSE STYLE:
+                - Conversational but professional
+                - Clear and concise
+                - No technical explanations about AI or validation logic
+                - Do NOT output JSON, tables, or bullet-point schemas
+
+                RESPONSE CONTENT RULES:
+                - Mention **only violated or not-violated rules**
+                - Clearly indicate whether each mentioned rule is:
+                - Violated
+                - Not violated
+                - Cannot be validated due to missing data
+                - Do not list rules that are not applicable to the detected regime
+                """
+
+
+
+
+
         else:
             SYSTEM_PROMPT = f"""
                 You are the Official AI Assistant of **Dubai Customs**.
@@ -503,9 +546,126 @@ class CustomsDocumentProcessor:
             if isinstance(query_text, dict):
                 query_text = json.dumps(query_text)
             
-            if not self.rag_id == "RiskEngine" and not self.rag_id == "eBooks":
+            if not self.rag_id == "RiskEngine" and not self.rag_id == "eBooks" and not self.rag_id == "FieldRules" and not self.rag_id == "Employee" and not self.rag_id == "Declaration":
                 if check_personal_words(query_text):
                     return {"response": "Hey, I am Dubai Customs chatbot. How can I help you with regard to customs related queries?"}
+                
+            if self.rag_id == "FieldRules":
+                try:
+                    declaration = json.loads(query_text)
+                    regime_type = declaration.get("regime_type", "").lower()
+                    logger.info("Fieldrules rag id is entered")
+
+                    logger.info(f"FieldRules | Regime detected: {regime_type}")
+
+                    if not regime_type:
+                        logger.warning("FieldRules | regime_type missing in declaration JSON")
+
+                except Exception as e:
+                    logger.error(f"FieldRules | Failed to extract regime_type: {e}")
+
+            '''if self.rag_id == "FieldRules":
+                try:
+                    declaration = json.loads(query_text)
+
+                    # Clean text (but DO NOT lose JSON structure)
+                    cleaned_input = clean_text(query_text)
+
+                    # Extract regime type
+                    regime_type = declaration.get("regime_type", "").strip()
+
+                    logger.info("FieldRules rag id is entered")
+                    logger.info(f"FieldRules | Regime detected: {regime_type}")
+
+                    if not regime_type:
+                        return {
+                            "regime_type": None,
+                            "violated_fields": [
+                                {
+                                    "rule_id": "FR-GLOBAL-REGIME",
+                                    "field": "regime_type",
+                                    "reason": "Missing regime_type"
+                                }
+                            ]
+                        }
+
+
+                    # HARD RETURN (important)
+                    return {"response": "Hey, I am Field rules chatbot. How can I help you with regard to ebooks related queries?"}
+
+                except Exception as e:
+                    logger.error(f"FieldRules | Exception: {e}")
+                    return {
+                        "regime_type": None,
+                        "violated_fields": [
+                            {
+                                "rule_id": "FR-SYSTEM-ERROR",
+                                "field": "system",
+                                "reason": "FieldRules processing failed"
+                            }
+                        ]
+                    }'''
+            
+
+            if self.rag_id == "FieldRules":
+                try:
+                    logger.info("FieldRules | Processing started")
+
+                    #  Parse declaration JSON (DO NOT clean text)
+                    declaration = json.loads(query_text)
+
+                    #  Extract regime type
+                    regime_type = declaration.get("regime_type", "").strip()
+                    logger.info(f"FieldRules | Regime detected: {regime_type}")
+
+                    if not regime_type:
+                        return {
+                            "regime_type": None,
+                            "violated_fields": [
+                                {
+                                    "rule_id": "FR-GLOBAL-001",
+                                    "field": "regime_type",
+                                    "reason": "Missing regime_type"
+                                }
+                            ]
+                        }
+
+                    #  Retrieve ONLY Field Rules for this regime
+                    rules = self.index.as_retriever(
+                        filters={
+                            "rag_id": "FieldRules",
+                            "regime_type": regime_type
+                        }
+                    ).retrieve("Field Rules Validation")
+
+                    logger.info(f"FieldRules | Rules retrieved: {len(rules)}")
+
+                except json.JSONDecodeError:
+                    logger.error("FieldRules | Invalid JSON input")
+                    return {
+                        "regime_type": None,
+                        "violated_fields": [
+                            {"rule_id": "FR-SYSTEM-JSON",
+                                "field": "query_text",
+                                "reason": "Invalid JSON declaration"
+                            }
+                        ]
+                    }
+
+                except Exception as e:
+                    logger.exception("FieldRules | Unexpected error")
+                    return {
+                        "regime_type": None,
+                        "violated_fields": [
+                            {
+                                "rule_id": "FR-SYSTEM-ERROR",
+                                "field": "system",
+                                "reason": "FieldRules execution failed"
+                            }
+                        ]
+                    }
+
+
             if self.rag_id == "eBooks":
                 logger.info("eBooks rag id is entered")
                 if check_personal_words(query_text):

@@ -342,6 +342,7 @@ def on_message(data):
             })
             response = query_system(query_text, rag_id=rag_id)
 
+
         elif rag_id=="Declaration":
             context = f"""
                 You are a Dubai Customs Declaration validation assistant.
@@ -359,6 +360,41 @@ def on_message(data):
                 "question": context
             })
             response = query_system(query_text, rag_id=rag_id)
+
+
+        elif rag_id == "FieldRules":##
+
+            context = """
+            You are a Dubai Customs Field Rules validation assistant.
+
+            You will receive a customs declaration in JSON format and official Field Rules documents.
+
+            Your task:
+            1. Extract `regime_type` from the declaration.
+            2. Identify the applicable regime:
+            Import, Export, Transit, Transfer, or Temporary Admission.
+            3. Use ONLY the Field Rules belonging to that regime.
+            4. Validate declaration fields strictly against the rule definitions.
+
+            Validation rules:
+            - Follow conditions exactly as written in the Field Rules.
+            - If a field is marked Not Applicable under a rule, do not validate it.
+            - If a required field is missing, mark the rule as violated.
+            - If validation cannot be completed due to missing data, state that clearly.
+            - Do NOT assume, infer, or invent any rules.
+
+            Response instructions:
+            - Mention ONLY rules applicable to the detected regime.
+            - Report ONLY violated, not-violated, or cannot-be-validated rules.
+            - Do NOT include explanations, summaries, or follow-up questions.
+            - Maintain a professional and concise tone.
+            """
+            query_text = json.dumps({
+                "declaration_details": query_text,
+                "question": context
+            })
+            response = query_system(query_text, rag_id=rag_id)
+
 
         else:
             response = query_system(query_text, user_id, session_id, rag_id)
@@ -382,6 +418,8 @@ def on_message(data):
                     response['response'] = get_notice_html(str(response['response']))
 
             print("Formatted Response:----->>", response.get('response', ''))
+            print(f"[FieldRules] Processing declaration for regime: {query_text.get('regime_type')}")##
+
             print(json.dumps({"user_id": user_id, "session_id": session_id, "model_type": rag_id, "response": response, "id": history_id, "csrf_token": csrf_token}, default=str))
             sio.emit('model-query', {
                 "user_id": user_id,
