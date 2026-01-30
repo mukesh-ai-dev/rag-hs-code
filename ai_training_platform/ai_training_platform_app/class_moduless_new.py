@@ -352,9 +352,6 @@ class CustomsDocumentProcessor:
                 """
 
 
-
-
-
         else:
             SYSTEM_PROMPT = f"""
                 You are the Official AI Assistant of **Dubai Customs**.
@@ -546,7 +543,7 @@ class CustomsDocumentProcessor:
             if isinstance(query_text, dict):
                 query_text = json.dumps(query_text)
             
-            if not self.rag_id == "RiskEngine" and not self.rag_id == "eBooks" and not self.rag_id == "FieldRules" and not self.rag_id == "Employee" and not self.rag_id == "Declaration":
+            if not self.rag_id == "RiskEngine" and not self.rag_id == "eBooks" and not self.rag_id == "FieldRules" and not self.rag_id == "Declaration":
                 if check_personal_words(query_text):
                     return {"response": "Hey, I am Dubai Customs chatbot. How can I help you with regard to customs related queries?"}
                 
@@ -564,106 +561,6 @@ class CustomsDocumentProcessor:
                 except Exception as e:
                     logger.error(f"FieldRules | Failed to extract regime_type: {e}")
 
-            '''if self.rag_id == "FieldRules":
-                try:
-                    declaration = json.loads(query_text)
-
-                    # Clean text (but DO NOT lose JSON structure)
-                    cleaned_input = clean_text(query_text)
-
-                    # Extract regime type
-                    regime_type = declaration.get("regime_type", "").strip()
-
-                    logger.info("FieldRules rag id is entered")
-                    logger.info(f"FieldRules | Regime detected: {regime_type}")
-
-                    if not regime_type:
-                        return {
-                            "regime_type": None,
-                            "violated_fields": [
-                                {
-                                    "rule_id": "FR-GLOBAL-REGIME",
-                                    "field": "regime_type",
-                                    "reason": "Missing regime_type"
-                                }
-                            ]
-                        }
-
-
-                    # HARD RETURN (important)
-                    return {"response": "Hey, I am Field rules chatbot. How can I help you with regard to ebooks related queries?"}
-
-                except Exception as e:
-                    logger.error(f"FieldRules | Exception: {e}")
-                    return {
-                        "regime_type": None,
-                        "violated_fields": [
-                            {
-                                "rule_id": "FR-SYSTEM-ERROR",
-                                "field": "system",
-                                "reason": "FieldRules processing failed"
-                            }
-                        ]
-                    }'''
-            
-
-            if self.rag_id == "FieldRules":
-                try:
-                    logger.info("FieldRules | Processing started")
-
-                    #  Parse declaration JSON (DO NOT clean text)
-                    declaration = json.loads(query_text)
-
-                    #  Extract regime type
-                    regime_type = declaration.get("regime_type", "").strip()
-                    logger.info(f"FieldRules | Regime detected: {regime_type}")
-
-                    if not regime_type:
-                        return {
-                            "regime_type": None,
-                            "violated_fields": [
-                                {
-                                    "rule_id": "FR-GLOBAL-001",
-                                    "field": "regime_type",
-                                    "reason": "Missing regime_type"
-                                }
-                            ]
-                        }
-
-                    #  Retrieve ONLY Field Rules for this regime
-                    rules = self.index.as_retriever(
-                        filters={
-                            "rag_id": "FieldRules",
-                            "regime_type": regime_type
-                        }
-                    ).retrieve("Field Rules Validation")
-
-                    logger.info(f"FieldRules | Rules retrieved: {len(rules)}")
-
-                except json.JSONDecodeError:
-                    logger.error("FieldRules | Invalid JSON input")
-                    return {
-                        "regime_type": None,
-                        "violated_fields": [
-                            {"rule_id": "FR-SYSTEM-JSON",
-                                "field": "query_text",
-                                "reason": "Invalid JSON declaration"
-                            }
-                        ]
-                    }
-
-                except Exception as e:
-                    logger.exception("FieldRules | Unexpected error")
-                    return {
-                        "regime_type": None,
-                        "violated_fields": [
-                            {
-                                "rule_id": "FR-SYSTEM-ERROR",
-                                "field": "system",
-                                "reason": "FieldRules execution failed"
-                            }
-                        ]
-                    }
 
 
             if self.rag_id == "eBooks":
